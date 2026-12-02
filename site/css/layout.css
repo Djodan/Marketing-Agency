@@ -180,6 +180,11 @@ html:not(.js) .story__stage { position: relative; min-height: 100vh; height: aut
 .site-footer__brand img { width: 28px; height: 28px; }
 .site-footer__tagline { color: var(--c-muted); font-size: var(--fs-small); font-weight: 300; }
 .site-footer__tagline, .site-footer__contact { overflow-wrap: anywhere; min-width: 0; }
+/* Tablets: legal line takes its own row so the tagline column never collapses to one letter wide */
+@media (max-width: 1023px) {
+  .site-footer__inner { grid-template-columns: auto minmax(0, 1fr); row-gap: 4px; }
+  .site-footer__legal { grid-column: 1 / -1; }
+}
 .site-footer__contact { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: var(--fs-small); }
 .site-footer__contact[hidden] { display: none; }
 .site-footer__contact a { display: inline-block; padding: 10px 0; color: var(--c-text); }

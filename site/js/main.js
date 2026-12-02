@@ -39,6 +39,29 @@ let below = false; // past the story: emblem hidden, the wave world keeps going 
 let tick = 0;
 const LOGO_OUT = 0.75; // pastStory at which the emblem leaves and the world fades back in
 
+// Final CTA: the emblem comes back framed into the (invisible) fallback mark slot. Layout is read only
+// on resize / ResizeObserver; per frame we only use scrollY. offsetTop ignores the reveal transform.
+const mark = document.querySelector('#book .cta-final__mark');
+let slot = null; // { cx, cy (document px of the slot centre), size (px) }
+let vw = window.innerWidth, vh = window.innerHeight;
+let lastCtaY = null;
+function measureSlot() {
+  vw = window.innerWidth; vh = window.innerHeight;
+  if (!mark || !mark.offsetHeight) { slot = null; return; }
+  let top = 0, left = 0;
+  for (let el = mark; el; el = el.offsetParent) { top += el.offsetTop; left += el.offsetLeft; }
+  slot = { cx: left + mark.offsetWidth / 2, cy: top + mark.offsetHeight / 2, size: mark.offsetHeight };
+  needsRender = true;
+}
+measureSlot();
+if ('ResizeObserver' in window) {
+  const ro = new ResizeObserver(measureSlot);
+  ro.observe(document.body);
+  if (mark) ro.observe(mark);
+}
+window.addEventListener('load', measureSlot, { once: true });
+document.fonts?.ready.then(measureSlot);
+
 async function initScene() {
   if (!env.webgl) throw new Error('WebGL unavailable');
   const [{ createRenderer }, { createShaderBackground }, { createSparks }, { createHeroLogo }] = await Promise.all([
@@ -59,6 +82,7 @@ async function initScene() {
 function resize() {
   if (!stage) return;
   const w = window.innerWidth, h = window.innerHeight;
+  measureSlot();
   stage.setSize(w, h);
   stage.bg.setSize(w, h);
   needsRender = true;
@@ -77,20 +101,30 @@ function frame(now) {
 
   // Past the story the emblem dims out, then the wave/spark world comes back at 40% behind the sections.
   const ps = s.pastStory;
-  const op = ps < LOGO_OUT ? 1 - (ps / LOGO_OUT) * 0.9 : 0.1 + ((ps - LOGO_OUT) / (1 - LOGO_OUT)) * 0.3;
+  let op = ps < LOGO_OUT ? 1 - (ps / LOGO_OUT) * 0.9 : 0.1 + ((ps - LOGO_OUT) / (1 - LOGO_OUT)) * 0.3;
+  // Final CTA: slot centre in viewport px; the canvas brightens back to full as the slot rises in.
+  let cta = null;
+  if (slot && ps >= 1) {
+    const cy = slot.cy - s.y;
+    if (cy > -slot.size && cy < vh + slot.size) cta = { x: (2 * slot.cx) / vw - 1, y: 1 - (2 * cy) / vh, size: (slot.size / vh) * (vw < vh ? 0.84 : 1) }; // portrait: the near rim projects past the slot onto the eyebrow
+    const vis = Math.min(1, Math.max(0, (vh - (cy - slot.size / 2)) / (vh * 0.7)));
+    op += (1 - op) * vis * vis * (3 - 2 * vis);
+  }
   const opacity = Math.round(op * 100) / 100;
   if (opacity !== lastOpacity) { canvas.style.opacity = opacity; lastOpacity = opacity; }
 
   if (!stage) return;
-  const isBelow = ps >= LOGO_OUT;
+  const isBelow = ps >= LOGO_OUT && !cta;
   if (isBelow !== below) { below = isBelow; stage.logo.object.visible = !below; needsRender = true; }
-  if (env.reducedMotion && !needsRender) return; // static composed hero: render only on resize
+  const ctaY = cta ? Math.round(cta.y * 1000) : null;
+  if (ctaY !== lastCtaY) { lastCtaY = ctaY; needsRender = true; }
+  if (env.reducedMotion && !needsRender) return; // static composition: render only on resize / CTA scroll
   // shortcut: half frame rate below the story (ambient only); drop if it ever looks steppy on real GPUs
   if (below && !needsRender && (++tick & 1)) return;
 
   // The full 360 orbit and bronze -> sapphire palette play across the story (template: whole page).
   const progress = env.reducedMotion ? 0 : s.story;
-  stage.updateCamera(progress, { reducedMotion: env.reducedMotion, mobile: env.mobile });
+  stage.updateCamera(progress, { reducedMotion: env.reducedMotion, mobile: env.mobile, cta });
   stage.bg.update({ time: elapsed, progress, pointerX: pointer.x, pointerY: pointer.y });
   stage.sparks?.update({ dt, time: elapsed, velocity: s.velocity });
   stage.logo.update({ time: elapsed, dt, pointerX: pointer.x, pointerY: pointer.y, progress, reducedMotion: env.reducedMotion });

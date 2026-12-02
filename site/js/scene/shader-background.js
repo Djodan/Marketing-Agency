@@ -56,13 +56,13 @@ const fragmentShader = /* glsl */ `
 
     float wideSheen = pow(max(0.0, 1.0 - abs(waveField - 0.1)), 2.5);
     float crispSpecular = pow(max(0.0, 1.0 - abs(waveField - 0.15)), 8.0);
-    float crest = wideSheen * 0.3 + crispSpecular * 0.9;
+    float crest = wideSheen * 0.5 + crispSpecular * 0.9; // template weights: broad glowing arc
 
-    // Top palette: molten bronze, crest warmed slightly toward the brand gold.
+    // Top palette: molten bronze (template values).
     vec3 c0_shadow = vec3(0.0010, 0.0006, 0.0004);
-    vec3 c0_wave1  = vec3(0.085, 0.042, 0.014);
-    vec3 c0_wave2  = vec3(0.050, 0.023, 0.008);
-    vec3 c0_crest  = vec3(0.48, 0.34, 0.17);
+    vec3 c0_wave1  = vec3(0.085, 0.040, 0.015);
+    vec3 c0_wave2  = vec3(0.050, 0.022, 0.008);
+    vec3 c0_crest  = vec3(0.45, 0.30, 0.18);
     // Bottom palette: deep sapphire / blue steel.
     vec3 c1_shadow = vec3(0.0004, 0.0006, 0.0012);
     vec3 c1_wave1  = vec3(0.015, 0.035, 0.065);
@@ -78,12 +78,12 @@ const fragmentShader = /* glsl */ `
     vec3 color = colShadow;
     color = mix(color, colWave2, smoothstep(-0.6, 0.2, waveField));
     color = mix(color, colWave1, smoothstep(0.0, 0.8, waveField));
-    color += colCrest * crest * 0.8; // template 1.4: toned down so crests never compete with copy
+    color += colCrest * crest * 1.4; // template value
 
     float vignette = 1.0 - dot(uv, uv) * 0.12;
     color *= vignette;
     // Extra shade under the hero copy (bottom-left) so text keeps its contrast.
-    color *= 1.0 - 0.35 * smoothstep(0.9, 0.0, length(uv - vec2(-0.5 * aspect, -0.5)));
+    color *= 1.0 - 0.25 * smoothstep(0.9, 0.0, length(uv - vec2(-0.5 * aspect, -0.5)));
 
     // Written as-is (no tone mapping / colorspace chunks), exactly like the template: dark, deep values.
     gl_FragColor = vec4(color, 1.0);

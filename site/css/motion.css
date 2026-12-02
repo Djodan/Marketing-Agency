@@ -8,7 +8,8 @@ html.reduced-motion { scroll-behavior: auto; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .slide, .slide-title .char, .slide-desc, .slide-actions,
-  .btn, .site-nav::before, .pricing-switch__btn, .nav-link, #webgl {
+  .btn, .site-nav::before, .pricing-switch__btn, .nav-link, .nav-link::after, #webgl,
+  .site-nav__menu, .site-nav__links li, .site-nav__cta {
     transition: none !important;
     animation: none !important;
   }
@@ -16,7 +17,8 @@ html.reduced-motion { scroll-behavior: auto; }
   .btn:hover, .btn:active { transform: none; }
 }
 html.reduced-motion :is(.slide, .slide-title .char, .slide-desc, .slide-actions,
-  .btn, .pricing-switch__btn, .nav-link, #webgl),
+  .btn, .pricing-switch__btn, .nav-link, #webgl, .site-nav__menu, .site-nav__links li, .site-nav__cta),
+html.reduced-motion .nav-link::after,
 html.reduced-motion .site-nav::before {
   transition: none !important;
   animation: none !important;

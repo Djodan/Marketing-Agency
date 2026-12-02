@@ -161,6 +161,7 @@ function renderHow(section) {
 function renderBook(section) {
   section.replaceChildren(el('div', { class: 'section__inner' },
     el('div', { class: 'cta-final' },
+      // The mark is the static fallback and, with WebGL, the (hidden) slot main.js frames the live emblem into.
       el('img', { class: 'cta-final__mark', src: LOGO_MARK_URL, alt: '', width: 500, height: 500, loading: 'lazy', decoding: 'async' }),
       finalCta.eyebrow ? el('p', { class: 'section__eyebrow', text: finalCta.eyebrow }) : null,
       el('h2', { class: 'section__title', id: 'book-title', text: finalCta.title }),

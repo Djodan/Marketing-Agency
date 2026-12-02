@@ -21,6 +21,9 @@ const KEYS = [
   [0.84, TAU - 0.42, 2.35, 0.2, -0.06], // slide 3 (text left): close front pass, emblem fills the frame
   [1.00, TAU - 0.12, 2.45, 0.15, -0.08],
 ];
+const MEDALLION_D = 2.65; // world diameter of the emblem (hero-logo SCALE x rim radius x 2)
+const CTA_PHI = 0.42; // final CTA: 3/4 view, face turned toward the copy on the left
+const CTA_Y = -0.12; // emblem centre height (hero-logo BASE_Y)
 const smooth = (t) => t * t * (3 - 2 * t);
 function pose(p) {
   let i = 0;
@@ -84,12 +87,15 @@ export function createRenderer(canvas, { dpr, mobile }) {
   const key = new THREE.SpotLight('#ffeedd', 160.0, 0, Math.PI / 4, 0.8);
   key.position.set(4, 6, 3.5);
   scene.add(key);
-  const rim = new THREE.DirectionalLight('#7fa6ff', 4.5); // sits near the slide 2 camera azimuth: stronger washes the flat back field white
-  rim.position.set(-5, 2.5, -4);
-  scene.add(rim);
-  const rim2 = new THREE.DirectionalLight('#9bb8ff', 2.5); // opposite rim so the back passes get an edge too
-  rim2.position.set(5, 1, -5);
-  scene.add(rim2);
+  // Rims ride on the camera (target stays at the origin) so they always sit behind the emblem as seen
+  // from the lens: world-fixed rims faced the slide 2 back pass head-on and washed the back face silver.
+  // Positions = the old world rims minus the hero camera position, so the hero lighting is unchanged.
+  const rim = new THREE.DirectionalLight('#7fa6ff', 4.5);
+  rim.position.set(-5, 2.25, -7.9);
+  camera.add(rim);
+  const rim2 = new THREE.DirectionalLight('#9bb8ff', 2.5);
+  rim2.position.set(5, 0.75, -8.9);
+  camera.add(rim2);
   const fill = new THREE.DirectionalLight('#c9a27a', 0.5);
   fill.position.set(-2, -4, 3);
   scene.add(fill);
@@ -105,7 +111,24 @@ export function createRenderer(canvas, { dpr, mobile }) {
     renderer.setSize(w, h, false);
   }
 
-  function updateCamera(progress, { reducedMotion = false, mobile: isMobile = mobile } = {}) {
+  // cta = { x, y, size }: put the emblem centre at NDC (x, y) with its diameter = size x viewport height
+  // (the final CTA's mark slot, scroll-tracked by main.js). Unsmoothed so it moves with the page; the
+  // story orbit state is left untouched and picks up where it was on the way back up.
+  function frameCta({ x, y, size }, reducedMotion) {
+    const r = MEDALLION_D / (2 * TAN_HALF_FOV * size);
+    const phi = CTA_PHI - (reducedMotion ? 0 : y * 0.2); // slow scroll-linked turn as it rises in
+    const halfH = r * TAN_HALF_FOV, halfW = halfH * camera.aspect;
+    // pure pan (camera and target move together) so the angle and reflections match wherever it sits
+    const px = -x * halfW, py = -y * halfH;
+    const rx = Math.cos(phi), rz = -Math.sin(phi);
+    camera.position.set(r * Math.sin(phi) + rx * px, CTA_Y + r * 0.1 + py, r * Math.cos(phi) + rz * px);
+    look.set(rx * px, CTA_Y + py, rz * px);
+    camera.lookAt(look);
+    lastTime = performance.now();
+  }
+
+  function updateCamera(progress, { reducedMotion = false, mobile: isMobile = mobile, cta = null } = {}) {
+    if (cta) return frameCta(cta, reducedMotion);
     const t = pose(progress);
     let lookY = -0.15;
     if (isMobile || camera.aspect < 1) {

@@ -61,7 +61,20 @@
   transition: color var(--dur-fast) linear;
 }
 .nav-link:hover { color: var(--c-gold-hi); }
-.nav-link.is-current { color: var(--c-gold); text-decoration: underline; text-decoration-color: var(--c-line-strong); text-underline-offset: 6px; }
+/* Active section: a gold hairline that grows from the centre under the link (transform only) */
+.nav-link { position: relative; }
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 9px;
+  height: 1px;
+  background: var(--c-gold);
+  transform: scaleX(0);
+  transition: transform var(--dur) var(--ease-out);
+}
+.nav-link:hover::after { transform: scaleX(0.35); }
+.nav-link.is-current { color: var(--c-gold); }
+.nav-link.is-current::after { transform: scaleX(1); }
 
 .site-nav__toggle {
   display: none;
@@ -111,6 +124,30 @@
     letter-spacing: 0.02em;
     text-transform: none;
   }
+  html.js .site-nav.is-open .nav-link::after { content: none; }
+  html.js .site-nav.is-open::before { background: var(--c-black); inset: 0; }
+  html.js .site-nav.is-open .site-nav__menu {
+    background: radial-gradient(ellipse 90% 45% at 50% 100%, rgba(176, 128, 79, 0.16), rgba(0, 0, 0, 0) 70%), var(--c-black);
+  }
+  html.js .site-nav.is-open .site-nav__links { counter-reset: navi; }
+  html.js .site-nav.is-open .nav-link { align-items: baseline; gap: 18px; }
+  html.js .site-nav.is-open .nav-link::before {
+    counter-increment: navi;
+    content: counter(navi, decimal-leading-zero);
+    font-family: var(--f-body);
+    font-size: var(--fs-nav);
+    letter-spacing: var(--tracking-nav);
+    color: var(--c-gold);
+  }
+  /* Overlay entrance: panel fades, then items rise in a short stagger (animation runs on display change) */
+  html.js .site-nav.is-open .site-nav__menu { animation: nav-panel-in 0.35s linear both; }
+  html.js .site-nav.is-open .site-nav__links li,
+  html.js .site-nav.is-open .site-nav__cta { animation: nav-item-in 0.7s var(--ease-out) both; }
+  html.js .site-nav.is-open .site-nav__links li:nth-child(1) { animation-delay: 0.08s; }
+  html.js .site-nav.is-open .site-nav__links li:nth-child(2) { animation-delay: 0.14s; }
+  html.js .site-nav.is-open .site-nav__links li:nth-child(3) { animation-delay: 0.2s; }
+  html.js .site-nav.is-open .site-nav__links li:nth-child(4) { animation-delay: 0.26s; }
+  html.js .site-nav.is-open .site-nav__cta { animation-delay: 0.32s; }
   html.js .site-nav.is-open .site-nav__cta {
     display: inline-flex;
     position: fixed;
@@ -129,3 +166,6 @@
 @media (max-width: 359px) {
   html:not(.js) .site-nav__links li + li::before { content: none; }
 }
+
+@keyframes nav-panel-in { from { opacity: 0; } }
+@keyframes nav-item-in { from { opacity: 0; transform: translateY(18px); } }

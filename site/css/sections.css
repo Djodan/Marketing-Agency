@@ -228,21 +228,35 @@ html.js .step:not(.is-in) .step__num { opacity: 0; transform: translateY(24px); 
     radial-gradient(ellipse 60% 55% at 50% 50%, rgba(176, 128, 79, 0.10), rgba(0, 0, 0, 0) 72%);
   pointer-events: none;
 }
+/* Copy left, emblem right (hero composition); stacked with the emblem on top below 900px.
+   The PNG mark is the fallback (no WebGL / no JS); with WebGL it stays as an invisible slot that
+   main.js measures and frames the live 3D medallion into. */
 .cta-final {
   position: relative;
-  max-width: 60rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-rows: 1fr repeat(4, auto) 1fr; /* copy rows 2-5, centred against the mark */
+  align-items: center;
+  column-gap: clamp(24px, 4vw, 64px);
+  width: 100%;
+  max-width: var(--maxw);
   margin: 0 auto;
-  text-align: center;
 }
-/* Breathing halo behind the mark (opacity only) */
+.cta-final > * { grid-column: 1; min-width: 0; } /* direct children: the title reveal keys off its .is-in parent */
+.cta-final .section__eyebrow { grid-row: 2; }
+.cta-final .section__title { grid-row: 3; }
+.cta-final__body { grid-row: 4; }
+.cta-final .btn { grid-row: 5; justify-self: start; }
+/* Breathing halo behind the fallback mark (opacity only) */
 .cta-final::before {
   content: "";
-  position: absolute;
-  top: -70px; left: 50%;
-  width: 280px; height: 280px;
-  margin-left: -140px;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  justify-self: center;
+  width: min(44vw, 72vh, 640px);
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(226, 192, 138, 0.32), rgba(176, 128, 79, 0.10) 45%, rgba(0, 0, 0, 0) 70%);
+  background: radial-gradient(circle, rgba(226, 192, 138, 0.26), rgba(176, 128, 79, 0.08) 45%, rgba(0, 0, 0, 0) 70%);
   pointer-events: none;
   opacity: 0.7;
 }
@@ -251,32 +265,55 @@ html.js .step:not(.is-in) .step__num { opacity: 0; transform: translateY(24px); 
 }
 @keyframes cta-breathe { from { opacity: 0.35; } to { opacity: 1; } }
 .cta-final__mark {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  justify-self: center;
   position: relative;
   display: block;
-  width: min(clamp(96px, 9vw, 136px), 12vh);
+  width: min(44vw, 72vh, 640px);
   height: auto;
-  margin: 0 auto clamp(28px, 3vw, 40px);
+  filter: drop-shadow(0 0 28px rgba(226, 192, 138, 0.3));
 }
-.cta-final .section__eyebrow { justify-content: center; }
-.cta-final .section__eyebrow::after {
-  content: "";
-  flex: none;
-  width: 40px;
-  height: 1px;
-  background: var(--c-line-strong);
-}
-.cta-final .section__title { font-size: min(clamp(3rem, 9vw, 7.5rem), 11vh); line-height: 0.95; } /* vh cap: close + footer fit one 900px screen */
+html.webgl-ready .cta-final__mark { visibility: hidden; filter: none; }
+html.webgl-ready .cta-final::before { display: none; }
+.cta-final .section__title { font-size: min(clamp(3rem, 6.4vw, 6.75rem), 11vh); line-height: 0.95; } /* vh cap: close + footer fit one 900px screen */
 .cta-final__body {
-  max-width: 34rem;
-  margin: clamp(28px, 3vw, 40px) auto clamp(40px, 4.5vw, 56px);
+  max-width: 30rem;
+  margin: clamp(24px, 2.6vw, 36px) 0 clamp(32px, 4vw, 48px);
   font-size: var(--fs-lede);
   font-weight: 300;
   line-height: 1.75;
   color: var(--c-text);
   text-wrap: pretty;
 }
+@media (max-width: 899px) {
+  .cta-final { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .cta-final .section__eyebrow, .cta-final .section__title, .cta-final__body, .cta-final .btn { grid-row: auto; }
+  .cta-final__mark, .cta-final::before { grid-column: 1; grid-row: 1; width: min(78vw, 40vh, 440px); margin-bottom: clamp(12px, 3vw, 28px); }
+  .cta-final .section__title { font-size: clamp(2.75rem, 11vw, 5rem); }
+}
 @media (max-width: 479px) {
   .cta-final .btn--lg { width: 100%; padding: 0 20px; white-space: normal; }
+}
+/* Live emblem: the section's centred dark veil and warm glow would sit on top of it, so with WebGL the
+   veil only lingers at the top (matching the section above, no hard seam) and a soft dark pool sits
+   behind the copy rows instead. */
+/* clip: the copy pool's negative inset would otherwise widen the page on phones (476px at 390) */
+.section--cta { overflow-x: clip; }
+html.webgl-ready .section--cta { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0) 30%); }
+html.webgl-ready .section--cta .section__inner::before { display: none; }
+html.webgl-ready .cta-final::after {
+  content: "";
+  position: absolute;
+  grid-column: 1;
+  grid-row: 2 / 6;
+  inset: -30% -25% -30% -45%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.45) 55%, rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+@media (max-width: 899px) {
+  html.webgl-ready .cta-final::after { inset: -20% -30% -25%; }
 }
 
 /* Reduced motion: inner reveals and the halo hold still, fully visible */

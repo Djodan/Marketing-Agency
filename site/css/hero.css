@@ -138,13 +138,15 @@ html.js .slide.is-active .slide-actions {
 }
 html.js .slide.is-active .slide-actions { transition-delay: 0.55s; }
 
-/* Exit: quick, no stagger (the stagger is for the way in only) */
-html.js .slide:not(.is-active) .slide-title .char,
-html.js .slide:not(.is-active) .slide-desc,
-html.js .slide:not(.is-active) .slide-actions {
-  transition-duration: 0.45s;
-  transition-delay: 0s;
+/* Exit: template direction and curve (letters sink 50px and blur out, in reading order), but a
+   compressed ripple. The template's full 0.8s + 0.035s stagger leaves the last letters crisp while the
+   next title rises in the same left column (qa/type-seq.mjs); this clears in about 0.7s. */
+html.js .slide:not(.is-active) .slide-title .char {
+  transition-duration: 0.5s;
+  transition-delay: calc(var(--i, 0) * 0.01s);
 }
+html.js .slide:not(.is-active) .slide-desc,
+html.js .slide:not(.is-active) .slide-actions { transition-duration: 0.5s; transition-delay: 0s; }
 
 /* Scroll cue */
 .story__hint {

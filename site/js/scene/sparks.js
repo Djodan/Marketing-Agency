@@ -67,6 +67,7 @@ export function createSparks(scene, { count = 450 } = {}) {
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     map,
+    toneMapped: false, // template renders sparks without tone mapping (ACES would dull them)
   });
 
   const points = new THREE.Points(geometry, material);

@@ -33,10 +33,10 @@
   --fs-body: 1rem;
   --fs-lede: clamp(1.05rem, 1.4vw, 1.2rem);
   --fs-small: 0.875rem;
-  --fs-nav: 0.75rem;
+  --fs-nav: 0.6875rem;   /* template 10px, +1px for legibility */
   --lh-body: 1.7;
   --lh-tight: 1.0;
-  --tracking-nav: 0.16em;
+  --tracking-nav: 0.2em; /* template 2px */
 
   /* Space & layout */
   --gutter: clamp(20px, 4.2vw, 60px);  /* template 60px side padding */
