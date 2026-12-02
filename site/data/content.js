@@ -1,0 +1,65 @@
+// Site copy for the repeated blocks. Every claim is quoted or condensed from source-materials/Pod Pricing Plans.html;
+// nothing here is invented (no stats, clients or testimonials). Prices come from the generated pricing data.
+import { MODELS } from './pricing.js';
+
+const std = MODELS.std.prices;
+
+// Hero card carousel (template "HeroCard")
+export const heroCards = [
+  { caption: 'Website and front desk', title: 'AI receptionist for calls' },
+  { caption: 'Content and reach', title: 'Local SEO and Google Business Profile' },
+  { caption: 'Ads and growth', title: 'Paid ads on Meta and Google' },
+];
+
+// Black photo cards (template "Portfolio"): the three tiers + the trial
+export const pods = [
+  {
+    img: 'pod-tier1.jpg', alt: 'A barber cutting a client’s hair in a small shop',
+    meta: `Tier 1 — ${std[0]}/mo`, title: 'Website and front desk',
+    desc: 'A website, an AI receptionist that answers every call, text and chat, and a CRM, all run for you.',
+    tags: ['Website with an AI chat agent', 'AI receptionist for calls', 'Online booking with reminders'],
+  },
+  {
+    img: 'pod-tier2.jpg', alt: 'A busy neighbourhood café with customers at tables',
+    meta: `Tier 2 — ${std[1]}/mo`, title: 'Content and reach',
+    desc: 'Adds social media, local SEO and email and text campaigns. Most businesses pay a separate agency for each of these.',
+    tags: ['Social media editing', 'Local SEO and Google Business Profile', 'Email and text campaigns'],
+  },
+  {
+    img: 'pod-tier3.jpg', alt: 'Contractors at work on a building site, seen from above',
+    meta: `Tier 3 — ${std[2]}/mo`, title: 'Ads and growth',
+    desc: 'Adds fully managed Google and Meta ads and AI calls that follow up old leads.',
+    tags: ['Paid ads on Meta and Google', 'AI calls to old and missed leads', 'Weekly results report'],
+  },
+  {
+    img: 'pod-trial.jpg', alt: 'A small clothing boutique with shelves and racks',
+    meta: 'Free trial · 1 month', title: 'Free trial',
+    desc: 'Try it for a month with no monthly fee and no setup fee. You only pay a share of the deals we help you close during the trial.',
+    tags: ['Tier 1 services', 'Tier 2 services'],
+  },
+];
+
+// Hover-fill rows (template "Services")
+export const services = [
+  { title: 'Website with an AI chat agent', desc: 'Built, hosted and kept up to date' },
+  { title: 'AI receptionist for calls', desc: 'Answers 24/7, books and qualifies' },
+  { title: 'Social media editing', desc: 'Short clips and posts made from your videos' },
+  { title: 'Email and text campaigns', desc: 'Promotions, follow-ups and win-backs' },
+  { title: 'Paid ads on Meta and Google', desc: 'Set up and managed by AI' },
+];
+
+// How it works
+export const steps = [
+  { title: 'Try it for a month', body: 'Try it for a month with no monthly fee and no setup fee. You only pay a share of the deals we help you close during the trial. Tier 3 has no trial.' },
+  { title: 'One-time $1,000 setup', body: 'This covers building your website, phone line, CRM and automations in your own private account, and registering your number for business texting.' },
+  { title: 'We run it for you', body: 'Every plan runs your website, AI receptionist, CRM and marketing as one managed system.' },
+  { title: 'Pick how you pay', body: 'A flat monthly fee, or a lower monthly fee plus a share of the deals we help you close.' },
+];
+
+// Black stats panel: only numbers printed on the pricing page
+export const stats = [
+  { prefix: '$', value: 750, suffix: '/mo', label: 'Standard Tier 1, a flat monthly fee' },
+  { value: 1, suffix: ' month', label: 'Free trial on Tiers 1 and 2' },
+  { value: 90, suffix: ' days', label: 'Each lead tracked in your CRM' },
+  { value: 0, suffix: '%', label: 'Markup on your ad spend' },
+];

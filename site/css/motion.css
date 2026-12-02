@@ -1,0 +1,59 @@
+/* Motion: hero intro (after the loader), scroll reveals, hover springs (fine pointers only), reduced motion.
+   Hidden start states apply only under html.js, so the page is fully visible if scripts never run. */
+
+/* hero intro: plays when html.is-ready (loader gone) */
+html.js [data-intro] { opacity: 0; transform: translateY(var(--ty, 14px)); transition: opacity .8s var(--ease-spring) var(--d, 0ms), transform .8s var(--ease-spring) var(--d, 0ms); }
+html.js .hero-card[data-intro] { transform: translateY(16px) scale(.96); }
+html.js .hero__watermark[data-intro] { --ty: 20px; transition-duration: 1.4s; }
+html.js .header[data-intro] { --ty: -14px; }
+html.js.is-ready [data-intro] { opacity: 1; transform: none; }
+
+/* line reveals: hero h1 via is-ready, others via is-in */
+.lines .ln:nth-child(2) { --li: 1; } .lines .ln:nth-child(3) { --li: 2; } .lines .ln:nth-child(4) { --li: 3; }
+html.js :is([data-lines], [data-intro-lines]) .ln > span { transform: translateY(100%); opacity: 0;
+  transition: transform .9s var(--ease-cubic), opacity .9s var(--ease-cubic);
+  transition-delay: calc(var(--d, 0ms) + var(--li, 0) * var(--stagger, 0ms)); }
+html.js [data-lines].is-in .ln > span, html.js.is-ready [data-intro-lines] .ln > span { transform: none; opacity: 1; }
+
+/* word reveal (about statement) */
+html.js [data-words] .w { display: inline-block; transform: translateY(24px); opacity: 0; transition: transform .7s var(--ease-quart), opacity .7s var(--ease-quart); transition-delay: calc(var(--wi, 0) * 35ms); }
+html.js [data-words].is-in .w { transform: none; opacity: 1; }
+
+/* block reveals */
+html.js [data-reveal] { opacity: 0; transform: translateY(var(--ty, 24px)); transition: opacity .8s var(--ease-soft) var(--d, 0ms), transform .8s var(--ease-soft) var(--d, 0ms); }
+html.js .stats__panel[data-reveal] { transform: translateY(40px) scale(.99); }
+html.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* hover springs: desktop pointers only (template disables hovers on touch) */
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover .brand__inner { transform: scale(1.04); }
+  .menu-btn:hover { background: rgba(255,255,255,.8); }
+  .menu-btn:hover .menu-btn__inner { transform: scale(1.05); }
+  .header__nav a:hover span { transform: translateY(-2px); opacity: 1; }
+  .pill:hover { transform: scale(1.04); }
+  .pill--arrow:hover .pill__badge .ico { transform: translate(3px, 0); }
+  .pill--arrow:hover .pill__badge:has(use[href="#i-arrow-ur"]) .ico { transform: translate(2px, -2px); }
+  .band__tile:hover { transform: scale(1.03); }
+  .pod-card:hover { transform: translateY(-8px) scale(1.012); }
+  .pod-card:hover .pod-card__img { transform: scale(1.04); opacity: .65; }
+  .pod-card:hover .pod-card__badge { transform: rotate(45deg) scale(1.08); }
+  .svc-row:hover { background: rgba(241,240,238,1); padding-left: 2rem; padding-right: 1.25rem; }
+  .svc-row:hover .svc-row__badge { transform: translateX(5px); }
+  .hero-card__btn:hover { color: var(--foreground); }
+  .nav-menu__close:hover { border-color: rgba(255,255,255,.4); color: #fff; }
+  .nav-menu__nav a:hover .nav-menu__num { color: var(--accent-light); }
+  .nav-menu__nav a:hover .nav-menu__label { color: #fff; }
+  .nav-menu__bottom a:hover { color: #fff; text-decoration: underline; }
+  .modal__close:hover { background: var(--surface-2); color: var(--foreground); }
+  .footer__links a:hover span { transform: translateX(4px); opacity: 1; }
+  .video__poster:hover .video__play { transform: scale(1.06); }
+  .video__poster:hover img { transform: scale(1.03); }
+  .pod .switch button:not([aria-pressed="true"]):hover, .pod .tabs button:hover { color: var(--foreground); }
+}
+/* keyboard focus gets the same affordance as hover on the key rows/cards */
+.svc-row:focus-visible { background: rgba(241,240,238,1); }
+
+/* template rule: reduced motion = no animation or transition at all (JS also skips loader, Lenis, canvas) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

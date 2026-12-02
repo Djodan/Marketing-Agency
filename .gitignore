@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 .venv/
 venv/
 __pycache__/
@@ -12,4 +12,8 @@ graphify-out/
 # OS
 Thumbs.db
 .DS_Store
-qa/
+# QA scratch (screenshots, one-off scripts); the pricing port + proof scripts are tracked
+qa/*
+!qa/extract-pricing.mjs
+!qa/verify-pricing.mjs
+!qa/shoot.mjs
