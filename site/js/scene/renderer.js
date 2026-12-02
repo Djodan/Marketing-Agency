@@ -65,10 +65,10 @@ export function createRenderer(canvas, { dpr, mobile }) {
     if (isMobile || camera.aspect < 1) {
       // Portrait: hero text sits at the bottom, so centre the emblem, pull back until it fits
       // the narrow width and lift it into the top of the screen.
-      const fit = Math.min(1.55, Math.max(1, 1.0 / camera.aspect));
+      const fit = Math.min(1.72, Math.max(1, 1.0 / camera.aspect));
       radius *= fit;
       y += 0.3 * fit;
-      look.set(0, -0.15 - 0.95 * fit * ease, 0);
+      look.set(0, -0.15 - (1 + 0.4 * Math.max(0, fit - 1.35)) * fit * ease, 0);
     } else {
       // Shift by a fraction of the visible width so the ring clears the left text column at any width.
       const visibleWidth = 2 * radius * TAN_HALF_FOV * camera.aspect;

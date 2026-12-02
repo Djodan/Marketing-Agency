@@ -47,7 +47,7 @@ Never add testimonials, stats, client names, results, addresses, emails or phone
 
 ### Root state classes (on `<html>`)
 `js` (inline script), `reduced-motion`, `touch`, `has-cursor` (cursor.js, only when the custom cursor runs),
-`webgl-ready` (3D rendering; hide `.hero-fallback`), `no-webgl` (WebGL/module failure; show `.hero-fallback` with CSS glow).
+`app-ready` (main.js ran; if missing after 4 s the inline script removes `js` so the no-JS layout shows), `webgl-ready` (3D rendering; hide `.hero-fallback`), `no-webgl` (WebGL/module failure; show `.hero-fallback` with CSS glow).
 Before either `webgl-ready` or `no-webgl` is set, the fallback image is hidden but space is not reserved.
 `.hero-fallback` is also shown when JS is off (no `html.js`).
 
@@ -79,7 +79,9 @@ Before either `webgl-ready` or `no-webgl` is set, the fallback image is hidden b
 - How it works: `ol.steps > li.step > span.step__num (aria-hidden) + h3.step__title + p.step__body`
 - Final CTA: `.cta-final > h2.section__title#book-title + p + a.btn.btn--primary.btn--lg[data-cta]`
 - Buttons everywhere: `.btn` + `.btn--primary` (gold fill) | `.btn--ghost` (outline) | `.btn--sm` | `.btn--lg`; `.btn__dot` = template circle.
-- State classes: `.is-active` (slides), `.is-open` (mobile nav), `.is-scrolled` (nav after 10px), `.is-current` + `aria-current` (nav link).
+- Also rendered (added during the build): `span.word` (nowrap word wrapper in titles), `li.plan__features-lead`, `p.trial-plan__label`,
+  `.trial-plan` reusing `.plan__code/.plan__price/.plan__amount/.plan__per/.plan__plus`, `#pricing[data-model]`, h3 headings in `.pricing-facts` and `.breakeven`.
+- State classes: `.story__hint.is-hidden` (after story 0.04), inactive slides' `.slide-actions[inert]`, `.is-active` (slides), `.is-open` (mobile nav), `.is-scrolled` (nav after 10px), `.is-current` + `aria-current` (nav link).
 
 ### JS modules (all ES modules; named exports)
 | Module | Export | Contract |
@@ -92,11 +94,11 @@ Before either `webgl-ready` or `no-webgl` is set, the fallback image is hidden b
 | `js/scroll/scroll-controller.js` | `createScrollController({story, reducedMotion}) → { state, update(dt) → state }` | `state = { y, target, progress, velocity, storyTarget, story, pastStory }`; progress/story in 0..1, smoothed (template lerp 0.025, dt-corrected; snapped when reduced motion); `pastStory` 0..1 over the first viewport after `#story`. Reads `scrollY` from a passive scroll listener and layout sizes only on resize/ResizeObserver (no layout reads per frame). |
 | `js/scroll/story.js` | `createStory(document) → { update(state) }` | toggles `.is-active` on `.slide[data-slide]` from `state.story` (ranges: 0 `<0.20`, 1 `0.25–0.47`, 2 `0.52–0.74`, 3 `>0.79`), dash fills (`transform: scaleY`), grid dots (`transform: translateY`), progress bar (`scaleX` of `state.progress`). Writes DOM only when values change. |
 | `js/scene/renderer.js` | `createRenderer(canvas, {dpr, mobile}) → { renderer, scene, camera, setSize(w,h), updateCamera(progress, {reducedMotion, mobile}) }` | template renderer/camera/fog/ACES + RoomEnvironment PMREM + key/rim/fill lights; orbit = template formula |
-| `js/scene/shader-background.js` | `createShaderBackground(camera, {animated}) → { uniforms, update({time, progress, pointerX, pointerY}), setSize(w,h) }` | template liquid wave plane as camera child, bronze → sapphire |
+| `js/scene/shader-background.js` | `createShaderBackground(camera, {animated}) → { uniforms, update({time, progress, pointerX, pointerY}), setSize(w,h) }` | template liquid wave plane as camera child, bronze → sapphire; DPR-independent (`uAspect` instead of `uResolution`) |
 | `js/scene/sparks.js` | `createSparks(scene, {count}) → { points, update({dt, time, velocity}), dispose() }` | template forge sparks |
 | `js/scene/hero-logo.js` | `async createHeroLogo(scene, {textureUrl, renderer, mobile}) → { object, update({time, dt, pointerX, pointerY, progress, reducedMotion}) }` | 3D Mavia emblem, adds itself to scene |
 | `js/ui/cursor.js` | `initCursor() → { destroy }` | double-ring cursor; adds `html.has-cursor`; own rAF + listeners; grows on `a, button, [role=button], label` hover |
-| `js/ui/nav.js` | `initNav(headerEl)` | mobile toggle (Esc closes, link click closes), `.is-scrolled`, current-section highlight via IntersectionObserver |
+| `js/ui/nav.js` | `initNav(headerEl)` | mobile toggle (Esc closes, link click closes, label Menu/Close, main/footer/skip-link `inert` while open, closes on resize to desktop), `.is-scrolled`, current-section highlight (`aria-current=location`) |
 | `js/ui/pricing-toggle.js` | `initPricingToggle(sectionEl)` | switches Standard / Pay Per Close prices in place, updates aria-pressed + note |
 | `js/sections/render.js` | `renderSections(document)` | fills every `[data-render]` from data, splits slide titles into chars |
 | `js/main.js` | (entry) | wires everything, owns the rAF loop, visibility pause, canvas dim, fallback classes |
@@ -104,4 +106,133 @@ Before either `webgl-ready` or `no-webgl` is set, the fallback image is hidden b
 Tokens: see `site/css/tokens.css` (`--c-*` colors, `--f-*` fonts, `--fs-*` sizes, `--gutter`, `--section-pad`,
 `--maxw`, `--measure`, `--nav-h`, `--story-height`, `--ease-*`, `--dur-*`, `--z-*`).
 
-<!-- Sections below are completed at the end of the build. -->
+## Folder structure
+```
+CLAUDE.md                 this file (the only doc)
+skills-lock.json          lockfile for project-scoped skills (npx skills); restore with `npx skills experimental_install`
+.gitignore                ignores qa/, graphify-out/, .venv/, node_modules/, .env
+.claude/                  Claude Code project config: settings.json (graphify hooks), CLAUDE.md (pointer here), skills/
+source-materials/         read-only originals: Pod Pricing Plans.html, Website Template Model.txt, logo pack
+site/                     everything web-served
+  index.html              shell: meta/OG/JSON-LD/favicons, fonts, importmap, static hero + nav + footer, empty [data-render] sections
+  site.webmanifest        PWA manifest (name, icons, black theme)
+  assets/favicon/         favicon.ico, 16/32 png, apple-touch-icon, android-chrome 192/512
+  assets/logos/           Transparent No Words.png (nav, footer, fallback, 3D trace source), Black With Words.png (og:image)
+  css/tokens.css          design tokens: colors, fonts, type scale, spacing, story height, easing, z-index
+  css/base.css            reset, body type, links, .btn variants, focus ring, .sr-only, skip link, scrollbar
+  css/layout.css          fixed canvas, grid overlay + dots + story dashes, scroll progress bar, section shell
+  css/nav.css             thin fixed header, dotted links, CTA pill, mobile menu panel
+  css/hero.css            story stage (sticky), slides + per-letter reveal, fallback logo glow, scroll hint
+  css/sections.css        services tiers, how-it-works steps, final CTA, footer, noscript note
+  css/pricing.css         model switch, plan cards, trial panel, plan facts, break-even table
+  css/cursor.css          double-ring cursor (only under html.has-cursor)
+  css/motion.css          smooth scroll + all reduced-motion overrides
+  data/copy.js            nav, story slides 1-3, section titles/ledes, steps, CTA copy, UI labels
+  data/pricing.js         plans, prices, features, trial, break-even, plan facts (pricing source only)
+  js/config.js            BOOKING_URL and other TODO(owner) placeholders
+  js/main.js              bootstrap: render, UI, scroll, rAF loop, visibility pause, canvas dim/freeze, lazy 3D import, fallback classes
+  js/scene/renderer.js    WebGLRenderer, scene, camera, RoomEnvironment PMREM, lights, scroll orbit + responsive framing
+  js/scene/hero-logo.js   3D Mavia emblem: hands traced from the PNG alpha, hand-authored gear with check hole, torus ring, gold PBR
+  js/scene/shader-background.js  liquid wave shader plane (bronze to sapphire), camera child
+  js/scene/sparks.js      forge sparks (additive points, scroll-velocity turbulence)
+  js/scroll/scroll-controller.js smoothed page + story progress, velocity, pastStory (no per-frame layout reads)
+  js/scroll/story.js      slide activation, inert hidden CTAs, story dashes, grid dots, progress bar, scroll hint
+  js/sections/render.js   builds services/pricing/how/CTA/contact/slides DOM from data, splits titles into chars
+  js/ui/cursor.js         double-ring cursor (fine pointers only, idle-stops, hidden-tab pause)
+  js/ui/nav.js            mobile menu, scrolled state, current section
+  js/ui/pricing-toggle.js Standard / Pay Per Close switch (aria-pressed, live note, remembers choice)
+  js/utils/env.js         detectEnv: reduced motion, touch, mobile, WebGL check, capped DPR
+  js/utils/pointer.js     smoothed normalized pointer (dt-corrected lerp)
+qa/  (gitignored)         screenshot scripts and output; see "QA process"
+graphify-out/ (gitignored) knowledge graph
+.venv/ (gitignored)       project-local Python env with graphify
+```
+
+## Run / preview locally
+From the project root: `python -m http.server 8765 --bind 127.0.0.1`, then open http://127.0.0.1:8765/site/ .
+Any static server works; deploy by uploading the `site/` folder (relative paths only).
+ES modules need http(s): opening index.html from disk (file://) will not run the JS.
+
+## Placeholders to replace (all marked `TODO(owner)`)
+- **Booking link**: `site/js/config.js` → `BOOKING_URL` (currently `#book`, which scrolls to the final CTA). Every
+  "Book a free strategy call" button reads it.
+- **Contact**: `CONTACT_EMAIL` / `CONTACT_PHONE` in `site/js/config.js` (null = hidden). When set they render as
+  mailto/tel links in the footer.
+- **Domain**: in `site/index.html` add `<link rel="canonical">` and `og:url`, and make `og:image` an absolute URL.
+  Add `robots.txt` / `sitemap.xml` to `site/` once the domain is known.
+- Legal pages (privacy, terms) and social links don't exist yet; add them to the footer in `site/index.html` when they do.
+
+## Editing content
+- **Prices / plans / features**: `site/data/pricing.js` only, kept in line with `source-materials/Pod Pricing Plans.html`.
+  `models` = Standard and Pay Per Close prices per tier; `serviceGroups` = features (`from` = first tier that includes it);
+  `trial`, `breakEven`, `planFacts` = the rest. Internal costs, margins and vendors in the source are intentionally NOT published.
+- **Copy**: `site/data/copy.js` (slides 1-3, section titles/ledes, steps, CTA, labels). The hero headline and its two
+  paragraphs are static in `site/index.html` so they render without JS. Slide titles: 2 short lines, `\n` = line break.
+- **Look**: `site/css/tokens.css` (colors, fonts, sizes). Story length: `--story-height`.
+
+## Skills
+Pre-existing (global `~/.claude/skills` or plugins): frontend-design (plugin), impeccable (plugin), design-taste-frontend /
+taste-skill (plugin), animate, animation-performance, review-animations, break-ui, playwright-cli, find-skills.
+Project-local before this build: graphify (`.claude/skills/graphify`, used with the `.venv` install).
+
+Installed for this project after `find-skills` discovery (`npx skills find ...`), with
+`npx skills add <repo> -s <skill> -a claude-code -y --copy` (project scope, no `-g`, copied into `.claude/skills/`,
+pinned in `skills-lock.json`). All are markdown only; audited: no scripts, no runtime fetches, no credential prompts.
+Verified nothing was written to the global skills folder.
+
+| Skill | Source | Why |
+|---|---|---|
+| accessibility, seo, performance | addyosmani/web-quality-skills (~48-77K installs) | WCAG 2.2, SEO/meta, web performance |
+| threejs-fundamentals, threejs-geometry, threejs-materials, threejs-shaders | cloudai-x/threejs-skills (~26-31K installs) | scene, extrusion, PBR, GLSL (examples target r0.186; this site stays on r0.160) |
+| copywriting | coreyhaines31/marketingskills (~275K installs) | landing/pricing copy |
+| responsive-design | wshobson/agents (~23K installs) | breakpoints, fluid type |
+
+Discovered but not installed: greensock gsap-scrolltrigger (the spec uses a hand-rolled lerp, no scroll library), and
+low-install landing-page / WebGL-shader skills (not enough reputation).
+Reinstall all project skills: `npx skills experimental_install` (reads `skills-lock.json`).
+
+| Agent | Skills used |
+|---|---|
+| lead (integrator) | find-skills, frontend-design, seo (head tags, JSON-LD), graphify |
+| hero-3d | threejs-fundamentals, threejs-geometry, threejs-materials, animation-performance, animate |
+| effects | threejs-shaders, animation-performance |
+| sections-copy | copywriting |
+| styles | frontend-design, impeccable, design-taste-frontend, responsive-design, accessibility, animation-performance, animate, break-ui |
+| scroll-perf | animation-performance, performance, accessibility, animate, review-animations |
+| perf-a11y-review | accessibility, performance, seo, animation-performance, review-animations, break-ui, playwright-cli |
+| visual-qa | playwright-cli, break-ui, review-animations, impeccable, design-taste-frontend, frontend-design, responsive-design, copywriting |
+| structure-review | (see Agents used) |
+
+## graphify
+Knowledge graph at graphify-out/ (gitignored), built with the project-local install (`.venv\Scripts\graphify.exe`;
+put `.venv\Scripts` first on PATH; do not use a global graphify).
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read
+  for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the
+  graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"`
+  for focused concepts; `graphify section "<heading>"` prints a Markdown section.
+- If graphify-out/wiki/index.md exists, use it for broad navigation. Read graphify-out/GRAPH_REPORT.md only for broad
+  architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` (AST-only, no API cost). Full rebuild incl. docs: `/graphify .`.
+- A committed graphify-out/graph.json is rewritten whole on every build; large diffs to it are expected.
+- `.claude/settings.json` installs graphify hook-guards for search/read/compact.
+
+## QA process
+Screenshots are review-only and live in gitignored `qa/`.
+1. Serve: `python -m http.server 8765 --bind 127.0.0.1` (project root).
+2. One-time: `cd qa && npm init -y && npm i playwright-core` (local, not global). It drives the Playwright Chromium already in
+   `%LOCALAPPDATA%\ms-playwright\chromium-1243` with `--use-angle=swiftshader --enable-unsafe-swiftshader` so WebGL renders headless.
+3. `node qa/shoot.mjs` → `qa/screenshots/desktop-0N-*.png` (1440×900: hero, story 35/62/90 %, services, pricing, how, bottom),
+   `mobile-0N-*.png` (390×844: hero, services, pricing, bottom), `reduced-01-hero.png`, and `console.log` (errors/warnings,
+   page errors, failed requests). `QA_ONLY=desktop|mobile|reduced` limits the run. Waits 3 s after load, 2.8 s per scroll.
+   If `qa/` is gone, recreate shoot.mjs from that description (story positions = `#story.offsetTop + f × (offsetHeight − innerHeight)`).
+4. Look at every PNG, fix, re-shoot. Other checks agents left in qa/: a11y-perf-audit.mjs (keyboard, fallbacks, perf),
+   visual-extra.mjs (tablet, menu, pricing toggle, hover), break-crops.mjs (worst-case text), scroll-math.test.mjs (math asserts),
+   story-a11y-check.mjs, check-nav.mjs, styles-shift.mjs (no layout shift on pricing toggle).
+
+## Known limitations
+- QA ran in headless Chromium with SwiftShader (software WebGL); no real-GPU, Safari/Firefox, screen-reader or real-device testing.
+- The 3D emblem is a flat extruded badge: it shows mirrored from behind; the checkmark has square ends.
+- `filter: blur` on title letters is the one non-composite animation (template signature; off below 768px and with reduced motion).
+- Without JS, services and pricing are not rendered (a noscript note says so); hero, nav and footer still work.
+- Booking link, contact details, domain, canonical/OG absolute URLs and legal pages are placeholders (see above).
+- Fonts and Three.js load from third-party CDNs (fonts.googleapis.com, unpkg.com); if unpkg is blocked the hero shows the static logo.
