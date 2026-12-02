@@ -107,7 +107,6 @@ function renderPricing(section) {
       const groups = serviceGroups.filter((g) => g.from === t.tier);
       return el('article', { class: `plan${t.tier === 2 ? ' plan--featured' : ''}`, 'data-tier': t.tier },
         el('h3', { class: 'plan__name', text: t.name }),
-        el('p', { class: 'plan__code', text: p.code }),
         el('p', { class: 'plan__price' },
           el('span', { class: 'plan__amount', text: formatUSD(p.monthly) }), ' ',
           el('span', { class: 'plan__per', text: pricing.per }), ' ',
@@ -124,7 +123,6 @@ function renderPricing(section) {
       el('p', { text: `${trial.headline}. ${trial.body}` }),
       el('div', { class: 'trial-plans' }, trial.plans.map((tp) =>
         el('div', { class: 'trial-plan' },
-          el('p', { class: 'plan__code', text: tp.code }),
           el('p', { class: 'trial-plan__label', text: tp.label }),
           el('p', { class: 'plan__price' },
             el('span', { class: 'plan__amount', text: formatUSD(tp.monthly) }), ' ',

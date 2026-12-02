@@ -77,14 +77,14 @@ Before either `webgl-ready` or `no-webgl` is set, the fallback image is hidden b
   p.service-group__tier "Included from Tier n") + ul.service-list > li.service-item > span.service-item__name + span.service-item__detail`
 - Pricing: `.pricing-switch[role=group][aria-label] > button.pricing-switch__btn[data-model=standard|payPerClose][aria-pressed]`,
   `p.pricing-note[aria-live=polite]`, `.plans > article.plan[data-tier] (.plan--featured on Tier 2)` containing
-  `h3.plan__name, p.plan__code, p.plan__price > span.plan__amount + span.plan__per + span.plan__plus, p.plan__summary,
+  `h3.plan__name, p.plan__price > span.plan__amount + span.plan__per + span.plan__plus, p.plan__summary,
   p.plan__setup, ul.plan__features > li, a.btn[data-cta]`; `.pricing-trial` (h3, p, `.trial-plans > .trial-plan`, ul notes);
   `.pricing-facts > ul > li`; `.breakeven` with `table.breakeven__table` (caption, thead, tbody).
 - How it works: `ol.steps > li.step > span.step__num (aria-hidden) + h3.step__title + p.step__body`
 - Final CTA: `.cta-final > h2.section__title#book-title + p + a.btn.btn--primary.btn--lg[data-cta]`
 - Buttons everywhere: `.btn` + `.btn--primary` (gold fill) | `.btn--ghost` (outline) | `.btn--sm` | `.btn--lg`; `.btn__dot` = template circle.
 - Also rendered (added during the build): `span.word` (nowrap word wrapper in titles), `li.plan__features-lead`, `p.trial-plan__label`,
-  `.trial-plan` reusing `.plan__code/.plan__price/.plan__amount/.plan__per/.plan__plus`, `#pricing[data-model]`, h3 headings in `.pricing-facts` and `.breakeven`.
+  `.trial-plan` reusing `.plan__price/.plan__amount/.plan__per/.plan__plus`, `#pricing[data-model]`, h3 headings in `.pricing-facts` and `.breakeven`.
 - State classes: `.story__hint.is-hidden` (after story 0.04), inactive slides' `.slide-actions[inert]`, `.is-active` (slides), `.is-open` (mobile nav), `.is-scrolled` (nav after 10px), `.is-current` + `aria-current` (nav link).
 
 ### JS modules (all ES modules; named exports)
@@ -97,15 +97,15 @@ Before either `webgl-ready` or `no-webgl` is set, the fallback image is hidden b
 | `js/utils/pointer.js` | `createPointer({enabled}) → { x, y, update(dt) }`; `lerpFactor(perFrame, dt)` | x,y smoothed in −1..1 (template lerp 0.05/frame, dt-corrected); 0 when disabled |
 | `js/scroll/scroll-controller.js` | `createScrollController({story, reducedMotion}) → { state, update(dt) → state }`; `clamp01` | `state = { y, target, progress, velocity, storyTarget, story, pastStory }`; progress/story in 0..1, smoothed (template lerp 0.025, dt-corrected; snapped when reduced motion); `pastStory` 0..1 over the first viewport after `#story`. Reads `scrollY` from a passive scroll listener and layout sizes only on resize/ResizeObserver (no layout reads per frame). |
 | `js/scroll/story.js` | `createStory(document) → { update(state) }`; pure helpers `activeSlide, dashFill, dotPercent` (tested by qa/scroll-math.test.mjs) | toggles `.is-active` on `.slide[data-slide]` from `state.story` (ranges: 0 `<0.20`, 1 `0.25–0.47`, 2 `0.52–0.74`, 3 `>0.79`), dash fills (`transform: scaleY`), grid dots (`transform: translateY`), progress bar (`scaleX` of `state.progress`). Writes DOM only when values change. |
-| `js/scene/renderer.js` | `createRenderer(canvas, {dpr, mobile}) → { renderer, scene, camera, setSize(w,h), updateCamera(progress, {reducedMotion, mobile}) }` | template renderer/camera/fog/ACES + RoomEnvironment PMREM + key/rim/fill lights; orbit = template formula |
+| `js/scene/renderer.js` | `createRenderer(canvas, {dpr, mobile}) → { renderer, scene, camera, setSize(w,h), updateCamera(progress, {reducedMotion, mobile}) }` | template renderer/camera/fog/ACES + RoomEnvironment PMREM + key/rim/fill lights; orbit = template formula, smoothed in polar space (never cuts toward the emblem); desktop framing shift is screen-space (camera right vector): emblem right of the hero, left of slide 2 |
 | `js/scene/shader-background.js` | `createShaderBackground(camera, {animated}) → { uniforms, update({time, progress, pointerX, pointerY}), setSize(w,h) }` | template liquid wave plane as camera child, bronze → sapphire; DPR-independent (`uAspect` instead of `uResolution`) |
-| `js/scene/sparks.js` | `createSparks(scene, {count}) → { points, update({dt, time, velocity}), dispose() }` | template forge sparks |
-| `js/scene/hero-logo.js` | `async createHeroLogo(scene, {textureUrl, renderer, mobile}) → { object, update({time, dt, pointerX, pointerY, progress, reducedMotion}) }` (dt, progress accepted but unused) | 3D Mavia emblem, adds itself to scene |
+| `js/scene/sparks.js` | `createSparks(scene, {count}) → { points, update({dt, time, velocity}), dispose() }`; `SPARK_RADIUS` | template forge sparks, kept in a cylinder r ≤ 2.6 (min camera orbit radius ~4.2) so none drifts into the lens |
+| `js/scene/hero-logo.js` | `async createHeroLogo(scene, {textureUrl, renderer, mobile}) → { object, update({time, dt, pointerX, pointerY, progress, reducedMotion, camera}) }` (dt, progress accepted but unused) | 3D Mavia emblem, adds itself to scene; mirrors itself in x while the camera is behind it so the mark never reads mirrored |
 | `js/ui/cursor.js` | `initCursor() → { destroy }` | double-ring cursor; adds `html.has-cursor`; own rAF + listeners; grows on `a, button, [role=button], label` hover |
 | `js/ui/nav.js` | `initNav(headerEl)` | mobile toggle (Esc closes, link click closes, label Menu/Close, main/footer/skip-link `inert` while open, closes on resize to desktop), `.is-scrolled`, current-section highlight (`aria-current=location`) |
 | `js/ui/pricing-toggle.js` | `initPricingToggle(sectionEl)` | switches Standard / Pay Per Close prices in place, updates aria-pressed + note |
 | `js/sections/render.js` | `renderSections(document)`; `splitTitle(titleEl)` | fills every `[data-render]` from data, splits slide titles into chars |
-| `js/main.js` | (entry) | wires everything, owns the rAF loop, visibility pause, canvas dim, fallback classes |
+| `js/main.js` | (entry) | wires everything, owns the rAF loop, visibility pause, canvas dim, fallback classes; camera orbit and shader palette run on `state.story` (full 360 and bronze → sapphire inside the story) |
 
 Tokens: see `site/css/tokens.css` (`--c-*` colors, `--f-*` fonts, `--fs-*` sizes, `--gutter`, `--section-pad`,
 `--maxw`, `--measure`, `--nav-h`, `--story-height`, `--ease-*`, `--dur-*`, `--z-*`).
@@ -234,7 +234,7 @@ Screenshots are review-only and live in gitignored `qa/`.
 
 ## Known limitations
 - QA ran in headless Chromium with SwiftShader (software WebGL); no real-GPU, Safari/Firefox, screen-reader or real-device testing.
-- The 3D emblem is a flat extruded badge: it shows mirrored from behind; the checkmark has square ends.
+- The 3D emblem is a flat extruded badge (mirrored in x while seen from behind, swapped when edge-on); the checkmark has square ends.
 - `filter: blur` on title letters is the one non-composite animation (template signature; off below 768px and with reduced motion).
 - Without JS, services and pricing are not rendered (a noscript note says so); hero, nav and footer still work.
 - Booking link, contact details, domain, canonical/OG absolute URLs and legal pages are placeholders (see above).
@@ -261,3 +261,7 @@ Built by a lead/integrator plus parallel Claude sub-agents, each owning separate
 - 2026-12-02: Review fixes: no focus on hidden slide CTAs, mobile menu focus containment, render freeze below the story,
   fonts via <link>, script-failure fallback, overflow guards, exit transitions, scroll hint/dashes fade, unused logos removed.
 - 2026-12-02: Mobile emblem framing; dead exports removed; documentation finalized.
+- 2026-12-02: Polish round 1: emblem reads correctly from behind (x-mirror on the back half-space); sparks confined to a
+  camera-safe cylinder; camera orbit smoothed in polar space; orbit + shader palette now complete within the story (were
+  on page progress, so the 360 never finished); emblem framed left of slide 2's right column; title blur 12px (spec);
+  stronger key light / less flat env fill; plan codes (STD-T1 etc.) removed from the visible pricing UI (kept in data).

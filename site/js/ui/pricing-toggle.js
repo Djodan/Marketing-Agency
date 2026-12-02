@@ -15,7 +15,6 @@ export function initPricingToggle(sectionEl) {
     if (!m) return;
     for (const plan of plans) {
       const p = m.prices[plan.dataset.tier];
-      plan.querySelector('.plan__code').textContent = p.code;
       plan.querySelector('.plan__amount').textContent = formatUSD(p.monthly);
       plan.querySelector('.plan__plus').textContent = p.share ? pricing.plusShare(p.share) : '';
     }

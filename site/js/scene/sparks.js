@@ -2,6 +2,12 @@
 // 40% icy blue. Fast scrolling (velocity) speeds them up and adds turbulence. No per-frame allocation.
 import * as THREE from 'three';
 
+// Sparks live in a vertical cylinder around the emblem. The closest camera orbit radius is ~4.2
+// (renderer.js), so r <= 2.6 keeps every spark >= 1.6 units from the lens at any orbit angle:
+// no spark can drift into the camera and bloom into a big soft glow.
+export const SPARK_RADIUS = 2.6;
+const R2 = SPARK_RADIUS * SPARK_RADIUS;
+
 function createSparkTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 16; canvas.height = 16;
@@ -24,9 +30,10 @@ export function createSparks(scene, { count = 450 } = {}) {
 
   for (let i = 0; i < count; i++) {
     const p = i * 3, d = i * 6;
-    positions[p] = (Math.random() - 0.5) * 6.5;
+    const r = Math.sqrt(Math.random()) * SPARK_RADIUS, a = Math.random() * Math.PI * 2; // uniform over the disc
+    positions[p] = Math.cos(a) * r;
     positions[p + 1] = (Math.random() - 0.5) * 5.0 - 0.5;
-    positions[p + 2] = (Math.random() - 0.5) * 6.5;
+    positions[p + 2] = Math.sin(a) * r;
 
     if (Math.random() < 0.6) { // molten orange, nudged toward gold
       colors[p] = 1.0;
@@ -80,7 +87,7 @@ export function createSparks(scene, { count = 450 } = {}) {
         const r = data[d + 4] * sway;
         positions[p] += Math.sin(a) * r;
         positions[p + 2] += Math.cos(a) * r;
-        if (positions[p + 1] > 3.0 || Math.abs(positions[p]) > 3.5 || Math.abs(positions[p + 2]) > 3.5) {
+        if (positions[p + 1] > 3.0 || positions[p] * positions[p] + positions[p + 2] * positions[p + 2] > R2) {
           positions[p + 1] = -2.5;
           positions[p] = (Math.random() - 0.5) * 3.0;
           positions[p + 2] = (Math.random() - 0.5) * 3.0;

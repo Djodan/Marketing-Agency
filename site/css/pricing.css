@@ -70,14 +70,6 @@
   background: var(--grad-gold);
 }
 .plan__name { font-family: var(--f-display); font-size: clamp(1.9rem, 2.6vw, 2.4rem); line-height: 1; }
-.plan__code {
-  margin-top: 6px;
-  color: var(--c-muted);
-  font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  font-variant-numeric: tabular-nums;
-}
 .plan__price { margin: 28px 0 0; line-height: 1; color: var(--c-cream); }
 .plan__amount {
   font-family: var(--f-accent);
@@ -157,8 +149,7 @@
 .pricing-trial > ul { grid-column: 1 / -1; }
 .trial-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .trial-plan { padding: 22px 22px 18px; border: 1px solid var(--c-line); border-radius: var(--radius); background: rgba(0, 0, 0, 0.4); }
-.trial-plan .plan__code { margin-top: 0; }
-.trial-plan__label { margin-top: 4px; color: var(--c-cream); font-weight: 400; }
+.trial-plan__label { margin-top: 0; color: var(--c-cream); font-weight: 400; }
 .trial-plan .plan__price { margin-top: 16px; }
 .trial-plan .plan__amount { font-size: clamp(2rem, 3vw, 2.6rem); }
 .pricing-trial ul {

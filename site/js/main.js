@@ -80,11 +80,12 @@ function frame(now) {
   if (s.pastStory >= 1 && frozen && !needsRender) return;
   frozen = s.pastStory >= 1;
 
-  const progress = env.reducedMotion ? 0 : s.progress;
+  // The full 360 orbit and bronze -> sapphire palette play across the story (template: whole page).
+  const progress = env.reducedMotion ? 0 : s.story;
   stage.updateCamera(progress, { reducedMotion: env.reducedMotion, mobile: env.mobile });
   stage.bg.update({ time: elapsed, progress, pointerX: pointer.x, pointerY: pointer.y });
   stage.sparks?.update({ dt, time: elapsed, velocity: s.velocity });
-  stage.logo.update({ time: elapsed, dt, pointerX: pointer.x, pointerY: pointer.y, progress, reducedMotion: env.reducedMotion });
+  stage.logo.update({ time: elapsed, dt, pointerX: pointer.x, pointerY: pointer.y, progress, reducedMotion: env.reducedMotion, camera: stage.camera });
   stage.renderer.render(stage.scene, stage.camera);
   needsRender = false;
 }

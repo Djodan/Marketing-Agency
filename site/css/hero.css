@@ -103,7 +103,7 @@ html:not(.js) .slide--hero { position: absolute; }
 html.js .slide-title .char {
   opacity: 0;
   transform: translateY(50px);
-  filter: blur(8px);
+  filter: blur(12px);
   transition: opacity var(--dur-reveal) var(--ease-out),
               transform var(--dur-reveal) var(--ease-out),
               filter var(--dur-reveal) var(--ease-out);

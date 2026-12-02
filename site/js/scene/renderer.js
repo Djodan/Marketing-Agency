@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const LERP_PER_FRAME = 0.025; // template camera smoothing at 60 fps
+const ramp = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const TAN_HALF_FOV = Math.tan((50 / 2) * Math.PI / 180);
 
 export function createRenderer(canvas, { dpr, mobile }) {
@@ -14,7 +15,7 @@ export function createRenderer(canvas, { dpr, mobile }) {
   });
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0; // template used 2.2 without an env map; the room env carries most of the light here
+  renderer.toneMappingExposure = 1.15; // template used 2.2 without an env map; the room env carries most of the light here
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
@@ -34,7 +35,8 @@ export function createRenderer(canvas, { dpr, mobile }) {
 
   // Template chiaroscuro rig, no shadow maps (nothing for the emblem to cast onto).
   scene.add(new THREE.AmbientLight('#ffffff', 0.1));
-  const key = new THREE.SpotLight('#ffffff', 18.0, 0, Math.PI / 4, 0.9);
+  // Template key 18 assumed no env map; with physical falloff (~7.8 units away) it barely registered.
+  const key = new THREE.SpotLight('#ffffff', 90.0, 0, Math.PI / 4, 0.9);
   key.position.set(4, 6, 3);
   scene.add(key);
   const rim = new THREE.DirectionalLight('#e3f2ff', 10.0);
@@ -44,7 +46,7 @@ export function createRenderer(canvas, { dpr, mobile }) {
   fill.position.set(-2, -4, 2);
   scene.add(fill);
 
-  const target = new THREE.Vector3();
+  const orbit = { phi: 0, radius: 0, y: 0 }; // smoothed in polar space so the camera never cuts a chord toward the emblem
   const look = new THREE.Vector3();
   let lastTime = 0;
   let first = true;
@@ -55,7 +57,9 @@ export function createRenderer(canvas, { dpr, mobile }) {
     renderer.setSize(w, h, false);
   }
 
+  let shift = 0;
   function updateCamera(progress, { reducedMotion = false, mobile: isMobile = mobile } = {}) {
+    shift = 0;
     const s = Math.sin(progress * Math.PI);
     const phi = progress * Math.PI * 2;
     // Template orbit pulled back 17% so the ring never exceeds ~60% of the viewport height.
@@ -70,18 +74,25 @@ export function createRenderer(canvas, { dpr, mobile }) {
       y += 0.3 * fit;
       look.set(0, -0.15 - (1 + 0.4 * Math.max(0, fit - 1.35)) * fit * ease, 0);
     } else {
-      // Shift by a fraction of the visible width so the ring clears the left text column at any width.
+      // Screen-space framing as a fraction of the visible width, applied along the camera's right
+      // vector so it holds at every orbit angle: emblem right of the hero copy, then left of slide 2's
+      // right-hand column (story 0.52-0.74), centred otherwise.
       const visibleWidth = 2 * radius * TAN_HALF_FOV * camera.aspect;
-      look.set(-0.2 * visibleWidth * ease, -0.15, 0);
+      shift = visibleWidth * (-0.2 * ease + 0.15 * (ramp(progress, 0.44, 0.54) - ramp(progress, 0.72, 0.8)));
+      look.set(0, -0.15, 0);
     }
-    target.set(radius * Math.sin(phi), y, radius * Math.cos(phi));
-
     const now = performance.now();
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 1 / 60;
     lastTime = now;
-    if (reducedMotion || first) camera.position.copy(target); // first frame: start at the pose, no fly-in
-    else camera.position.lerp(target, 1 - Math.pow(1 - LERP_PER_FRAME, dt * 60));
+    // first frame: start at the pose, no fly-in
+    const k = reducedMotion || first ? 1 : 1 - Math.pow(1 - LERP_PER_FRAME, dt * 60);
+    orbit.phi += (phi - orbit.phi) * k;
+    orbit.radius += (radius - orbit.radius) * k;
+    orbit.y += (y - orbit.y) * k;
     first = false;
+    camera.position.set(orbit.radius * Math.sin(orbit.phi), orbit.y, orbit.radius * Math.cos(orbit.phi));
+    look.x += Math.cos(orbit.phi) * shift; // camera right = (cos phi, 0, -sin phi)
+    look.z -= Math.sin(orbit.phi) * shift;
     camera.lookAt(look);
   }
 

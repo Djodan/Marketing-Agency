@@ -8,9 +8,9 @@ const BASE_Y = -0.12;
 
 export async function createHeroLogo(scene, { textureUrl, renderer, mobile = false } = {}) {
   // Gold comes from vertex colours (see tint) so material colour stays white.
-  const satin = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 1, roughness: 0.34, envMapIntensity: 1.1 });
+  const satin = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 1, roughness: 0.34, envMapIntensity: 0.75 });
   const polished = new THREE.MeshPhysicalMaterial({
-    vertexColors: true, metalness: 1, roughness: 0.2, clearcoat: 0.5, clearcoatRoughness: 0.12, envMapIntensity: 1.25,
+    vertexColors: true, metalness: 1, roughness: 0.2, clearcoat: 0.5, clearcoatRoughness: 0.12, envMapIntensity: 0.9,
   });
 
   let trace = null;
@@ -44,8 +44,22 @@ export async function createHeroLogo(scene, { textureUrl, renderer, mobile = fal
   object.position.y = BASE_Y;
   scene.add(object);
 
+  // A flat badge seen from behind shows its relief mirrored. When the camera crosses to the back
+  // half-space, mirror the emblem in x so the mark always reads correctly. The swap happens while
+  // the badge is edge-on to the camera, where an x-mirror projects to (almost) the same silhouette.
+  // Negative scale is safe: three.js flips the face winding for negative-determinant matrices.
+  const camLocal = new THREE.Vector3();
+  let back = false;
+  function faceCamera(camera) {
+    if (!camera) return;
+    object.updateMatrixWorld();
+    const z = object.worldToLocal(camLocal.copy(camera.position)).z;
+    if ((z < 0) !== back) { back = z < 0; emblem.scale.x = back ? -SCALE : SCALE; }
+  }
+
   let restSet = false;
-  function update({ time, pointerX = 0, pointerY = 0, reducedMotion = false }) {
+  function update({ time, pointerX = 0, pointerY = 0, reducedMotion = false, camera }) {
+    faceCamera(camera);
     if (reducedMotion) {
       if (!restSet) { object.rotation.set(0, 0, 0); object.position.y = BASE_Y; restSet = true; }
       return;
