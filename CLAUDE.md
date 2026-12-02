@@ -131,7 +131,8 @@ be fetched (Unsplash search/API is blocked from this machine); the photo ids ide
   pricing `.sr` labels did; `.table-box`/`.dt-box` are `position: relative` for that reason).
 
 ## Deviations from the template (deliberate)
-- Root font-size floor of 14px between 641 and ~1260px (template's vw sizes give 9-11px text there).
+- Root font-size floor of 14px between 641 and ~1260px (template's vw sizes give 9-11px text there), plus type floors
+  `--fs-xs: max(.75rem, 12px)` and `--fs-sm: max(.875rem, 13px)` for labels and small body text.
 - `--muted` darkened to #767676 and small grey text alphas raised for 4.5:1 contrast.
 - Header nav "Services ▾" dropdown caret, partner grid, star rating, socials, Privacy/Terms dropped (no content for them).
 - Liquid reveal only on fine pointers (touch drags scroll the page); Lenis, loader and canvas off under reduced motion.
@@ -145,6 +146,12 @@ frontend-design, impeccable, taste-skill, animate, animation-performance, review
 ## graphify
 Graph at graphify-out/ (gitignored), project-local install `.venv\Scripts\graphify.exe`. Run `graphify query "<q>"` before
 broad code searches when graph.json exists; after code changes `graphify update .`.
+
+## Design detector (impeccable)
+`.impeccable/config.json` holds two file-scoped ignores for `site/index.html`: buried-raster (the faint aria-hidden logo
+watermark in About) and cramped-padding (full-bleed hero/video media and top-hairline rows, by template design).
+Two low-contrast findings stay open on purpose: the decorative aria-hidden MAVIA watermarks (hero, footer); the tool can
+only silence low-contrast for the whole file.
 
 ## Known issues / next
 - Next round: layered animated logo in the hero slot.

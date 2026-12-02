@@ -26,6 +26,10 @@
   --text-watermark: 13rem;
   --container-shell: 88rem;
 
+  /* small type floors: rem sizes shrink with the adaptive grid, these keep labels >= 12px and body >= 13px */
+  --fs-xs: max(.75rem, 12px);
+  --fs-sm: max(.875rem, 13px);
+
   --f-sans: 'Onest', system-ui, sans-serif;
 
   /* template spring configs as curves */

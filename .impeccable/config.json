@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-02T15:35:27.130Z",
+        "reason": "agent: about-section logo is a faint aria-hidden watermark, mirrors the template's 10% globe"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-02T15:35:27.342Z",
+        "reason": "agent: full-bleed hero/video media and top-hairline rows (status bar, footer legal) are flush by design in the template"
+      }
+    ]
+  }
+}
