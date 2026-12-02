@@ -3,7 +3,7 @@
 // Logo units: ring radius = 1, +y up, emblem facing +z.
 import * as THREE from 'three';
 
-const SCALE = 1.4; // ring diameter ~2.8 world units
+const SCALE = 1.15; // ring diameter ~2.35 world units
 const BASE_Y = -0.12;
 
 export async function createHeroLogo(scene, { textureUrl, renderer, mobile = false } = {}) {

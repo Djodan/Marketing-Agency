@@ -31,10 +31,12 @@
 .pricing-switch__btn:hover { color: var(--c-gold-hi); }
 .pricing-switch__btn[aria-pressed="true"] { background: var(--c-gold); color: var(--c-on-gold); }
 
+.section--pricing .section__head { margin-bottom: clamp(28px, 4vw, 48px); }
 .pricing-note {
-  max-width: var(--measure);
-  min-height: calc(3em * 1.7); /* longest note is 3 lines: toggling does not shift the plans */
-  margin: 20px 0 40px;
+  max-width: 70ch;
+  min-height: calc(2 * 1.7em); /* room for the longer Pay Per Close note: toggling does not shift the plans */
+  margin: 14px 0 24px;
+  line-height: 1.7;
   color: var(--c-muted);
   font-size: 0.9375rem;
 }
@@ -217,8 +219,11 @@
 @media (max-width: 639px) {
   .pricing-switch { justify-self: stretch; }
   .pricing-switch__btn { flex: 1; padding: 0 12px; }
-  .pricing-note { min-height: calc(5em * 1.7); }
+  .pricing-note { min-height: calc(4 * 1.7em); }
   .trial-plans { grid-template-columns: 1fr; }
   .breakeven__table { font-size: 0.875rem; }
   .breakeven__table th, .breakeven__table td { padding-right: 12px; }
+}
+@media (max-width: 359px) {
+  .pricing-note { min-height: calc(5 * 1.7em); }
 }

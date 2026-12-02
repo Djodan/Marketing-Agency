@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const LERP_PER_FRAME = 0.025; // template camera smoothing at 60 fps
+const TAN_HALF_FOV = Math.tan((50 / 2) * Math.PI / 180);
 
 export function createRenderer(canvas, { dpr, mobile }) {
   const renderer = new THREE.WebGLRenderer({
@@ -46,6 +47,7 @@ export function createRenderer(canvas, { dpr, mobile }) {
   const target = new THREE.Vector3();
   const look = new THREE.Vector3();
   let lastTime = 0;
+  let first = true;
 
   function setSize(w, h) {
     camera.aspect = w / h;
@@ -56,26 +58,30 @@ export function createRenderer(canvas, { dpr, mobile }) {
   function updateCamera(progress, { reducedMotion = false, mobile: isMobile = mobile } = {}) {
     const s = Math.sin(progress * Math.PI);
     const phi = progress * Math.PI * 2;
-    let radius = 4.2 - s * 0.6;
+    // Template orbit pulled back 17% so the ring never exceeds ~60% of the viewport height.
+    let radius = (4.2 - s * 0.6) * 1.17;
     let y = 0.35 + s * 0.8;
     const ease = (Math.cos(Math.min(1, progress / 0.28) * Math.PI) + 1) * 0.5; // 1 -> 0
     if (isMobile || camera.aspect < 1) {
       // Portrait: hero text sits at the bottom, so centre the emblem, pull back until it fits
-      // the narrow width and lift it into the upper half.
-      const fit = Math.min(1.9, Math.max(1, 1.05 / camera.aspect));
+      // the narrow width and lift it into the top of the screen.
+      const fit = Math.min(1.55, Math.max(1, 1.0 / camera.aspect));
       radius *= fit;
       y += 0.3 * fit;
-      look.set(0, -0.15 - 0.72 * fit * ease, 0);
+      look.set(0, -0.15 - 0.95 * fit * ease, 0);
     } else {
-      look.set(-0.9 * ease, -0.15, 0);
+      // Shift by a fraction of the visible width so the ring clears the left text column at any width.
+      const visibleWidth = 2 * radius * TAN_HALF_FOV * camera.aspect;
+      look.set(-0.2 * visibleWidth * ease, -0.15, 0);
     }
     target.set(radius * Math.sin(phi), y, radius * Math.cos(phi));
 
     const now = performance.now();
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 1 / 60;
     lastTime = now;
-    if (reducedMotion) camera.position.copy(target);
+    if (reducedMotion || first) camera.position.copy(target); // first frame: start at the pose, no fly-in
     else camera.position.lerp(target, 1 - Math.pow(1 - LERP_PER_FRAME, dt * 60));
+    first = false;
     camera.lookAt(look);
   }
 
