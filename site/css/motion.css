@@ -1,0 +1,25 @@
+/* Motion preferences. Loaded last so it wins. Reduced motion = media query OR html.reduced-motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+html.reduced-motion { scroll-behavior: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .slide, .slide-title .char, .slide-desc, .slide-actions,
+  .btn, .site-nav::before, .pricing-switch__btn, .nav-link, #webgl {
+    transition: none !important;
+    animation: none !important;
+  }
+  .slide-title .char, .slide-desc, .slide-actions { transform: none !important; filter: none !important; }
+  .btn:hover, .btn:active { transform: none; }
+}
+html.reduced-motion :is(.slide, .slide-title .char, .slide-desc, .slide-actions,
+  .btn, .pricing-switch__btn, .nav-link, #webgl),
+html.reduced-motion .site-nav::before {
+  transition: none !important;
+  animation: none !important;
+}
+html.reduced-motion :is(.slide-title .char, .slide-desc, .slide-actions) { transform: none !important; filter: none !important; }
+html.reduced-motion .btn:hover, html.reduced-motion .btn:active { transform: none; }

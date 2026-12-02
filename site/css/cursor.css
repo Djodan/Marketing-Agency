@@ -1,0 +1,61 @@
+/* Custom double-ring cursor. Only active under html.has-cursor (set by js/ui/cursor.js). */
+.cursor-inner,
+.cursor-outer { display: none; }
+
+html.has-cursor,
+html.has-cursor * { cursor: none !important; }
+
+html.has-cursor .cursor-inner,
+html.has-cursor .cursor-outer {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease-out);
+  will-change: transform; /* moved every frame by JS */
+}
+
+html.has-cursor .cursor-inner.is-visible,
+html.has-cursor .cursor-outer.is-visible { opacity: 1; }
+
+/* Inner dot: 10px box (template 6px + 2px border), centred by negative margin so JS owns transform. */
+html.has-cursor .cursor-inner {
+  box-sizing: content-box;
+  width: 6px;
+  height: 6px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--c-cream);
+  border-radius: 50%;
+  z-index: calc(var(--z-cursor) + 1);
+}
+
+/* Outer ring: the element is a zero-size anchor moved by JS; the ring itself scales on hover. */
+html.has-cursor .cursor-outer { width: 0; height: 0; z-index: var(--z-cursor); }
+
+.cursor-outer::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(226, 192, 138, 0.7); /* --c-gold at 0.7 */
+  border-radius: 50%;
+  background-color: rgba(226, 192, 138, 0);
+  transition: transform 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
+}
+
+.cursor-outer.is-hover::before {
+  transform: scale(1.6);
+  background-color: rgba(226, 192, 138, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .cursor-inner,
+  .cursor-outer { display: none !important; }
+  html.has-cursor,
+  html.has-cursor * { cursor: auto !important; }
+}
