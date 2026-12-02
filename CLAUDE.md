@@ -28,6 +28,10 @@ Never add testimonials, stats, client names, results, addresses, emails or phone
 - Three.js r0.160 via unpkg importmap (`three`, `three/addons/`). Google Fonts via `<link>` in `site/index.html` (preconnect + `display=swap`).
 - Content is data (`site/data/*.js`) rendered into the HTML shell at load by `site/js/sections/render.js`.
 
+## Original source (owner's source of truth)
+- Template and materials originals live at `C:\Users\Administrator\Documents\Mavia Solutions\Marketing Agency` (Website Template Model.txt, Pod Pricing Plans.html, Mavia Solutions LLC Logos\). Never modify or delete them.
+- `source-materials/` is a byte-identical copy (SHA-256 checked 2026-12-01). If the originals change, re-copy them into `source-materials/` and update `site/data/` and this file.
+
 ## Rules
 - Only read/write files inside this project folder.
 - Never print or commit secrets, passwords, API keys or `.env` files.
