@@ -1,87 +1,142 @@
-// The Mavia emblem as real geometry: torus ring, hand-authored gear with a checkmark hole,
-// and hands + motion lines traced at runtime from the transparent logo PNG.
-// Logo units: ring radius = 1, +y up, emblem facing +z.
+// The Mavia emblem as a cast medallion: a thick lathed body (raised outer rim with the logo ring as a
+// bead, recessed field, reeded edge) carrying the hands, motion lines and gear/check as raised relief
+// on both faces. Logo units: ring radius = 1, +y up, front face toward +z.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const SCALE = 1.15; // ring diameter ~2.35 world units
+const SCALE = 1.15; // medallion diameter ~2.6 world units
 const BASE_Y = -0.12;
+const FIELD = 0.16; // recessed field height on each face; edge half-thickness 0.2, rim top 0.27
 
-export async function createHeroLogo(scene, { textureUrl, renderer, mobile = false } = {}) {
-  // Gold comes from vertex colours (see tint) so material colour stays white.
-  const satin = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 1, roughness: 0.34, envMapIntensity: 0.75 });
-  const polished = new THREE.MeshPhysicalMaterial({
-    vertexColors: true, metalness: 1, roughness: 0.2, clearcoat: 0.5, clearcoatRoughness: 0.12, envMapIntensity: 0.9,
-  });
-
+export async function createHeroLogo(scene, { textureUrl, mobile = false } = {}) {
   let trace = null;
   try {
     trace = await traceLogo(textureUrl);
   } catch {
-    trace = null; // shortcut: trace failure falls back to ring + gear only
+    trace = null; // shortcut: trace failure falls back to medallion + gear only
   }
+
+  const noise = noiseTexture(mobile ? 128 : 256);
+  // Dark cast bronze under a clear lacquer: the coat throws white streaks over deep brown, like
+  // patinated metal; the polished relief is brighter gold so the mark pops off the field.
+  const bronze = new THREE.MeshPhysicalMaterial({
+    vertexColors: true, metalness: 1, roughness: 0.5, roughnessMap: noise, bumpMap: noise, bumpScale: 0.6,
+    clearcoat: 0.85, clearcoatRoughness: 0.14,
+  });
+  const gold = new THREE.MeshPhysicalMaterial({
+    color: '#dba650', metalness: 1, roughness: 0.42, roughnessMap: noise,
+    clearcoat: 0.5, clearcoatRoughness: 0.1, envMapIntensity: 1.1,
+  });
 
   const object = new THREE.Group(); // pivot: tilt/float happen here
   const emblem = new THREE.Group();
   object.add(emblem);
+  emblem.add(new THREE.Mesh(medallionBody(trace ? Math.max(trace.ringTube, 0.045) : 0.05, mobile ? 360 : 720), bronze));
 
-  // Ring: a round tube reads as a solid gold band from every orbit angle.
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(1, trace ? Math.max(trace.ringTube, 0.024) : 0.026, mobile ? 12 : 16, mobile ? 120 : 180),
-    satin,
-  );
-  emblem.add(ring);
+  // Relief: gear (authored) + traced hands/motion lines, one merged mesh for both faces.
+  // The back copy is the front turned 180 deg about y, so each face reads correctly (no mirroring).
+  const g = trace?.gear ?? { x: 0, y: 0.235, r: 0.345 };
+  const parts = [extrude([gearShape(g.r)], 0.15, 0.022).translate(g.x, g.y, 0)];
+  if (trace?.shapes.length) parts.push(extrude(trace.shapes, 0.11, 0.008));
+  const front = mergeGeometries(parts);
+  front.translate(0, 0, FIELD + 0.045); // sunk ~0.03 into the field, stands ~0.12 proud
+  const back = front.clone().rotateY(Math.PI);
+  emblem.add(new THREE.Mesh(mergeGeometries([front, back]), gold));
 
-  // Gear: authored, placed and sized from the trace when available.
-  const gear = trace?.gear ?? { x: 0, y: 0.235, r: 0.345 };
-  const gearMesh = new THREE.Mesh(extrude([gearShape(gear.r)], 0.15, 0.022), polished);
-  gearMesh.position.set(gear.x, gear.y, 0.02);
-  emblem.add(gearMesh);
-
-  if (trace?.shapes.length) emblem.add(new THREE.Mesh(extrude(trace.shapes, 0.1, 0.007), satin));
-
-  for (const m of emblem.children) tint(m.geometry, m.position.x);
   emblem.scale.setScalar(SCALE);
   object.position.y = BASE_Y;
   scene.add(object);
 
-  // A flat badge seen from behind shows its relief mirrored. When the camera crosses to the back
-  // half-space, mirror the emblem in x so the mark always reads correctly. The swap happens while
-  // the badge is edge-on to the camera, where an x-mirror projects to (almost) the same silhouette.
-  // Negative scale is safe: three.js flips the face winding for negative-determinant matrices.
-  const camLocal = new THREE.Vector3();
-  let back = false;
-  function faceCamera(camera) {
-    if (!camera) return;
-    object.updateMatrixWorld();
-    const z = object.worldToLocal(camLocal.copy(camera.position)).z;
-    if ((z < 0) !== back) { back = z < 0; emblem.scale.x = back ? -SCALE : SCALE; }
-  }
-
   let restSet = false;
-  function update({ time, pointerX = 0, pointerY = 0, reducedMotion = false, camera }) {
-    faceCamera(camera);
+  function update({ time, pointerX = 0, pointerY = 0, reducedMotion = false }) {
     if (reducedMotion) {
       if (!restSet) { object.rotation.set(0, 0, 0); object.position.y = BASE_Y; restSet = true; }
       return;
     }
     restSet = false;
-    object.rotation.y = pointerX * 0.25 + Math.sin(time * 0.35) * 0.12;
-    object.rotation.x = pointerY * 0.15 + Math.sin(time * 0.27) * 0.035;
+    object.rotation.y = pointerX * 0.2 + Math.sin(time * 0.35) * 0.1;
+    object.rotation.x = pointerY * 0.12 + Math.sin(time * 0.27) * 0.035;
     object.position.y = BASE_Y + Math.sin(time * 0.8) * 0.035;
   }
 
   return { object, update };
 }
 
-// Logo-style horizontal gradient: deep bronze at the sides, pale gold toward the centre line.
-const BRONZE = new THREE.Color('#7f4c1a'), PALE = new THREE.Color('#f4cd72'), tmp = new THREE.Color();
-function tint(geo, offsetX) {
-  const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
+// Lathed medallion body, axis = z. Profile (radius, height) runs from the back centre out over the
+// rim, along the edge and back in over the front. Extra points hug every hard corner so the smooth
+// lathe normals only bend inside a thin band (the flat field stays flat).
+function medallionBody(bead, segments) {
+  const face = (s) => { // s = +1 front, -1 back; points from the centre outward
+    const pts = [[0, FIELD], [0.45, FIELD], [0.84, FIELD], [0.875, FIELD + 0.008], [0.895, FIELD + 0.04],
+      [0.9, 0.235], [0.915, 0.262], [0.94, 0.27]];
+    for (let k = 1; k < 12; k++) { // logo ring as a half-round bead on the rim
+      const a = Math.PI - (k / 12) * Math.PI;
+      pts.push([1 + Math.cos(a) * 0.06, 0.27 + Math.sin(a) * bead * 1.2]);
+    }
+    pts.push([1.06, 0.27], [1.09, 0.266], [1.115, 0.252], [1.132, 0.232], [1.14, 0.21], [1.142, 0.2]);
+    return pts.map(([r, h]) => [r, h * s]);
+  };
+  const prof = [...face(-1), [1.142, -0.19], [1.142, 0.19], ...face(1).reverse()];
+  const geo = new THREE.LatheGeometry(prof.map(([r, h]) => new THREE.Vector2(r, h)), segments);
+  geo.rotateX(Math.PI / 2); // lathe axis y -> z (height becomes +z = front)
+
+  // Reeding: radial ridges on the edge band, like a coin edge.
+  const pos = geo.attributes.position, RIDGES = segments / 6;
   for (let i = 0; i < pos.count; i++) {
-    const t = Math.min(1, Math.abs(pos.getX(i) + offsetX)) ** 1.15;
-    tmp.copy(PALE).lerp(BRONZE, t).toArray(col, i * 3);
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), r = Math.hypot(x, y);
+    if (r > 1.141 && Math.abs(z) < 0.195) {
+      const k = 1 + (0.012 * (0.5 + 0.5 * Math.cos(Math.atan2(y, x) * RIDGES))) / r;
+      pos.setXY(i, x * k, y * k);
+    }
+  }
+  geo.computeVertexNormals();
+  // Weld the seam normals (the first and last ring of lathe vertices share positions).
+  const n = prof.length, nor = geo.attributes.normal, v = new THREE.Vector3(), w = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    const b = segments * n + i;
+    v.fromBufferAttribute(nor, i).add(w.fromBufferAttribute(nor, b)).normalize();
+    nor.setXYZ(i, v.x, v.y, v.z); nor.setXYZ(b, v.x, v.y, v.z);
+  }
+
+  // Colour: deep bronze field, warmer gold on the rim and bead (worn high points), darker edge.
+  const col = new Float32Array(pos.count * 3), c = new THREE.Color();
+  const FIELD_C = new THREE.Color('#4c2d12'), RIM_C = new THREE.Color('#b8823c'), EDGE_C = new THREE.Color('#6e4419');
+  for (let i = 0; i < pos.count; i++) {
+    const r = Math.hypot(pos.getX(i), pos.getY(i)), z = Math.abs(pos.getZ(i));
+    if (r < 0.88) c.copy(FIELD_C).lerp(RIM_C, Math.max(0, (r - 0.6) / 0.28) * 0.25);
+    else if (z < 0.2 && r > 1.13) c.copy(EDGE_C);
+    else c.copy(RIM_C);
+    c.toArray(col, i * 3);
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return geo;
+}
+
+// Tileable value noise (4 octaves), ~0.8 +- 0.12: roughness multiplier and bump, so the even CG
+// sheen breaks up into cast metal without changing the mean roughness much.
+function noiseTexture(N) {
+  const octaves = [[8, 0.3], [16, 0.25], [32, 0.25], [64, 0.2]].map(([s, amp]) => ({ s, amp, g: Float32Array.from({ length: s * s }, Math.random) }));
+  const fade = (t) => t * t * (3 - 2 * t);
+  const data = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let v = 0;
+    for (const { s, amp, g } of octaves) {
+      const fx = (x / N) * s, fy = (y / N) * s, x0 = fx | 0, y0 = fy | 0, tx = fade(fx - x0), ty = fade(fy - y0);
+      const at = (i, j) => g[(j % s) * s + (i % s)];
+      v += amp * (at(x0, y0) * (1 - tx) * (1 - ty) + at(x0 + 1, y0) * tx * (1 - ty) + at(x0, y0 + 1) * (1 - tx) * ty + at(x0 + 1, y0 + 1) * tx * ty);
+    }
+    const o = (y * N + x) * 4;
+    data[o] = data[o + 1] = data[o + 2] = Math.round(255 * Math.min(1, Math.max(0, 0.8 + (v - 0.5) * 0.28)));
+    data[o + 3] = 255;
+  }
+  const tex = new THREE.DataTexture(data, N, N);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 function extrude(shapes, depth, bevel) {
@@ -89,10 +144,10 @@ function extrude(shapes, depth, bevel) {
     depth,
     curveSegments: 12,
     bevelEnabled: true,
-    bevelThickness: bevel,
+    bevelThickness: bevel * 1.6,
     bevelSize: bevel,
     bevelOffset: -bevel, // keep the side wall on the traced outline so thin strokes don't merge
-    bevelSegments: 3,
+    bevelSegments: 4,
   });
   geo.translate(0, 0, -depth / 2);
   return geo;

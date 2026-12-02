@@ -97,10 +97,10 @@ Before either `webgl-ready` or `no-webgl` is set, the fallback image is hidden b
 | `js/utils/pointer.js` | `createPointer({enabled}) → { x, y, update(dt) }`; `lerpFactor(perFrame, dt)` | x,y smoothed in −1..1 (template lerp 0.05/frame, dt-corrected); 0 when disabled |
 | `js/scroll/scroll-controller.js` | `createScrollController({story, reducedMotion}) → { state, update(dt) → state }`; `clamp01` | `state = { y, target, progress, velocity, storyTarget, story, pastStory }`; progress/story in 0..1, smoothed (template lerp 0.025, dt-corrected; snapped when reduced motion); `pastStory` 0..1 over the first viewport after `#story`. Reads `scrollY` from a passive scroll listener and layout sizes only on resize/ResizeObserver (no layout reads per frame). |
 | `js/scroll/story.js` | `createStory(document) → { update(state) }`; pure helpers `activeSlide, dashFill, dotPercent` (tested by qa/scroll-math.test.mjs) | toggles `.is-active` on `.slide[data-slide]` from `state.story` (ranges: 0 `<0.20`, 1 `0.25–0.47`, 2 `0.52–0.74`, 3 `>0.79`), dash fills (`transform: scaleY`), grid dots (`transform: translateY`), progress bar (`scaleX` of `state.progress`). Writes DOM only when values change. |
-| `js/scene/renderer.js` | `createRenderer(canvas, {dpr, mobile}) → { renderer, scene, camera, setSize(w,h), updateCamera(progress, {reducedMotion, mobile}) }` | template renderer/camera/fog/ACES + RoomEnvironment PMREM + key/rim/fill lights; orbit = template formula, smoothed in polar space (never cuts toward the emblem); desktop framing shift is screen-space (camera right vector): emblem right of the hero, left of slide 2 |
+| `js/scene/renderer.js` | `createRenderer(canvas, {dpr, mobile}) → { renderer, scene, camera, setSize(w,h), updateCamera(progress, {reducedMotion, mobile}) }` | template renderer/camera/fog/ACES + custom high-contrast studio env (black room, warm softboxes, white + sapphire strips, PMREM) + warm key / sapphire rims / warm fill; camera = `KEYS` choreography over story progress (phi, radius 2.35-3.35, height, screen-space shift along the camera right vector): wide hero with emblem right, high close pass for slide 1, low back pass with emblem left for slide 2, close front pass filling the frame for slide 3; smoothed in polar space (never cuts toward the emblem); portrait pulls back by aspect and lifts the emblem above the copy |
 | `js/scene/shader-background.js` | `createShaderBackground(camera, {animated}) → { uniforms, update({time, progress, pointerX, pointerY}), setSize(w,h) }` | template liquid wave plane as camera child, bronze → sapphire; DPR-independent (`uAspect` instead of `uResolution`) |
-| `js/scene/sparks.js` | `createSparks(scene, {count}) → { points, update({dt, time, velocity}), dispose() }`; `SPARK_RADIUS` | template forge sparks, kept in a cylinder r ≤ 2.6 (min camera orbit radius ~4.2) so none drifts into the lens |
-| `js/scene/hero-logo.js` | `async createHeroLogo(scene, {textureUrl, renderer, mobile}) → { object, update({time, dt, pointerX, pointerY, progress, reducedMotion, camera}) }` (dt, progress accepted but unused) | 3D Mavia emblem, adds itself to scene; mirrors itself in x while the camera is behind it so the mark never reads mirrored |
+| `js/scene/sparks.js` | `createSparks(scene, {count}) → { points, update({dt, time, velocity}), dispose() }`; `SPARK_RADIUS` | template forge sparks, kept in a cylinder r ≤ 1.85 (closest camera pass ~2.35) so none drifts into the lens |
+| `js/scene/hero-logo.js` | `async createHeroLogo(scene, {textureUrl, mobile}) → { object, update({time, pointerX, pointerY, reducedMotion}) }` (extra fields ignored) | 3D Mavia medallion, adds itself to scene: lathed body ~26% as thick as wide (raised rim, logo ring as a bead, recessed field, reeded edge), relief on both faces (back = front turned 180° about y, so both read correctly), dark bronze + gold MeshPhysical with clearcoat and procedural noise roughness/bump; 2 draw calls |
 | `js/ui/cursor.js` | `initCursor() → { destroy }` | double-ring cursor; adds `html.has-cursor`; own rAF + listeners; grows on `a, button, [role=button], label` hover |
 | `js/ui/nav.js` | `initNav(headerEl)` | mobile toggle (Esc closes, link click closes, label Menu/Close, main/footer/skip-link `inert` while open, closes on resize to desktop), `.is-scrolled`, current-section highlight (`aria-current=location`) |
 | `js/ui/pricing-toggle.js` | `initPricingToggle(sectionEl)` | switches Standard / Pay Per Close prices in place, updates aria-pressed + note |
@@ -135,8 +135,8 @@ site/                     everything web-served
   data/pricing.js         plans, prices, features, trial, break-even, plan facts (pricing source only)
   js/config.js            BOOKING_URL and other TODO(owner) placeholders
   js/main.js              bootstrap: render, UI, scroll, rAF loop, visibility pause, canvas dim/freeze, lazy 3D import, fallback classes
-  js/scene/renderer.js    WebGLRenderer, scene, camera, RoomEnvironment PMREM, lights, scroll orbit + responsive framing
-  js/scene/hero-logo.js   3D Mavia emblem: hands traced from the PNG alpha, hand-authored gear with check hole, torus ring, gold PBR
+  js/scene/renderer.js    WebGLRenderer, scene, camera, studio env map, lights, keyframed scroll camera + responsive framing
+  js/scene/hero-logo.js   3D Mavia medallion: lathed body + reeded edge, hands traced from the PNG alpha, authored gear with check hole, relief on both faces
   js/scene/shader-background.js  liquid wave shader plane (bronze to sapphire), camera child
   js/scene/sparks.js      forge sparks (additive points, scroll-velocity turbulence)
   js/scroll/scroll-controller.js smoothed page + story progress, velocity, pastStory (no per-frame layout reads)
@@ -230,11 +230,13 @@ Screenshots are review-only and live in gitignored `qa/`.
    If `qa/` is gone, recreate shoot.mjs from that description (story positions = `#story.offsetTop + f × (offsetHeight − innerHeight)`).
 4. Look at every PNG, fix, re-shoot. Other checks agents left in qa/: a11y-perf-audit.mjs (keyboard, fallbacks, perf),
    visual-extra.mjs (tablet, menu, pricing toggle, hover), break-crops.mjs (worst-case text), scroll-math.test.mjs (math asserts),
-   story-a11y-check.mjs, check-nav.mjs, styles-shift.mjs (no layout shift on pricing toggle).
+   story-a11y-check.mjs, check-nav.mjs, styles-shift.mjs (no layout shift on pricing toggle), story-shots.mjs <outDir>
+   (desktop + mobile at story positions; `ONLY=desk|mob`, `FR=0,0.4,...`).
 
 ## Known limitations
 - QA ran in headless Chromium with SwiftShader (software WebGL); no real-GPU, Safari/Firefox, screen-reader or real-device testing.
-- The 3D emblem is a flat extruded badge (mirrored in x while seen from behind, swapped when edge-on); the checkmark has square ends.
+- The medallion relief is a straight extrusion (traced hands are flat-topped, not modelled); the checkmark has square ends.
+- `qa/story-shots.mjs` jumps between story positions; under SwiftShader the smoothed camera/slides can lag the jump, so a shot may catch a transition (edge-on emblem, slide text not revealed yet).
 - `filter: blur` on title letters is the one non-composite animation (template signature; off below 768px and with reduced motion).
 - Without JS, services and pricing are not rendered (a noscript note says so); hero, nav and footer still work.
 - Booking link, contact details, domain, canonical/OG absolute URLs and legal pages are placeholders (see above).
@@ -265,3 +267,8 @@ Built by a lead/integrator plus parallel Claude sub-agents, each owning separate
   camera-safe cylinder; camera orbit smoothed in polar space; orbit + shader palette now complete within the story (were
   on page progress, so the 360 never finished); emblem framed left of slide 2's right column; title blur 12px (spec);
   stronger key light / less flat env fill; plan codes (STD-T1 etc.) removed from the visible pricing UI (kept in data).
+- 2026-12-02: Round 2, sculptural hero: emblem rebuilt as a heavy cast medallion (lathed body, raised rim + ring bead,
+  recessed field, reeded edge, relief on both faces, x-mirror hack removed); dark bronze + gold physical materials with
+  clearcoat and procedural noise roughness/bump; custom high-contrast studio env + warm key / sapphire rim lights;
+  keyframed camera with close passes, height changes and left/right drift per slide (emblem ~80-100% of viewport
+  height, bleeds off-frame); sparks cylinder r 1.85; title text-shadow and stronger mobile floor scrim.

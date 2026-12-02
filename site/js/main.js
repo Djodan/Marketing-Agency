@@ -46,7 +46,7 @@ async function initScene() {
   const r = createRenderer(canvas, { dpr: env.dpr, mobile: env.mobile });
   const bg = createShaderBackground(r.camera, { animated: !env.reducedMotion });
   const sparks = env.reducedMotion ? null : createSparks(r.scene, { count: env.mobile ? 160 : 450 });
-  const logo = await createHeroLogo(r.scene, { textureUrl: LOGO_MARK_URL, renderer: r.renderer, mobile: env.mobile });
+  const logo = await createHeroLogo(r.scene, { textureUrl: LOGO_MARK_URL, mobile: env.mobile });
   stage = { ...r, bg, sparks, logo };
   resize();
   root.classList.add('webgl-ready');
@@ -85,7 +85,7 @@ function frame(now) {
   stage.updateCamera(progress, { reducedMotion: env.reducedMotion, mobile: env.mobile });
   stage.bg.update({ time: elapsed, progress, pointerX: pointer.x, pointerY: pointer.y });
   stage.sparks?.update({ dt, time: elapsed, velocity: s.velocity });
-  stage.logo.update({ time: elapsed, dt, pointerX: pointer.x, pointerY: pointer.y, progress, reducedMotion: env.reducedMotion, camera: stage.camera });
+  stage.logo.update({ time: elapsed, dt, pointerX: pointer.x, pointerY: pointer.y, progress, reducedMotion: env.reducedMotion });
   stage.renderer.render(stage.scene, stage.camera);
   needsRender = false;
 }

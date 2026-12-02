@@ -42,6 +42,7 @@ html:not(.js) .slide--hero { position: absolute; }
   color: var(--c-cream);
   margin-bottom: 20px;
   text-wrap: initial;
+  text-shadow: 0 2px 28px rgba(0, 0, 0, 0.6); /* titles cross the emblem's bright rim */
 }
 .slide--hero .slide-title { font-size: min(var(--fs-hero), 16vh); }
 
@@ -185,6 +186,7 @@ html:not(.js) .story__hint { display: none; }
   .slide-actions { margin-top: 20px; gap: 10px; }
   .slide-actions .btn { flex: 1 1 auto; }
   .story__hint { display: none; }
+  .story__stage::after { inset: 38% 0 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 45%, rgba(0, 0, 0, 0)); }
   html.js .slide-title .char { filter: none; } /* opacity + transform only on phones */
   .hero-fallback { top: 27%; left: 50%; width: min(66vw, 300px); }
   html.no-webgl .story__stage,
