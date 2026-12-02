@@ -25,7 +25,7 @@ Never add testimonials, stats, client names, results, addresses, emails or phone
 
 ## Stack
 - Static HTML/CSS/JS in `site/`, native ES modules, no build step, no framework.
-- Three.js r0.160 via unpkg importmap (`three`, `three/addons/`). Google Fonts via CSS `@import` in tokens.css.
+- Three.js r0.160 via unpkg importmap (`three`, `three/addons/`). Google Fonts via `<link>` in `site/index.html` (preconnect + `display=swap`).
 - Content is data (`site/data/*.js`) rendered into the HTML shell at load by `site/js/sections/render.js`.
 
 ## Rules
@@ -86,21 +86,21 @@ Before either `webgl-ready` or `no-webgl` is set, the fallback image is hidden b
 ### JS modules (all ES modules; named exports)
 | Module | Export | Contract |
 |---|---|---|
-| `js/config.js` | `BOOKING_URL, CTA_LABEL, CONTACT_EMAIL, CONTACT_PHONE, COMPANY_NAME, LOGO_MARK_URL` | placeholders marked `TODO(owner)` |
-| `data/pricing.js` | `SETUP_FEE, models, serviceGroups, tiers, trial, breakEven, planFacts, setupDescription, formatUSD` | facts from the pricing source only |
-| `data/copy.js` | `nav, slides, services, pricing, how, finalCta, footer` | copy |
+| `js/config.js` | `BOOKING_URL, CTA_LABEL, CONTACT_EMAIL, CONTACT_PHONE, LOGO_MARK_URL` | placeholders marked `TODO(owner)` |
+| `data/pricing.js` | `SETUP_FEE, models, serviceGroups, tiers, trial, breakEven, planFacts, formatUSD` | facts from the pricing source only |
+| `data/copy.js` | `slides, services, pricing, how, finalCta` (nav links and footer text are static in index.html) | copy |
 | `js/utils/env.js` | `detectEnv() → { reducedMotion, touch, mobile, webgl, dpr }` | `dpr` already capped (≤2 desktop, ≤1.5 mobile) |
-| `js/utils/pointer.js` | `createPointer({enabled}) → { x, y, update(dt) }` | x,y smoothed in −1..1 (template lerp 0.05/frame, dt-corrected); 0 when disabled |
-| `js/scroll/scroll-controller.js` | `createScrollController({story, reducedMotion}) → { state, update(dt) → state }` | `state = { y, target, progress, velocity, storyTarget, story, pastStory }`; progress/story in 0..1, smoothed (template lerp 0.025, dt-corrected; snapped when reduced motion); `pastStory` 0..1 over the first viewport after `#story`. Reads `scrollY` from a passive scroll listener and layout sizes only on resize/ResizeObserver (no layout reads per frame). |
-| `js/scroll/story.js` | `createStory(document) → { update(state) }` | toggles `.is-active` on `.slide[data-slide]` from `state.story` (ranges: 0 `<0.20`, 1 `0.25–0.47`, 2 `0.52–0.74`, 3 `>0.79`), dash fills (`transform: scaleY`), grid dots (`transform: translateY`), progress bar (`scaleX` of `state.progress`). Writes DOM only when values change. |
+| `js/utils/pointer.js` | `createPointer({enabled}) → { x, y, update(dt) }`; `lerpFactor(perFrame, dt)` | x,y smoothed in −1..1 (template lerp 0.05/frame, dt-corrected); 0 when disabled |
+| `js/scroll/scroll-controller.js` | `createScrollController({story, reducedMotion}) → { state, update(dt) → state }`; `clamp01` | `state = { y, target, progress, velocity, storyTarget, story, pastStory }`; progress/story in 0..1, smoothed (template lerp 0.025, dt-corrected; snapped when reduced motion); `pastStory` 0..1 over the first viewport after `#story`. Reads `scrollY` from a passive scroll listener and layout sizes only on resize/ResizeObserver (no layout reads per frame). |
+| `js/scroll/story.js` | `createStory(document) → { update(state) }`; pure helpers `activeSlide, dashFill, dotPercent` (tested by qa/scroll-math.test.mjs) | toggles `.is-active` on `.slide[data-slide]` from `state.story` (ranges: 0 `<0.20`, 1 `0.25–0.47`, 2 `0.52–0.74`, 3 `>0.79`), dash fills (`transform: scaleY`), grid dots (`transform: translateY`), progress bar (`scaleX` of `state.progress`). Writes DOM only when values change. |
 | `js/scene/renderer.js` | `createRenderer(canvas, {dpr, mobile}) → { renderer, scene, camera, setSize(w,h), updateCamera(progress, {reducedMotion, mobile}) }` | template renderer/camera/fog/ACES + RoomEnvironment PMREM + key/rim/fill lights; orbit = template formula |
 | `js/scene/shader-background.js` | `createShaderBackground(camera, {animated}) → { uniforms, update({time, progress, pointerX, pointerY}), setSize(w,h) }` | template liquid wave plane as camera child, bronze → sapphire; DPR-independent (`uAspect` instead of `uResolution`) |
 | `js/scene/sparks.js` | `createSparks(scene, {count}) → { points, update({dt, time, velocity}), dispose() }` | template forge sparks |
-| `js/scene/hero-logo.js` | `async createHeroLogo(scene, {textureUrl, renderer, mobile}) → { object, update({time, dt, pointerX, pointerY, progress, reducedMotion}) }` | 3D Mavia emblem, adds itself to scene |
+| `js/scene/hero-logo.js` | `async createHeroLogo(scene, {textureUrl, renderer, mobile}) → { object, update({time, dt, pointerX, pointerY, progress, reducedMotion}) }` (dt, progress accepted but unused) | 3D Mavia emblem, adds itself to scene |
 | `js/ui/cursor.js` | `initCursor() → { destroy }` | double-ring cursor; adds `html.has-cursor`; own rAF + listeners; grows on `a, button, [role=button], label` hover |
 | `js/ui/nav.js` | `initNav(headerEl)` | mobile toggle (Esc closes, link click closes, label Menu/Close, main/footer/skip-link `inert` while open, closes on resize to desktop), `.is-scrolled`, current-section highlight (`aria-current=location`) |
 | `js/ui/pricing-toggle.js` | `initPricingToggle(sectionEl)` | switches Standard / Pay Per Close prices in place, updates aria-pressed + note |
-| `js/sections/render.js` | `renderSections(document)` | fills every `[data-render]` from data, splits slide titles into chars |
+| `js/sections/render.js` | `renderSections(document)`; `splitTitle(titleEl)` | fills every `[data-render]` from data, splits slide titles into chars |
 | `js/main.js` | (entry) | wires everything, owns the rAF loop, visibility pause, canvas dim, fallback classes |
 
 Tokens: see `site/css/tokens.css` (`--c-*` colors, `--f-*` fonts, `--fs-*` sizes, `--gutter`, `--section-pad`,
@@ -127,7 +127,7 @@ site/                     everything web-served
   css/pricing.css         model switch, plan cards, trial panel, plan facts, break-even table
   css/cursor.css          double-ring cursor (only under html.has-cursor)
   css/motion.css          smooth scroll + all reduced-motion overrides
-  data/copy.js            nav, story slides 1-3, section titles/ledes, steps, CTA copy, UI labels
+  data/copy.js            story slides 1-3, section titles/ledes, steps, CTA copy, UI labels
   data/pricing.js         plans, prices, features, trial, break-even, plan facts (pricing source only)
   js/config.js            BOOKING_URL and other TODO(owner) placeholders
   js/main.js              bootstrap: render, UI, scroll, rAF loop, visibility pause, canvas dim/freeze, lazy 3D import, fallback classes
@@ -213,7 +213,6 @@ put `.venv\Scripts` first on PATH; do not use a global graphify).
 - If graphify-out/wiki/index.md exists, use it for broad navigation. Read graphify-out/GRAPH_REPORT.md only for broad
   architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` (AST-only, no API cost). Full rebuild incl. docs: `/graphify .`.
-- A committed graphify-out/graph.json is rewritten whole on every build; large diffs to it are expected.
 - `.claude/settings.json` installs graphify hook-guards for search/read/compact.
 
 ## QA process
@@ -236,3 +235,25 @@ Screenshots are review-only and live in gitignored `qa/`.
 - Without JS, services and pricing are not rendered (a noscript note says so); hero, nav and footer still work.
 - Booking link, contact details, domain, canonical/OG absolute URLs and legal pages are placeholders (see above).
 - Fonts and Three.js load from third-party CDNs (fonts.googleapis.com, unpkg.com); if unpkg is blocked the hero shows the static logo.
+
+## Agents used
+Built by a lead/integrator plus parallel Claude sub-agents, each owning separate files (no two agents on one file at once).
+| Agent | Owned | What it did |
+|---|---|---|
+| lead | index.html, main.js, config.js, tokens.css, data drafts, CLAUDE.md, qa/shoot.mjs | brief + contract, skill discovery/install, integration, SEO head, perf freeze below story, script-failure fallback, final QA |
+| hero-3d | js/scene/renderer.js, hero-logo.js | traced/extruded 3D logo, gold PBR + RoomEnvironment, scroll orbit, desktop/tablet/mobile framing |
+| effects | js/scene/sparks.js, shader-background.js, js/ui/cursor.js, css/cursor.css | forge sparks, DPR-independent wave shader, composite-only double-ring cursor |
+| sections-copy | data/*.js, js/sections/render.js, js/ui/nav.js, pricing-toggle.js | fact-checked copy, DOM rendering, char split, accessible pricing switch, mobile menu with inert/focus handling |
+| styles | css/* except tokens.css and cursor.css | layout at 390/768/1440, slides, pricing, sections, reduced motion, overflow guards |
+| scroll-perf | js/scroll/*, js/utils/* | smoothed scroll state without per-frame layout reads, slides/dashes/dots/progress, env detection, pointer |
+| perf-a11y-review | (review only) | keyboard/focus, contrast, reduced motion, CDN/JS-off fallbacks, render cost; found hidden-focus and menu focus leaks |
+| visual-qa | (review only, 2 rounds) | screenshots at 3 sizes, break-ui worst-case text, motion review; 9 issues in round 1, none in round 2 |
+| structure-review | (review only) | folder/dead-file audit, CLAUDE.md accuracy, fact check against the pricing source |
+
+## Changelog
+- 2026-12-02: Scaffolding and source materials committed; project-scoped web skills installed.
+- 2026-12-02: Built the modular site (3D logo hero, effects, story slides, services, pricing, how it works, CTA, footer).
+- 2026-12-02: QA round 1: logo framing clears the headline, tighter pricing header.
+- 2026-12-02: Review fixes: no focus on hidden slide CTAs, mobile menu focus containment, render freeze below the story,
+  fonts via <link>, script-failure fallback, overflow guards, exit transitions, scroll hint/dashes fade, unused logos removed.
+- 2026-12-02: Mobile emblem framing; dead exports removed; documentation finalized.

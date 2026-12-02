@@ -1,12 +1,6 @@
 // Site copy. Facts only from source-materials/Pod Pricing Plans.html.
 // No testimonials, stats, client names or results: none were provided.
 
-export const nav = [
-  { label: 'Services', href: '#services' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'How it works', href: '#how' },
-];
-
 // Story slides shown over the 3D logo. Slide 0 (the hero) is static in index.html
 // so it is readable even when JavaScript fails; these are slides 1..3.
 // `\n` in a title = line break. Keep each line short (huge display type).
@@ -63,6 +57,3 @@ export const finalCta = {
   body: 'On a free call we find the tier that fits your business and the way you would rather pay.',
 };
 
-export const footer = {
-  tagline: 'AI growth pods for local businesses.',
-};

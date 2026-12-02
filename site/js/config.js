@@ -10,7 +10,5 @@ export const CTA_LABEL = 'Book a free strategy call';
 export const CONTACT_EMAIL = null; // e.g. 'hello@your-domain.com'
 export const CONTACT_PHONE = null; // e.g. '+1 555 000 0000'
 
-export const COMPANY_NAME = 'Mavia Solutions LLC';
-
 // Asset paths are relative to site/index.html.
 export const LOGO_MARK_URL = 'assets/logos/Transparent No Words.png';

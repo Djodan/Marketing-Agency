@@ -96,6 +96,5 @@ export const planFacts = [
   'Ad spend is paid by you, straight to Meta and Google. It is never marked up.',
 ];
 
-export const setupDescription = 'This covers building your website, phone line, CRM and automations in your own private account, and registering your number for business texting.';
 
 export const formatUSD = (n) => '$' + n.toLocaleString('en-US');
