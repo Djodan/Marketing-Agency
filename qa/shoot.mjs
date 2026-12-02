@@ -26,6 +26,38 @@ async function page(w, h, opts = {}) {
 for (const [w, h] of SIZES) {
   const { p, ctx, tag } = await page(w, h);
   await p.screenshot({ path: `${OUT}/${tag}-01-hero.png` });
+  // tagline: every static mirror matches TAGLINE from site/data/content.js
+  const tl = await p.evaluate(async () => {
+    const { TAGLINE } = await import('./data/content.js');
+    const meta = n => document.querySelector(`meta[name="${n}"], meta[property="${n}"]`)?.content || '';
+    const norm = s => s.replace(/\s+/g, ' ').trim();
+    const where = { title: document.title, description: meta('description'), 'og:title': meta('og:title'), 'og:description': meta('og:description'),
+      'twitter:title': meta('twitter:title'), 'twitter:description': meta('twitter:description'), 'json-ld': document.querySelector('script[type="application/ld+json"]').textContent,
+      h1: norm(document.querySelector('#hero-title').textContent), footer: norm(document.querySelector('.footer__title').textContent), brand: document.querySelector('.header .brand__tag').textContent };
+    return Object.entries(where).filter(([, v]) => !v.includes(TAGLINE)).map(([k]) => k);
+  });
+  if (tl.length) log.push(`[${tag}] tagline missing in: ${tl.join(', ')}`);
+  // hero logo must not cover the face in the base photo (face centre measured on hero-base.jpg, 2000x1333)
+  const face = await p.evaluate(() => {
+    const img = document.querySelector('.hero__img'), r = img.getBoundingClientRect(), cs = getComputedStyle(img);
+    const s = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
+    const [px, py] = cs.objectPosition.split(' ').map(v => parseFloat(v) / 100);
+    const fx = r.left + (r.width - w) * px + 1125 * s, fy = r.top + (r.height - h) * py + 400 * s, fr = 110 * s;
+    const l = document.querySelector('.hero-logo').getBoundingClientRect();
+    const dx = Math.max(l.left - fx, 0, fx - l.right), dy = Math.max(l.top - fy, 0, fy - l.bottom);
+    return { overlap: Math.hypot(dx, dy) < fr, fx: Math.round(fx), fy: Math.round(fy) };
+  });
+  if (face.overlap) log.push(`[${tag}] hero logo overlaps the face at ${face.fx},${face.fy}`);
+  // every nav link lands on its section (top within 4px of the viewport top, or the page is scrolled to the end)
+  for (const sel of await p.$$eval(w >= 1024 ? '.header__nav a' : '.nav-menu__nav a', as => as.map(a => a.getAttribute('href')))) {
+    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
+    if (w >= 1024) await p.click(`.header__nav a[href="${sel}"]`);
+    else { await p.click('[data-open-menu]'); await p.waitForTimeout(700); await p.click(`.nav-menu__nav a[href="${sel}"]`); }
+    await p.waitForTimeout(2200);
+    const land = await p.evaluate(id => ({ top: document.querySelector(id).getBoundingClientRect().top, end: innerHeight + scrollY >= document.documentElement.scrollHeight - 2 }), sel);
+    if (Math.abs(land.top) > 4 && !land.end) log.push(`[${tag}] nav ${sel} landed at top=${Math.round(land.top)}`);
+  }
+  await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
   const H = await p.evaluate(() => document.documentElement.scrollHeight);
   let k = 0;
   for (let y = 0; y < H; y += h) {

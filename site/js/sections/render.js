@@ -1,5 +1,5 @@
 // Fills the [data-render] slots in index.html from site/data/content.js.
-import { heroCards, pods, services, steps, stats, AGENT_PRODUCT_NAME } from '../../data/content.js';
+import { heroCards, pods, services, steps, stats, AGENT_PRODUCT_NAME, TAGLINE } from '../../data/content.js';
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../config.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -61,5 +61,9 @@ export function renderSections(doc = document) {
     if (t) el.innerHTML = t(el);
   });
   doc.querySelectorAll('[data-agent-line]').forEach(el => { el.textContent = `Meet ${AGENT_PRODUCT_NAME}, your private AI agent.`; });
+  doc.querySelectorAll('[data-tagline]').forEach(el => { el.textContent = TAGLINE; });
+  // two reveal lines, last two words on line 2 ("Your 24/7" / "Agent Workforce")
+  const words = TAGLINE.split(' '), lines = [words.slice(0, -2).join(' '), words.slice(-2).join(' ')].filter(Boolean);
+  doc.querySelectorAll('[data-tagline-lines]').forEach(el => { el.innerHTML = lines.map(l => `<span class="ln"><span>${esc(l)}</span></span>`).join(' '); });
   doc.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
 }

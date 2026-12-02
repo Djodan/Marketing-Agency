@@ -4,6 +4,10 @@ import { MODELS } from './pricing.js';
 
 const std = MODELS.std.prices;
 
+// Main tagline (owner, round 3). Mirrored as static text in index.html (<title>, meta/OG/Twitter, JSON-LD, hero H1,
+// footer) for crawlers and the no-JS page; render.js fills every [data-tagline] from here and qa/shoot.mjs asserts they match.
+export const TAGLINE = 'Your 24/7 Agent Workforce';
+
 // Positioning (owner): each business gets its own private AI agent with full access; the owner stays in control.
 // The product name appears exactly once on the page (About caption).
 export const AGENT_PRODUCT_NAME = 'Grok Bot'; // TODO(owner): rename if needed

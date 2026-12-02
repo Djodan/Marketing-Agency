@@ -142,3 +142,15 @@
 .pod .save .big { font-weight: 600; font-size: 1.25rem; letter-spacing: -.01em; }
 .pod .srcs { font-size: var(--fs-sm); color: rgba(17,17,17,.62); }
 .pod .srcs a { color: rgba(17,17,17,.75); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Horizontal-scroll affordance (js/ui/scroll-hint.js): hint line, right edge fade, sticky first column */
+.pod .scroller { position: relative; }
+.pod .scroller__hint { display: none; align-items: center; gap: .375rem; margin-bottom: .5rem; font-size: var(--fs-xs); font-weight: 500; color: rgba(17,17,17,.62); }
+.pod .scroller__hint span { display: inline-block; animation: hint-nudge 1.6s var(--ease-soft) infinite; }
+.pod .scroller.is-scrollable .scroller__hint { display: flex; }
+.pod .scroller::after { content: ''; position: absolute; right: 1px; bottom: 1px; width: 2.5rem; height: var(--fade-h, calc(100% - 2rem)); pointer-events: none; z-index: 2;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0; background: linear-gradient(to right, rgba(255,255,255,0), #fff 85%); opacity: 0; transition: opacity .3s; }
+.pod .scroller.is-scrollable:not(.is-end)::after { opacity: 1; }
+.pod :where(.table-box, .dt-box) :where(tr:not(.group)) > :first-child { position: sticky; left: 0; z-index: 1; background: #fff; }
+.pod .scroller.is-scrollable:not(.is-start) :where(tr:not(.group)) > :first-child { box-shadow: inset -1px 0 0 var(--line), 6px 0 10px -6px rgba(0,0,0,.12); }
+@keyframes hint-nudge { 0%, 100% { transform: none; } 50% { transform: translateX(4px); } }

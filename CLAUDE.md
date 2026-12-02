@@ -3,9 +3,11 @@
 This file is the single source of truth for the project (no README or other docs).
 
 ## Purpose
-Marketing site for Mavia Solutions LLC: "AI growth pods for local businesses". Positioning (owner, v2 round 2):
-"your own private AI workforce": each business owner gets their own private AI agent with full access to make every
-change they want, and the owner stays in control. The v1 dark Three.js site was rejected by the owner and purged (commit "Purge v1 site").
+Marketing site for Mavia Solutions LLC: "AI growth pods for local businesses". MAIN TAGLINE (owner, round 3):
+**"Your 24/7 Agent Workforce"** = `TAGLINE` in `site/data/content.js`. It is the hero H1, the header brand tagline, the
+`<title>` "Mavia Solutions | Your 24/7 Agent Workforce", meta description, OG/Twitter title + description, JSON-LD slogan,
+the footer CTA title and footer brand block. Supporting copy keeps the private-agent idea: each owner gets their own
+private AI agent with full access to make any change they want, and the owner stays in control. The v1 dark Three.js site was rejected by the owner and purged (commit "Purge v1 site").
 
 ## Sources of truth
 - **Layout / motion / interaction:** `source-materials/Website Template Model.txt` (light-palette "Lumora" studio template).
@@ -22,6 +24,9 @@ change they want, and the owner stays in control. The v1 dark Three.js site was 
 - Accent = Mavia gold/bronze from the logo (replaces the template orange); light palette kept.
 - Modular, no build step: everything web-served in `site/` (css/, js/ ES modules, data/, assets/). Root holds only config,
   CLAUDE.md, skills-lock.json, .gitignore.
+- Tagline: change it only in `TAGLINE` (content.js) AND its static mirrors in index.html (title, meta, OG/Twitter, JSON-LD,
+  hero H1, footer title, brand tag; they exist for crawlers and the no-JS page). `render.js` fills `[data-tagline]` /
+  `[data-tagline-lines]` from TAGLINE at runtime; `qa/shoot.mjs` logs any mirror that doesn't contain it.
 - Positioning: never lead with "every call answered" / answering-service language in hero, nav, meta/OG/JSON-LD,
   footer, about or how it works. The agent product name appears ONCE (About caption), from `AGENT_PRODUCT_NAME` in
   `site/data/content.js`. The pricing section stays verbatim even where it says so (see "Verbatim pricing phrases").
@@ -33,8 +38,8 @@ change they want, and the owner stays in control. The v1 dark Three.js site was 
 | Template | Mavia |
 |---|---|
 | PageLoader 000->100 (1300 ms easeInOutCubic, slide up) | same; logo + "Mavia Solutions", tagline "AI growth pods for local businesses"; skipped under reduced motion |
-| Header (absolute): brand, center nav (lg), clock chip (md), Menu | logo + "Mavia Solutions"; nav Home / Services / Pricing / How it works / Contact (anchors); live clock; Menu |
-| Hero: before/after liquid cursor reveal, LUMORA watermark, eyebrow, 3-line H1, rating, 2 CTAs, carousel card, partners, status bar | stock photos (shop counter base, café counter on the brush), "MAVIA" watermark, H1 "Your own / private AI / workforce." + lede "Your private AI agent has full access to make every change you want. You stay in control.", rating -> "Free trial · 1 month on Tiers 1 and 2", CTAs "Book a free strategy call" + "See pricing", **animated layered logo** (see "Logo component"), carousel = Tier 1-3 headline features, partners -> "Your agent works across" (Website, Phone line, CRM, Marketing), status bar "Private · full access" / "In your own private account" |
+| Header (absolute): brand, center nav (lg), clock chip (md), Menu | logo + "Mavia Solutions" with TAGLINE as a small line under it; nav Home / Services / Pricing / How it works / Contact (anchors); live clock; Menu |
+| Hero: before/after liquid cursor reveal, LUMORA watermark, eyebrow, 3-line H1, rating, 2 CTAs, carousel card, partners, status bar | stock photos (shop counter base, café counter on the brush), "MAVIA" watermark, H1 = TAGLINE in two reveal lines "Your 24/7 / Agent Workforce" + lede "You get your own private AI agent, with full access to make any change you want. You stay in control.", rating -> "Free trial · 1 month on Tiers 1 and 2", CTAs "Book a free strategy call" + "See pricing", **animated layered logo** (see "Logo component"), carousel = Tier 1-3 headline features, partners -> "Your agent works across" (Website, Phone line, CRM, Marketing), status bar "Private · full access" / "In your own private account" |
 | About: globe + statement (word reveal) + socials + "About Us" | faint logo; caption "Meet {AGENT_PRODUCT_NAME}, your private AI agent." (the only product-name mention); statement "Your own private AI agent, with full access to your website, CRM and marketing. You ask for a change, it makes it, and you stay in control."; "Pick how you want to pay" + "See pricing" (no socials exist) |
 | CreateBand We / Build / -> / Better | Calls / Leads / -> / Deals |
 | Portfolio: 4 black cards | `#pods` "Three tiers, one system": Tier 1-3 + Free trial cards with stock photos, prices from the pricing data |
@@ -42,7 +47,7 @@ change they want, and the owner stays in control. The v1 dark Three.js site was 
 | (new) | `#pricing` = the ported Pod Pricing Plans page (see below) |
 | (new) | `#how` "How it works": 4 steps (trial, setup and pay-model text quoted from the pricing page; step 3 "Your agent gets to work" = positioning) + click-to-load placeholder YouTube video |
 | Stats black panel, scroll count-up | "By the numbers": $750/mo (Standard Tier 1), 1 month (trial), 90 days (CRM tracking), 0% (ad-spend markup) — all printed on the pricing page |
-| Footer: CTA, columns, legal, watermark | `#contact`: "Your business, your private AI workforce." + "Book a free strategy call"; Site / Plans / Contact columns; © Mavia Solutions LLC; "MAVIA" watermark. No Privacy/Terms (pages don't exist) |
+| Footer: CTA, columns, legal, watermark | `#contact`: TAGLINE "Your 24/7 / Agent Workforce" + "Book a free strategy call"; brand block = logo, TAGLINE (gold), short private-agent line; Site / Plans / Contact columns; © Mavia Solutions LLC; "MAVIA" watermark. No Privacy/Terms (pages don't exist) |
 | NavMenu overlay, RequestModal (stub) | same; modal "Book a free strategy call" / "Tell us about your business." / Name, Email, Business; submit sends nothing |
 Lenis 1.3.23 via importmap (dynamic import; native scroll fallback), Onest 400-700, template rem adaptive grid.
 
@@ -80,7 +85,7 @@ site/
   css/pricing.css       ported pricing page styles, scoped to .pod
   css/motion.css        intro + scroll reveals, hover springs (fine pointers only), reduced motion
   data/pricing.js       GENERATED from the pricing page (do not edit)
-  data/content.js       hero cards, pod cards, services, steps, stats (quoted from the pricing page)
+  data/content.js       TAGLINE, AGENT_PRODUCT_NAME, hero cards, pod cards, services, steps, stats (quoted from the pricing page)
   js/config.js          BOOKING_URL, CTA_LABEL, CONTACT_EMAIL, CONTACT_PHONE, DOMAIN, VIDEO_ID  (TODO(owner))
   js/main.js            entry: adaptive grid, render, pricing, overlays, reveals, stats, Lenis, loader, liquid reveal
   js/ui/scroll.js       initScroll (Lenis), stopScroll/startScroll lock, scrollToId, onScroll
@@ -89,10 +94,13 @@ site/
   js/ui/overlays.js     initOverlays: menu + modal (focus trap, Esc, inert background, scroll lock), [data-scroll] links, [data-cta]
   js/ui/reveal.js       initReveal ([data-reveal] / [data-lines] / [data-words] -> .is-in once), splitWords
   js/ui/video.js        initVideos: click-to-load youtube-nocookie iframe
+  js/ui/scroll-hint.js  initScrollHints(root): wraps the pricing .table-box/.dt-box in .scroller, "Swipe to compare" hint
+                        + right edge fade while the table overflows (CSS in pricing.css also makes the first column sticky)
   js/hero/liquid-reveal.js  initLiquidReveal (template brush 143, decay .016, 120 fade frames; fine pointers, not reduced motion)
   js/hero/carousel.js   initCarousel (hero card)
   js/hero/logo-mark.js  initLogoMark (hero logo: pointer tilt + ink-colourway brush trail synced to the CSS gear spin)
-  js/sections/render.js renderSections: fills [data-render] slots from data/content.js + contact links from config
+  js/sections/render.js renderSections: fills [data-render] slots from data/content.js, [data-tagline]/[data-tagline-lines],
+                        the product-name line, contact links from config
   js/sections/pricing.js initPricing(root) -> { show(model), route(view) }
   js/sections/stats.js  initStats count-up ("top bottom" -> "center center"), countProgress
 qa/  (gitignored except extract-pricing.mjs, verify-pricing.mjs, shoot.mjs, logo-layers.py, logo-frames.mjs)
@@ -157,7 +165,8 @@ be fetched (Unsplash search/API is blocked from this machine); the photo ids ide
 - Preview: http://127.0.0.1:8765/site/ (server already running from the project root). ES modules need http.
 - `node qa/extract-pricing.mjs` (regenerate pricing data), `node qa/verify-pricing.mjs` (must PASS),
   `node qa/shoot.mjs [outDir]` (`SIZES=1440x900,768x1024,390x844`; hero, per-screen walk, full page, pricing tabs, menu,
-  modal, reduced-motion hero; console errors + horizontal overflow -> `console.log`). Chromium: `%LOCALAPPDATA%\ms-playwright\chromium-1243`.
+  modal, reduced-motion hero; console errors, horizontal overflow, TAGLINE mirrors, nav-link landing (section top at 0 or
+  page end) and hero-logo vs face overlap (face centre measured on hero-base.jpg at 1125,400 px) -> `console.log`). Chromium: `%LOCALAPPDATA%\ms-playwright\chromium-1243`.
 - Mobile emulation note: with `isMobile` the layout viewport widens to fit overflow, so compare `innerWidth` to the set
   width (shoot.mjs does). Absolutely positioned children escape `overflow:auto` boxes without a positioned ancestor (the
   pricing `.sr` labels did; `.table-box`/`.dt-box` are `position: relative` for that reason).
@@ -188,7 +197,10 @@ only silence low-contrast for the whole file.
 ## Known issues / next
 - The gear's baked-in gradient rotates with it (reads as a moving sheen); a fixed-light gear would need a vector redraw.
 - The "With Words" logo is only the og:image/JSON-LD logo; it has no animated version.
-- On phones the pricing comparison tables scroll horizontally (as in the original page); no scroll hint yet.
+- The header is absolute like the template (not fixed), so nav targets land at offset 0; if it is ever made fixed, add an
+  offset to `scrollToId` (shoot.mjs will flag it).
+- On phones the hero text sits over the photo's subject; a stronger veil (hero.css, < 1024px) keeps it readable.
+- shoot.mjs once timed out on a pricing-tab click right after the nav-landing loop (not reproduced on re-run).
 - Headless Chromium only (no real devices, Safari/Firefox or screen reader).
 
 ## Changelog
@@ -202,3 +214,10 @@ only silence low-contrast for the whole file.
   qa/logo-layers.py, pixel-identical at rest, CSS spin, pointer tilt, ink brush trail synced to the spin, touch sway, static
   under reduced motion; drop shadow removed); layered marks in loader (spinning) and header/menu (tooth turn on hover);
   qa/logo-frames.mjs. verify-pricing PASS (1281 nodes, 0 missing); shots at 3 sizes, zero console errors.
+- 2026-12-02 v2 round 3: tagline "Your 24/7 Agent Workforce" (TAGLINE in content.js) as hero H1 (line reveal), header brand
+  line, title/meta/OG/Twitter/JSON-LD slogan and footer; old "private AI workforce" headline removed. Parity polish vs the
+  reference at 1440/390: hero columns top-aligned, pod cards 26rem, stats number rhythm, footer 4 equal columns + tagline
+  block, phone hero veil. Pricing: "Swipe to compare" hint, right edge fade and sticky first column on overflowing tables
+  (text unchanged). Photo brush pauses while the pointer is over the hero logo. shoot.mjs checks tagline mirrors, nav
+  landing and logo/face overlap. verify-pricing PASS (1281 nodes, 0 missing); logo-frames 0 differing px; zero console
+  errors at 1440x900, 768x1024, 390x844.

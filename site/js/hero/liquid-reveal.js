@@ -63,6 +63,8 @@ export function initLiquidReveal(container) {
 
   function onMove(e) {
     if (!img.naturalWidth) return;
+    // over the hero logo its own ink trail runs; pause the photo brush there (the trail fades out) so they don't fight
+    if (e.target.closest?.('.logo-mark')) { last = null; return; }
     rect = container.getBoundingClientRect(); // cheap enough per pointer event, keeps up with scrolling
     const x = (e.clientX - rect.left) * dpr, y = (e.clientY - rect.top) * dpr;
     if (x < -radius || y < -radius || x > canvas.width + radius || y > canvas.height + radius) { last = null; return; }
