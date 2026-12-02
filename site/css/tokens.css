@@ -38,6 +38,7 @@
   --ease-snap: cubic-bezier(.2, .8, .2, 1);        /* hovers {320,18} ~0.35s */
   --ease-cubic: cubic-bezier(.215, .61, .355, 1);  /* line reveal 900ms */
   --ease-quart: cubic-bezier(.165, .84, .44, 1);   /* word reveal 700ms */
+  --ease-inout: cubic-bezier(.77, 0, .175, 1);     /* on-screen movement: menu curtain, sliding indicators */
 }
 
 /* Template rem-based adaptive grid (root font-size follows the viewport). Floor of 14px added for legibility

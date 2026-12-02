@@ -49,7 +49,8 @@ private AI agent with full access to make any change they want, and the owner st
 | Stats black panel, scroll count-up | "By the numbers": $750/mo (Standard Tier 1), 1 month (trial), 90 days (CRM tracking), 0% (ad-spend markup) — all printed on the pricing page |
 | Footer: CTA, columns, legal, watermark | `#contact`: TAGLINE "Your 24/7 / Agent Workforce" + "Book a free strategy call"; brand block = logo, TAGLINE (gold), short private-agent line; Site / Plans / Contact columns; © Mavia Solutions LLC; "MAVIA" watermark. No Privacy/Terms (pages don't exist) |
 | NavMenu overlay, RequestModal (stub) | same; modal "Book a free strategy call" / "Tell us about your business." / Name, Email, Business; submit sends nothing |
-Lenis 1.3.23 via importmap (dynamic import; native scroll fallback), Onest 400-700, template rem adaptive grid.
+Lenis 1.3.23 (vendored, importmap -> js/vendor/lenis.mjs; native scroll fallback) driven by GSAP's ticker, GSAP 3.15.1 +
+ScrollTrigger (vendored), Onest 400-700, template rem adaptive grid. No runtime CDN except Google Fonts.
 
 ## Pricing port (highest priority: exact)
 - `qa/extract-pricing.mjs` reads the original page and **generates** `site/data/pricing.js`: `MARKUP` = the page's `.wrap`
@@ -87,8 +88,16 @@ site/
   data/pricing.js       GENERATED from the pricing page (do not edit)
   data/content.js       TAGLINE, AGENT_PRODUCT_NAME, hero cards, pod cards, services, steps, stats (quoted from the pricing page)
   js/config.js          BOOKING_URL, CTA_LABEL, CONTACT_EMAIL, CONTACT_PHONE, DOMAIN, VIDEO_ID  (TODO(owner))
-  js/main.js            entry: adaptive grid, render, pricing, overlays, reveals, stats, Lenis, loader, liquid reveal
-  js/ui/scroll.js       initScroll (Lenis), stopScroll/startScroll lock, scrollToId, onScroll
+  js/main.js            entry: adaptive grid, render, pricing, overlays, reveals, stats, Lenis, loader, motion, liquid reveal
+  js/vendor/            gsap.min.js + ScrollTrigger.min.js (3.15.1, UMD: loaded as deferred classic scripts in index.html,
+                        they can't attach to window from module scope), lenis.mjs (1.3.23, MIT). GSAP: "no charge" license.
+  js/motion/engine.js   exports gsap, ScrollTrigger, EASE, reducedMotion, finePointer (reads window.gsap, registers plugin)
+  js/motion/prepare.js  prepareMotion (before initReveal): extra [data-reveal] tags, .clip-reveal images, band marquee clones
+  js/motion/scroll-fx.js  initScrollFx: scrubbed parallax + section hand-offs
+  js/motion/pointer-fx.js initPointerFx: magnetic buttons, pod-card tilt (fine pointers)
+  js/motion/pricing-fx.js animatePricing (hook passed to initPricing) + initPricingFx: switch pill, tab bar, panel/figure
+                        transitions, details stagger, table row cascade
+  js/ui/scroll.js       initScroll (Lenis on gsap.ticker -> ScrollTrigger.update), stopScroll/startScroll lock, scrollToId
   js/ui/loader.js       runLoader -> Promise (resolves when the loader has left)
   js/ui/clock.js        initClock, formatTime, formatDate
   js/ui/overlays.js     initOverlays: menu + modal (focus trap, Esc, inert background, scroll lock), [data-scroll] links, [data-cta]
@@ -101,9 +110,9 @@ site/
   js/hero/logo-mark.js  initLogoMark (hero logo: pointer tilt + ink-colourway brush trail synced to the CSS gear spin)
   js/sections/render.js renderSections: fills [data-render] slots from data/content.js, [data-tagline]/[data-tagline-lines],
                         the product-name line, contact links from config
-  js/sections/pricing.js initPricing(root) -> { show(model), route(view) }
-  js/sections/stats.js  initStats count-up ("top bottom" -> "center center"), countProgress
-qa/  (gitignored except extract-pricing.mjs, verify-pricing.mjs, shoot.mjs, logo-layers.py, logo-frames.mjs)
+  js/sections/pricing.js initPricing(root, { animate }) -> { show(model), route(view) }; animate(kind, apply) wraps clicks
+  js/sections/stats.js  initStats: GSAP count-up 0 -> value (1.8 s power3.out, 120 ms stagger) once at "top 85%"
+qa/  (gitignored except extract-pricing.mjs, verify-pricing.mjs, shoot.mjs, logo-layers.py, logo-frames.mjs, motion-frames.mjs)
 ```
 
 ### Interface notes
@@ -131,6 +140,37 @@ qa/  (gitignored except extract-pricing.mjs, verify-pricing.mjs, shoot.mjs, logo
   Touch/coarse pointers: CSS idle sway (`logo-sway`, 9 s). Reduced motion: the global rule stops spin/sway; JS isn't started.
 - `node qa/logo-frames.mjs` -> `qa/logo-frames/`: 1-gear-rotation (6 frames/1 s), 2-tilt-corners, 3-colour-pass (sweep +
   fade), 4-rest-vs-original + report.json (round 2: **0 differing pixels** at rest vs the original PNG, 0 console errors).
+
+## Motion (round 4)
+GSAP + ScrollTrigger for scroll-linked and interruptible JS motion; CSS transitions/animations for hovers, reveals, menu,
+marquee (cheapest tool that works; CSS keeps running off the main thread). Animate transform / opacity / clip-path only
+(one exception: the pricing table's height eases when the Pay Per Close line changes it). CSS hovers use the individual
+`scale` / `translate` / `rotate` properties so they compose with the `transform` GSAP writes (magnet, tilt, parallax).
+- Curves (tokens.css): --ease-soft (.16,1,.3,1) reveals/fills, --ease-spring (.22,1,.36,1) intro/loader, --ease-snap hovers,
+  --ease-cubic / --ease-quart line + word reveals, --ease-inout (.77,0,.175,1) menu curtain + sliding indicators.
+  JS (engine.js EASE): out = expo.out, soft = power3.out, inOut = power3.inOut; gsap.defaults 0.8 s expo.out.
+- Durations: hovers .35-.6 s, indicators .55 s, menu .8 s open / .6 s close (OUT_MS 650), reveals .8-1.2 s with 80-120 ms
+  staggers, model swap .15 s out + .6 s in, tab swap .2 s out + .8 s in (70 ms stagger), counters 1.8 s.
+- What moves: loader curtain lifts and `is-ready` fires as it starts (hero intro overlaps it; photo settles from scale 1.12);
+  reveals ([data-reveal] fade-up, [data-lines] masked lines, [data-words], .clip-reveal clip-path wipe + photo zoom-out on
+  pod cards and the video); scrubbed parallax (hero photo yPercent 0->22, hero copy lifts, pod/video photos +-7%, stats
+  panel scale .94->1, footer content rises, footer watermark); magnetic pills/menu/close/carousel/play buttons (quickTo,
+  strength .3-.4); pod-card tilt (max 5 deg); pill hover fill rising + arrow slide-through; nav/footer underline draws
+  left->right; service rows fill from the bottom (scaleY) and text slides; pill band = CSS marquee (3 aria-hidden-safe
+  copies, 38 s, pauses on hover); pricing: switch pill (clip-path) and tab underline (transform) slide immediately on click
+  and follow aria state (keyboard too), figures cross-fade, panels cross-fade with staggered blocks, "More details" body
+  staggers in, feature rows + check/cross marks cascade in once; menu curtain (clip-path) + masked link stagger; Lenis
+  anchor scroll 1.4 s expo-out.
+- Interruptions: a second switch/tab click finishes the running swap (progress(1)) then animates the new one; CSS
+  transitions retarget. ScrollTrigger.refresh() after the loader, fonts, tab switch and details toggle.
+- Reduced motion: JS skips Lenis, loader, GSAP effects, marquee, magnet/tilt, counters and pricing transitions (instant,
+  so verify-pricing stays synchronous); CSS keeps only .2 s opacity/colour fades (menu cross-fades, no curtain/clip).
+  No JS: hidden states only exist under html.js (removed after 4 s if main.js never runs), counters show final values.
+- QA: `node qa/motion-frames.mjs` -> qa/motion-frames/*.png contact sheets + report.json: (a) 5 scroll reveals, (b) pricing
+  switch, (c) tab switches, (d) menu open/close, (e) loader -> hero, (f) magnetic CTA, (g) 390 px reveals; each strip
+  samples a style probe and PASSes only with intermediate values (round 4: 14/14 PASS, 0 console errors).
+- Skills used: gsap-core, gsap-scrolltrigger, gsap-performance (official greensock/gsap-skills, project-local), animate
+  (Emil Kowalski rules). animation-performance / review-animations were not run as separate passes this round.
 
 ## Verbatim pricing phrases (kept on purpose, pricing section only)
 "A website, an AI receptionist that answers every call, text and chat, and a CRM, all run for you. That costs less than a
@@ -164,7 +204,7 @@ be fetched (Unsplash search/API is blocked from this machine); the photo ids ide
 ## Run / QA
 - Preview: http://127.0.0.1:8765/site/ (server already running from the project root). ES modules need http.
 - `node qa/extract-pricing.mjs` (regenerate pricing data), `node qa/verify-pricing.mjs` (must PASS),
-  `node qa/shoot.mjs [outDir]` (`SIZES=1440x900,768x1024,390x844`; hero, per-screen walk, full page, pricing tabs, menu,
+  `node qa/motion-frames.mjs` (motion strips, see Motion), `node qa/shoot.mjs [outDir]` (`SIZES=1440x900,768x1024,390x844`; hero, per-screen walk, full page, pricing tabs, menu,
   modal, reduced-motion hero; console errors, horizontal overflow, TAGLINE mirrors, nav-link landing (section top at 0 or
   page end) and hero-logo vs face overlap (face centre measured on hero-base.jpg at 1125,400 px) -> `console.log`). Chromium: `%LOCALAPPDATA%\ms-playwright\chromium-1243`.
 - Mobile emulation note: with `isMobile` the layout viewport widens to fit overflow, so compare `innerWidth` to the set
@@ -181,7 +221,8 @@ be fetched (Unsplash search/API is blocked from this machine); the photo ids ide
 
 ## Skills
 Project-local (`.claude/skills`, pinned in `skills-lock.json`, reinstall with `npx skills experimental_install`):
-accessibility, seo, performance, threejs-* (v1, unused now), copywriting, responsive-design, graphify. Global/plugins:
+accessibility, seo, performance, threejs-* (v1, unused now), copywriting, responsive-design, graphify, gsap-core,
+gsap-scrolltrigger, gsap-performance (greensock/gsap-skills). Global/plugins:
 frontend-design, impeccable, taste-skill, animate, animation-performance, review-animations, break-ui, playwright-cli.
 
 ## graphify
@@ -200,7 +241,8 @@ only silence low-contrast for the whole file.
 - The header is absolute like the template (not fixed), so nav targets land at offset 0; if it is ever made fixed, add an
   offset to `scrollToId` (shoot.mjs will flag it).
 - On phones the hero text sits over the photo's subject; a stronger veil (hero.css, < 1024px) keeps it readable.
-- shoot.mjs once timed out on a pricing-tab click right after the nav-landing loop (not reproduced on re-run).
+- The 390 px pricing "Swipe to compare" hint and marquee band were only checked in headless Chromium.
+- Tab-switch cross-fade leaves ~0.2 s where neither panel is fully visible (deliberate: no overlap jump).
 - Headless Chromium only (no real devices, Safari/Firefox or screen reader).
 
 ## Changelog
@@ -221,3 +263,13 @@ only silence low-contrast for the whole file.
   (text unchanged). Photo brush pauses while the pointer is over the hero logo. shoot.mjs checks tagline mirrors, nav
   landing and logo/face overlap. verify-pricing PASS (1281 nodes, 0 missing); logo-frames 0 differing px; zero console
   errors at 1440x900, 768x1024, 390x844.
+- 2026-12-02 v2 round 4: professional motion. Skills: installed gsap-core, gsap-scrolltrigger, gsap-performance
+  (greensock/gsap-skills) + used animate. GSAP 3.15.1 + ScrollTrigger and Lenis
+  vendored (no CDN), Lenis on gsap.ticker; new js/motion/ modules: scroll-linked reveals (clip-path image wipes, staggered
+  pricing/footer intro), subtle parallax, magnetic buttons, card tilt, pill fill + arrow slide, underline links, service
+  row fill, CSS marquee band, eased count-up, pricing switch pill / tab underline / cross-fades / row cascade, menu curtain
+  with masked link stagger, loader -> hero overlap. Reduced motion = short fades only. Fixed: "More details" overflowed
+  the page at 390 px (grid track grew to the tables' min width; also the cause of the old shoot.mjs click timeout);
+  shoot.mjs clicks buttons, not the .pod[data-model] root, and checks overflow with details open. qa/motion-frames.mjs
+  14/14 strips with intermediate states; verify-pricing PASS (1281 nodes, 0 missing); zero console errors at
+  1440x900, 768x1024, 390x844.

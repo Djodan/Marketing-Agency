@@ -39,14 +39,16 @@ input, textarea { font: inherit; color: inherit; }
 .lines .ln > span { display: inline-block; }
 
 /* Pill buttons */
-.pill { display: inline-flex; align-items: center; gap: .75rem; border-radius: 9999px; font-size: var(--fs-sm); font-weight: 500; padding: .875rem 1.75rem; line-height: 1.2; transition: transform .35s var(--ease-snap), background-color .2s; }
+.pill { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: .75rem; border-radius: 9999px; font-size: var(--fs-sm); font-weight: 500; padding: .875rem 1.75rem; line-height: 1.2; transition: scale .35s var(--ease-snap), color .35s, border-color .35s; }
+/* hover fill (motion.css): a pill-shaped layer rises from below the button */
+.pill::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--fill, var(--accent)); transform: translateY(101%); transition: transform .55s var(--ease-soft); }
 .pill--arrow { padding: .375rem .375rem .375rem 1.5rem; }
-.pill__badge { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: 9999px; font-size: 1rem; background: var(--ink); color: #fff; flex: none; }
+.pill__badge { overflow: hidden; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: 9999px; font-size: 1rem; background: var(--ink); color: #fff; flex: none; }
 .pill__badge .ico { transition: transform .35s var(--ease-snap); }
 .pill--dark { background: var(--ink); color: #fff; }
 .pill--dark .pill__badge { background: #fff; color: var(--ink); }
-.pill--light { background: var(--surface); color: var(--foreground); }
-.pill--outline { border: 1px solid var(--line); background: transparent; color: var(--foreground); }
+.pill--light { background: var(--surface); color: var(--foreground); --fill: var(--accent-light); }
+.pill--outline { border: 1px solid var(--line); background: transparent; color: var(--foreground); --fill: var(--ink); }
 
 /* Tag chips */
 .chip { display: inline-flex; border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 9999px; padding: .5rem 1rem; font-size: var(--fs-sm); line-height: 1.2; }

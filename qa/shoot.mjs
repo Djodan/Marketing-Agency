@@ -74,10 +74,13 @@ for (const [w, h] of SIZES) {
     await p.locator('#pricing').screenshot({ path: `${OUT}/${tag}-03-pricing-${v}.png` });
   }
   await p.click('#pricing [data-view="plans"]');
-  await p.click('#pricing [data-model="ppc"]');
+  await p.click('#pricing button[data-model="ppc"]');
+  await p.waitForTimeout(1000); // let the model cross-fade finish
   await p.evaluate(() => { document.querySelector('#pricing details').open = true; });
+  const ovDetails = await p.evaluate(w => Math.max(innerWidth, document.documentElement.scrollWidth) - w, w);
+  if (ovDetails > 0) log.push(`[${tag}] horizontal overflow ${ovDetails}px with More details open`);
   await p.locator('#pricing').screenshot({ path: `${OUT}/${tag}-03-pricing-plans-ppc.png` });
-  await p.click('#pricing [data-model="std"]');
+  await p.click('#pricing button[data-model="std"]');
   // menu + modal
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
   await p.click('[data-open-menu]'); await p.waitForTimeout(900);

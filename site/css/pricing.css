@@ -87,7 +87,7 @@
 .pod .chev { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; flex: none; transition: transform .3s var(--ease-snap); }
 .pod details[open] .chev { transform: rotate(180deg); }
 .pod .summary-sub { display: block; font-weight: 400; font-size: var(--fs-sm); color: rgba(17,17,17,.62); margin-top: .125rem; }
-.pod .more-body { padding: 0 1.5rem 1.5rem; display: grid; gap: 1.5rem; }
+.pod .more-body { padding: 0 1.5rem 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr); /* else the track grows to the tables' min width and the page overflows on phones */ gap: 1.5rem; }
 .pod .more-body h4 { font-size: 1rem; font-weight: 600; margin-bottom: .5rem; }
 .pod .dt { min-width: 640px; font-size: var(--fs-sm); }
 .pod .dt th, .pod .dt td { padding: .5rem .75rem; text-align: left; vertical-align: top; }
@@ -154,3 +154,14 @@
 .pod :where(.table-box, .dt-box) :where(tr:not(.group)) > :first-child { position: sticky; left: 0; z-index: 1; background: #fff; }
 .pod .scroller.is-scrollable:not(.is-start) :where(tr:not(.group)) > :first-child { box-shadow: inset -1px 0 0 var(--line), 6px 0 10px -6px rgba(0,0,0,.12); }
 @keyframes hint-nudge { 0%, 100% { transform: none; } 50% { transform: translateX(4px); } }
+
+/* motion (js/motion/pricing-fx.js): a sliding pill behind the model switch and a sliding underline under the tabs.
+   Only with .has-pill / .has-bar, so without JS the plain active styles above still show. */
+.pod .switch.has-pill { position: relative; isolation: isolate; }
+.pod .switch__pill { position: absolute; inset: 0; z-index: -1; background: var(--ink); border-radius: 9999px; pointer-events: none; }
+.pod .switch.has-pill button[aria-pressed="true"] { background: transparent; }
+.pod .tabs.has-bar { position: relative; }
+.pod .tabs.has-bar [role="tab"][aria-selected="true"] { border-bottom-color: transparent; }
+.pod .tabs__bar { position: absolute; left: 0; bottom: 0; width: 100px; height: 2px; background: var(--accent); transform-origin: 0 50%; pointer-events: none; }
+.pod.fx-ready .switch__pill { transition: clip-path .55s var(--ease-inout); }
+.pod.fx-ready .tabs__bar { transition: transform .55s var(--ease-inout); }

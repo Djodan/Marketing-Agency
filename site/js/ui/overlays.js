@@ -5,7 +5,7 @@ import { BOOKING_URL } from '../config.js';
 
 const BACKGROUND = () => document.querySelectorAll('body > header, body > main, body > footer, .skip-link');
 const FOCUSABLE = 'a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])';
-const OUT_MS = 450;
+const OUT_MS = 650; // longest close transition (menu curtain .6s)
 
 function overlay(el, { onClose } = {}) {
   let opener = null, timer = 0;

@@ -12,10 +12,13 @@ import { initLogoMark } from './hero/logo-mark.js';
 import { renderSections } from './sections/render.js';
 import { initPricing } from './sections/pricing.js';
 import { initStats } from './sections/stats.js';
+import { ScrollTrigger, finePointer, reducedMotion } from './motion/engine.js';
+import { prepareMotion } from './motion/prepare.js';
+import { initScrollFx } from './motion/scroll-fx.js';
+import { initPointerFx } from './motion/pointer-fx.js';
+import { animatePricing, initPricingFx } from './motion/pricing-fx.js';
 
 const html = document.documentElement;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 // Template adaptive grid: above 1920px the rem keeps growing (damped); below, the CSS media queries drive it.
 function applyAdaptiveGrid() {
@@ -29,21 +32,31 @@ addEventListener('resize', applyAdaptiveGrid);
 
 renderSections(document);
 const pricingRoot = document.querySelector('.pod[data-render="pricing"]');
-initPricing(pricingRoot);
+initPricing(pricingRoot, { animate: animatePricing });
 pricingRoot.querySelector('header h2').id = 'pod-pricing-title';
 initScrollHints(pricingRoot);
 initClock();
 initOverlays();
 initVideos();
 initCarousel(document.querySelector('[data-carousel]'));
+prepareMotion(document, { reducedMotion });
 initReveal(document, { reducedMotion });
 initStats(document.querySelector('.stats'), { reducedMotion });
 html.classList.add('app-ready');
 
 const scrollReady = initScroll({ reducedMotion });
-await runLoader({ reducedMotion });
+// hand-off: the hero intro starts while the loader curtain is still lifting
+await runLoader({ reducedMotion, onLeave: () => html.classList.add('is-ready') });
 await scrollReady;
 html.classList.add('is-ready');
+
+if (!reducedMotion) {
+  initScrollFx(document);
+  initPricingFx(pricingRoot);
+  if (finePointer) initPointerFx(document);
+  ScrollTrigger.refresh(); // triggers made while the loader held the scroll lock measured a locked page
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+}
 
 const media = document.querySelector('[data-liquid]');
 if (media && !reducedMotion && finePointer) initLiquidReveal(media);

@@ -25,7 +25,8 @@ function costCell(items, top) {
   return '<td' + cls + '>' + h + '</td>';
 }
 
-export function initPricing(root) {
+// `animate(kind, apply)` lets the motion layer wrap a model/view change (kind 'model' | 'view'); default: instant.
+export function initPricing(root, { animate = (kind, apply) => apply() } = {}) {
   root.innerHTML = MARKUP;
   const $ = s => root.querySelector(s);
 
@@ -54,7 +55,9 @@ export function initPricing(root) {
     root.dataset.model = key;
     try { localStorage.setItem('pod-model', key); } catch (e) { /* storage blocked: choice just isn't remembered */ }
   }
-  buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.model)));
+  buttons.forEach(b => b.addEventListener('click', () => {
+    if (root.dataset.model !== b.dataset.model) animate('model', () => show(b.dataset.model));
+  }));
 
   // cost grid (More details)
   const totals = [0, 0, 0];
@@ -81,7 +84,9 @@ export function initPricing(root) {
 
   // page tabs (original: hash routed; here ARIA tabs with arrow-key support)
   const tabs = [...root.querySelectorAll('[role="tab"]')];
+  let current = 'plans';
   function route(v, focus) {
+    current = v;
     VIEWS.forEach(n => { $('#pod-view-' + n).hidden = n !== v; });
     tabs.forEach(t => {
       const on = t.dataset.view === v;
@@ -90,13 +95,17 @@ export function initPricing(root) {
       if (on && focus) t.focus();
     });
   }
+  const go = (v, focus) => {
+    if (v === current) { if (focus) route(v, true); return; }
+    animate('view', () => route(v, focus));
+  };
   tabs.forEach((t, i) => {
-    t.addEventListener('click', () => route(t.dataset.view));
+    t.addEventListener('click', () => go(t.dataset.view));
     t.addEventListener('keydown', e => {
       const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (!step) return;
       e.preventDefault();
-      route(tabs[(i + step + tabs.length) % tabs.length].dataset.view, true);
+      go(tabs[(i + step + tabs.length) % tabs.length].dataset.view, true);
     });
   });
 

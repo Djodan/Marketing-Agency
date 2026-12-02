@@ -24,38 +24,69 @@ html.js [data-reveal] { opacity: 0; transform: translateY(var(--ty, 24px)); tran
 html.js .stats__panel[data-reveal] { transform: translateY(40px) scale(.99); }
 html.js [data-reveal].is-in { opacity: 1; transform: none; }
 
-/* hover springs: desktop pointers only (template disables hovers on touch) */
+/* image reveals (.clip-reveal, set by js/motion/prepare.js): a clip-path wipe opens the card while its photo
+   zooms out; parallax then moves the photo with `transform`, the zoom uses `scale`, so they compose */
+html.js .clip-reveal[data-reveal] { clip-path: inset(14% 5% 0 5% round 2rem);
+  transition: opacity .9s var(--ease-soft) var(--d, 0ms), transform .9s var(--ease-soft) var(--d, 0ms), clip-path 1.2s var(--ease-soft) var(--d, 0ms); }
+html.js .clip-reveal[data-reveal].is-in { clip-path: inset(0 0 0 0 round 2rem); }
+html.js .clip-reveal:not(.is-in) :is(.pod-card__img, .video__poster img) { scale: 1.25; }
+
+/* hover micro-interactions: desktop pointers only (template disables hovers on touch). Magnetic pull and card
+   tilt are JS (js/motion/pointer-fx.js) writing `transform`; CSS here uses scale/translate/rotate properties. */
 @media (hover: hover) and (pointer: fine) {
   .brand:hover .brand__inner { transform: scale(1.04); }
   .brand .mark__gear { transition: transform .7s var(--ease-spring); }
   .brand:hover .mark__gear { transform: rotate(45deg); } /* one tooth */
   .menu-btn:hover { background: rgba(255,255,255,.8); }
   .menu-btn:hover .menu-btn__inner { transform: scale(1.05); }
-  .header__nav a:hover span { transform: translateY(-2px); opacity: 1; }
-  .pill:hover { transform: scale(1.04); }
-  .pill--arrow:hover .pill__badge .ico { transform: translate(3px, 0); }
-  .pill--arrow:hover .pill__badge:has(use[href="#i-arrow-ur"]) .ico { transform: translate(2px, -2px); }
-  .band__tile:hover { transform: scale(1.03); }
-  .pod-card:hover { transform: translateY(-8px) scale(1.012); }
-  .pod-card:hover .pod-card__img { transform: scale(1.04); opacity: .65; }
+
+  /* nav + footer links: underline draws in from the left, leaves to the right */
+  .header__nav a, .footer__links a { position: relative; }
+  :is(.header__nav, .footer__links) a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 100% 50%; transition: transform .5s var(--ease-soft); }
+  :is(.header__nav, .footer__links) a:hover::after { transform: scaleX(1); transform-origin: 0 50%; }
+  .header__nav a:hover span { opacity: 1; }
+  .footer__links a:hover span { transform: translateX(4px); opacity: 1; }
+
+  /* pills: fill rises, label/badge contrast follows, arrow slides out and back in */
+  .pill:hover { scale: 1.03; }
+  .pill:hover::before { transform: none; }
+  .pill--outline:hover { color: #fff; border-color: var(--ink); }
+  .pill--outline .pill__badge { transition: background-color .35s, color .35s; }
+  .pill--outline:hover .pill__badge { background: #fff; color: var(--ink); }
+  .pill--arrow:hover .pill__badge .ico { animation: arrow-through .6s var(--ease-soft); }
+  .pill--arrow:hover .pill__badge:has(use[href="#i-arrow-ur"]) .ico { animation-name: arrow-through-ur; }
+
+  .band__tile:hover { scale: 1.03; }
+  .band--marquee:hover .band__track { animation-play-state: paused; }
+  .pod-card:hover { translate: 0 -8px; scale: 1.012; }
+  .pod-card:hover .pod-card__img { scale: 1.05; opacity: .65; }
   .pod-card:hover .pod-card__badge { transform: rotate(45deg) scale(1.08); }
-  .svc-row:hover { background: rgba(241,240,238,1); padding-left: 2rem; padding-right: 1.25rem; }
-  .svc-row:hover .svc-row__badge { transform: translateX(5px); }
+  .svc-row:hover::before { transform: none; }
+  .svc-row:hover :is(.svc-row__num, .svc-row__title) { translate: .75rem 0; }
+  .svc-row:hover .svc-row__desc { translate: .375rem 0; }
+  .svc-row:hover .svc-row__badge { rotate: 45deg; background: var(--accent); }
   .hero-card__btn:hover { color: var(--foreground); }
   .nav-menu__close:hover { border-color: rgba(255,255,255,.4); color: #fff; }
   .nav-menu__nav a:hover .nav-menu__num { color: var(--accent-light); }
   .nav-menu__nav a:hover .nav-menu__label { color: #fff; }
   .nav-menu__bottom a:hover { color: #fff; text-decoration: underline; }
   .modal__close:hover { background: var(--surface-2); color: var(--foreground); }
-  .footer__links a:hover span { transform: translateX(4px); opacity: 1; }
-  .video__poster:hover .video__play { transform: scale(1.06); }
-  .video__poster:hover img { transform: scale(1.03); }
+  .video__poster:hover .video__play { scale: 1.08; }
+  .video__poster:hover img { scale: 1.04; }
   .pod .switch button:not([aria-pressed="true"]):hover, .pod .tabs button:hover { color: var(--foreground); }
 }
+@keyframes arrow-through { 45% { transform: translateX(150%); } 46% { transform: translateX(-150%); } }
+@keyframes arrow-through-ur { 45% { transform: translate(150%, -150%); } 46% { transform: translate(-150%, 150%); } }
 /* keyboard focus gets the same affordance as hover on the key rows/cards */
-.svc-row:focus-visible { background: rgba(241,240,238,1); }
+.svc-row:focus-visible::before { transform: none; }
 
-/* template rule: reduced motion = no animation or transition at all (JS also skips loader, Lenis, canvas) */
+/* reduced motion: no movement (no parallax, marquee, tilt, magnet, slides: JS skips them too), only short
+   opacity/colour fades; the menu cross-fades instead of the curtain */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important;
+    transition-property: opacity, color, background-color, border-color !important; transition-duration: .2s !important; transition-delay: 0s !important; }
+  .nav-menu { clip-path: none; opacity: 0; }
+  .nav-menu.is-open { opacity: 1; }
+  .nav-menu__nav a { transform: none; }
+  html.js .clip-reveal[data-reveal] { clip-path: none; }
 }

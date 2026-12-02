@@ -4,6 +4,11 @@
 .hero__img, .hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero__img { object-fit: cover; object-position: 60% center; }
 .hero__canvas { pointer-events: none; }
+/* loader -> hero hand-off: the photo settles from a slight zoom as the curtain lifts (html.is-ready) */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hero__img, html.js .hero__canvas { scale: 1.12; transition: scale 1.8s var(--ease-soft); }
+  html.js.is-ready .hero__img, html.js.is-ready .hero__canvas { scale: 1; }
+}
 /* template vignette, a little stronger on the left so the headline holds on a photo */
 .hero__vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(to bottom, rgba(255,255,255,.45), rgba(255,255,255,.1) 40%, rgba(255,255,255,.55)),
