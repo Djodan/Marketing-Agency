@@ -27,6 +27,8 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 /* hover springs: desktop pointers only (template disables hovers on touch) */
 @media (hover: hover) and (pointer: fine) {
   .brand:hover .brand__inner { transform: scale(1.04); }
+  .brand .mark__gear { transition: transform .7s var(--ease-spring); }
+  .brand:hover .mark__gear { transform: rotate(45deg); } /* one tooth */
   .menu-btn:hover { background: rgba(255,255,255,.8); }
   .menu-btn:hover .menu-btn__inner { transform: scale(1.05); }
   .header__nav a:hover span { transform: translateY(-2px); opacity: 1; }

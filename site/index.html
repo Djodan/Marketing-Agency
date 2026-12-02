@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mavia Solutions — AI growth pods for local businesses</title>
-  <meta name="description" content="Every plan runs your website, AI receptionist, CRM and marketing as one managed system. Pick how you want to pay: a flat monthly fee, or a lower monthly fee plus a share of the deals we help you close.">
+  <title>Mavia Solutions — Your own private AI workforce</title>
+  <meta name="description" content="Mavia Solutions gives your local business its own private AI agent, with full access to your website, CRM and marketing. It makes the changes you ask for, and you stay in control.">
   <meta name="theme-color" content="#0a0a0a">
   <!-- TODO(owner): add <link rel="canonical"> and og:url once the domain is known; make og:image absolute. -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Mavia Solutions — AI growth pods for local businesses">
-  <meta property="og:description" content="Website, AI receptionist, CRM and marketing, run as one managed system.">
+  <meta property="og:title" content="Mavia Solutions — Your own private AI workforce">
+  <meta property="og:description" content="Your own private AI agent, with full access to make every change you want. You stay in control.">
   <meta property="og:image" content="assets/logos/Transparent%20With%20Words.png">
   <link rel="icon" href="assets/favicon/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32x32.png">
@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="css/motion.css">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"ProfessionalService","name":"Mavia Solutions LLC",
-   "description":"AI growth pods for local businesses: website, AI receptionist, CRM and marketing run as one managed system.",
+   "description":"Your own private AI workforce: each local business gets its own private AI agent with full access to its website, CRM and marketing, and the owner stays in control.",
    "logo":"assets/logos/Transparent%20With%20Words.png"}
   </script>
 </head>
@@ -55,7 +55,7 @@
   <!-- 0) PageLoader -->
   <div class="loader" aria-hidden="true">
     <div class="loader__center">
-      <p class="loader__brand"><img src="assets/logos/Transparent%20No%20Words.png" alt="" width="40" height="40"> Mavia Solutions</p>
+      <p class="loader__brand"><span class="loader__mark mark" aria-hidden="true"><img src="assets/logos/layers/hands.png" alt="" width="40" height="40"><img class="mark__gear" src="assets/logos/layers/gear.png" alt="" width="40" height="40"></span> Mavia Solutions</p>
       <p class="loader__tag">AI growth pods for local businesses</p>
     </div>
     <div class="loader__progress">
@@ -68,7 +68,7 @@
   <header class="header" data-intro style="--d:150ms">
     <div class="shell header__inner">
       <a class="brand" href="#home" data-scroll>
-        <span class="brand__inner"><img src="assets/logos/Transparent%20No%20Words.png" alt="" width="28" height="28"> Mavia Solutions</span>
+        <span class="brand__inner"><span class="brand__mark mark" aria-hidden="true"><img src="assets/logos/layers/hands.png" alt="" width="28" height="28"><img class="mark__gear" src="assets/logos/layers/gear.png" alt="" width="28" height="28"></span> Mavia Solutions</span>
       </a>
       <nav class="header__nav" aria-label="Primary">
         <ul>
@@ -101,10 +101,11 @@
         <div class="hero__left">
           <p class="eyebrow" data-intro style="--d:200ms">AI growth pods for local businesses</p>
           <h1 id="hero-title" class="title title--hero lines" data-intro-lines style="--d:250ms;--stagger:120ms">
-            <span class="ln"><span>Website, front desk</span></span>
-            <span class="ln"><span>and marketing,</span></span>
-            <span class="ln"><span>all run for you.</span></span>
+            <span class="ln"><span>Your own</span></span>
+            <span class="ln"><span>private AI</span></span>
+            <span class="ln"><span>workforce.</span></span>
           </h1>
+          <p class="hero__lede" data-intro style="--d:550ms">Your private AI agent has full access to make every change you want. You stay in control.</p>
           <p class="hero__note" data-intro style="--d:650ms"><span class="hero__check"><svg class="ico"><use href="#i-check"/></svg></span> Free trial · 1 month on Tiers 1 and 2</p>
           <div class="hero__ctas" data-intro style="--d:750ms">
             <a class="pill pill--dark pill--arrow" href="#contact" data-cta><span class="pill__label">Book a free strategy call</span><span class="pill__badge"><svg class="ico"><use href="#i-arrow"/></svg></span></a>
@@ -113,9 +114,12 @@
         </div>
 
         <div class="hero__right">
-          <!-- Logo slot: a layered, animated logo component replaces this image in a later round. -->
-          <div class="hero-logo" data-logo-slot data-intro style="--d:350ms">
-            <img src="assets/logos/Transparent%20No%20Words.png" alt="Mavia Solutions logo" width="500" height="500">
+          <!-- Layered logo (qa/logo-layers.py): static hands + ring, spinning gear; js/hero/logo-mark.js adds tilt + ink trail. -->
+          <div class="hero-logo logo-mark" data-logo-slot data-intro style="--d:350ms" data-alt-hands="assets/logos/layers/hands-alt.png" data-alt-gear="assets/logos/layers/gear-alt.png">
+            <div class="logo-mark__tilt">
+              <img class="logo-mark__layer" src="assets/logos/layers/hands.png" alt="Mavia Solutions logo" width="500" height="500">
+              <img class="logo-mark__layer logo-mark__gear" src="assets/logos/layers/gear.png" alt="" width="500" height="500">
+            </div>
           </div>
           <div class="hero-card" data-intro style="--d:400ms">
             <div class="hero-card__row" data-carousel>
@@ -133,10 +137,10 @@
             </div>
           </div>
           <div class="hero-includes" data-intro style="--d:550ms">
-            <p class="hero-includes__label">One managed system</p>
+            <p class="hero-includes__label">Your agent works across</p>
             <ul>
               <li><svg class="ico"><use href="#i-dot"/></svg> Website</li>
-              <li><svg class="ico"><use href="#i-dot"/></svg> AI receptionist</li>
+              <li><svg class="ico"><use href="#i-dot"/></svg> Phone line</li>
               <li><svg class="ico"><use href="#i-dot"/></svg> CRM</li>
               <li><svg class="ico"><use href="#i-dot"/></svg> Marketing</li>
             </ul>
@@ -145,8 +149,8 @@
       </div>
 
       <div class="shell hero__status" data-intro style="--d:900ms">
-        <span>Calls · texts · chat</span>
-        <span class="hero__status-mid">Website, AI receptionist, CRM and marketing</span>
+        <span>Private · full access</span>
+        <span class="hero__status-mid">In your own private account</span>
         <a href="#about" data-scroll>Scroll to explore <span aria-hidden="true">↓</span></a>
       </div>
     </section>
@@ -157,10 +161,10 @@
         <div class="about__left">
           <img class="about__bgmark" src="assets/logos/Transparent%20No%20Words.png" alt="" aria-hidden="true">
           <p class="eyebrow">Mavia Solutions LLC</p>
-          <p class="about__caption" data-reveal><img src="assets/logos/Transparent%20No%20Words.png" alt="" width="32" height="32"><span>AI growth pods for local businesses.</span></p>
+          <p class="about__caption" data-reveal><img src="assets/logos/Transparent%20No%20Words.png" alt="" width="32" height="32"><span data-agent-line>Meet your private AI agent.</span></p>
         </div>
         <div class="about__right">
-          <h2 id="about-title" class="about__statement" data-words>Every plan runs your website, AI receptionist, CRM and marketing <span class="muted">as one managed system.</span></h2>
+          <h2 id="about-title" class="about__statement" data-words>Your own private AI agent, with full access to your website, CRM and marketing. <span class="muted">You ask for a change, it makes it, and you stay in control.</span></h2>
           <div class="about__foot" data-reveal style="--d:200ms">
             <div>
               <p class="about__foot-label">Pick how you want to pay</p>
@@ -244,15 +248,15 @@
     <div class="shell footer__inner">
       <div class="footer__cta">
         <h2 class="title footer__title lines" data-lines style="--stagger:100ms">
-          <span class="ln"><span>Run your front desk</span></span>
-          <span class="ln"><span>and marketing as one system.</span></span>
+          <span class="ln"><span>Your business,</span></span>
+          <span class="ln"><span>your private AI workforce.</span></span>
         </h2>
         <a class="pill pill--light pill--arrow" href="#contact" data-cta><span class="pill__label">Book a free strategy call</span><span class="pill__badge"><svg class="ico"><use href="#i-arrow-ur"/></svg></span></a>
       </div>
       <div class="footer__cols">
         <div>
           <p class="footer__brand"><img src="assets/logos/Transparent%20No%20Words.png" alt="" width="28" height="28"> Mavia Solutions</p>
-          <p class="footer__tagline">AI growth pods for local businesses. Website, AI receptionist, CRM and marketing, run as one managed system.</p>
+          <p class="footer__tagline">AI growth pods for local businesses. Your own private AI agent, with full access to make every change you want, and you stay in control.</p>
         </div>
         <div>
           <p class="footer__head">Site</p>
@@ -288,7 +292,7 @@
   <!-- 11) NavMenu overlay -->
   <div class="nav-menu" id="nav-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
     <div class="shell nav-menu__top">
-      <p class="brand"><span class="brand__inner"><img src="assets/logos/Transparent%20No%20Words.png" alt="" width="28" height="28"> Mavia Solutions</span></p>
+      <p class="brand"><span class="brand__inner"><span class="brand__mark mark" aria-hidden="true"><img src="assets/logos/layers/hands.png" alt="" width="28" height="28"><img class="mark__gear" src="assets/logos/layers/gear.png" alt="" width="28" height="28"></span> Mavia Solutions</span></p>
       <button type="button" class="nav-menu__close" data-close-menu><svg class="ico"><use href="#i-x"/></svg> Close</button>
     </div>
     <nav class="shell nav-menu__nav" aria-label="Menu">

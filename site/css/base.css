@@ -50,3 +50,9 @@ input, textarea { font: inherit; color: inherit; }
 
 /* Tag chips */
 .chip { display: inline-flex; border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 9999px; padding: .5rem 1rem; font-size: var(--fs-sm); line-height: 1.2; }
+
+/* Layered logo mark (hands + ring, gear on its own centre; origin from site/assets/logos/layers/gear.json) */
+.mark { position: relative; display: inline-block; flex: none; }
+.mark img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mark__gear, .logo-mark__gear { transform-origin: 49.667% 39.798%; }
+@keyframes gear-spin { to { transform: rotate(360deg); } }

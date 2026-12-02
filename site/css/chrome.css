@@ -7,7 +7,8 @@ html.js .loader { display: flex; }
 .loader__center { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; text-align: center; transition: opacity .6s var(--ease-spring), transform .6s var(--ease-spring); }
 .loader.is-leaving .loader__center { opacity: 0; transform: translateY(-12px); }
 .loader__brand { display: flex; align-items: center; gap: .625rem; font-weight: 600; font-size: 1.5rem; }
-.loader__brand img { width: 2.25rem; height: 2.25rem; }
+.loader__brand .mark { width: 2.25rem; height: 2.25rem; }
+.loader .mark__gear { animation: gear-spin 2.6s linear infinite; }
 .loader__tag { max-width: 24ch; font-size: var(--fs-sm); color: rgba(255,255,255,.6); }
 .loader__progress { width: min(22rem, 72vw); display: flex; flex-direction: column; gap: .75rem; }
 .loader__track { height: 1px; background: rgba(255,255,255,.15); }
@@ -22,7 +23,7 @@ html.js .loader { display: flex; }
 @media (min-width: 640px) { .header__inner { padding-block: 1.5rem; } }
 .brand { display: inline-flex; }
 .brand__inner { display: flex; align-items: center; gap: .5rem; font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; transition: transform .35s var(--ease-snap); }
-.brand__inner img { width: 1.75rem; height: 1.75rem; }
+.brand__inner .mark { width: 1.75rem; height: 1.75rem; }
 .header__nav { display: none; }
 @media (min-width: 1024px) { .header__nav { display: flex; } }
 .header__nav ul { display: flex; gap: 2rem; font-size: var(--fs-sm); font-weight: 500; }

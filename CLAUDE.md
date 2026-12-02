@@ -3,8 +3,9 @@
 This file is the single source of truth for the project (no README or other docs).
 
 ## Purpose
-Marketing site for Mavia Solutions LLC: "AI growth pods for local businesses" (website, AI receptionist, CRM and
-marketing run as one managed system). The v1 dark Three.js site was rejected by the owner and purged (commit "Purge v1 site").
+Marketing site for Mavia Solutions LLC: "AI growth pods for local businesses". Positioning (owner, v2 round 2):
+"your own private AI workforce": each business owner gets their own private AI agent with full access to make every
+change they want, and the owner stays in control. The v1 dark Three.js site was rejected by the owner and purged (commit "Purge v1 site").
 
 ## Sources of truth
 - **Layout / motion / interaction:** `source-materials/Website Template Model.txt` (light-palette "Lumora" studio template).
@@ -21,6 +22,10 @@ marketing run as one managed system). The v1 dark Three.js site was rejected by 
 - Accent = Mavia gold/bronze from the logo (replaces the template orange); light palette kept.
 - Modular, no build step: everything web-served in `site/` (css/, js/ ES modules, data/, assets/). Root holds only config,
   CLAUDE.md, skills-lock.json, .gitignore.
+- Positioning: never lead with "every call answered" / answering-service language in hero, nav, meta/OG/JSON-LD,
+  footer, about or how it works. The agent product name appears ONCE (About caption), from `AGENT_PRODUCT_NAME` in
+  `site/data/content.js`. The pricing section stays verbatim even where it says so (see "Verbatim pricing phrases").
+- Logo: only the transparent PNGs / their layers; no backing plate, drop shadow or darkening blend.
 - Commit locally, never push. Don't start/stop the dev server on 8765 (already running); extra servers use 8766 and are
   stopped by exact PID only.
 
@@ -29,15 +34,15 @@ marketing run as one managed system). The v1 dark Three.js site was rejected by 
 |---|---|
 | PageLoader 000->100 (1300 ms easeInOutCubic, slide up) | same; logo + "Mavia Solutions", tagline "AI growth pods for local businesses"; skipped under reduced motion |
 | Header (absolute): brand, center nav (lg), clock chip (md), Menu | logo + "Mavia Solutions"; nav Home / Services / Pricing / How it works / Contact (anchors); live clock; Menu |
-| Hero: before/after liquid cursor reveal, LUMORA watermark, eyebrow, 3-line H1, rating, 2 CTAs, carousel card, partners, status bar | stock photos (shop counter base, café counter on the brush), "MAVIA" watermark, H1 "Website, front desk / and marketing, / all run for you.", rating -> "Free trial · 1 month on Tiers 1 and 2", CTAs "Book a free strategy call" + "See pricing", **logo slot** (`.hero-logo[data-logo-slot]`, static PNG now, layered animated logo next round), carousel = the 3 feature groups, partners -> "One managed system" (Website, AI receptionist, CRM, Marketing), status bar |
-| About: globe + statement (word reveal) + socials + "About Us" | faint logo; statement "Every plan runs your website, AI receptionist, CRM and marketing as one managed system."; "Pick how you want to pay" + "See pricing" (no socials exist) |
+| Hero: before/after liquid cursor reveal, LUMORA watermark, eyebrow, 3-line H1, rating, 2 CTAs, carousel card, partners, status bar | stock photos (shop counter base, café counter on the brush), "MAVIA" watermark, H1 "Your own / private AI / workforce." + lede "Your private AI agent has full access to make every change you want. You stay in control.", rating -> "Free trial · 1 month on Tiers 1 and 2", CTAs "Book a free strategy call" + "See pricing", **animated layered logo** (see "Logo component"), carousel = Tier 1-3 headline features, partners -> "Your agent works across" (Website, Phone line, CRM, Marketing), status bar "Private · full access" / "In your own private account" |
+| About: globe + statement (word reveal) + socials + "About Us" | faint logo; caption "Meet {AGENT_PRODUCT_NAME}, your private AI agent." (the only product-name mention); statement "Your own private AI agent, with full access to your website, CRM and marketing. You ask for a change, it makes it, and you stay in control."; "Pick how you want to pay" + "See pricing" (no socials exist) |
 | CreateBand We / Build / -> / Better | Calls / Leads / -> / Deals |
 | Portfolio: 4 black cards | `#pods` "Three tiers, one system": Tier 1-3 + Free trial cards with stock photos, prices from the pricing data |
 | Services: 4 hover-fill rows | `#services` 5 rows = pricing-page features + their detail line |
 | (new) | `#pricing` = the ported Pod Pricing Plans page (see below) |
-| (new) | `#how` "How it works": 4 steps quoted from the trial/setup/model text + click-to-load placeholder YouTube video |
+| (new) | `#how` "How it works": 4 steps (trial, setup and pay-model text quoted from the pricing page; step 3 "Your agent gets to work" = positioning) + click-to-load placeholder YouTube video |
 | Stats black panel, scroll count-up | "By the numbers": $750/mo (Standard Tier 1), 1 month (trial), 90 days (CRM tracking), 0% (ad-spend markup) — all printed on the pricing page |
-| Footer: CTA, columns, legal, watermark | `#contact`: "Run your front desk and marketing as one system." + "Book a free strategy call"; Site / Plans / Contact columns; © Mavia Solutions LLC; "MAVIA" watermark. No Privacy/Terms (pages don't exist) |
+| Footer: CTA, columns, legal, watermark | `#contact`: "Your business, your private AI workforce." + "Book a free strategy call"; Site / Plans / Contact columns; © Mavia Solutions LLC; "MAVIA" watermark. No Privacy/Terms (pages don't exist) |
 | NavMenu overlay, RequestModal (stub) | same; modal "Book a free strategy call" / "Tell us about your business." / Name, Email, Business; submit sends nothing |
 Lenis 1.3.23 via importmap (dynamic import; native scroll fallback), Onest 400-700, template rem adaptive grid.
 
@@ -63,11 +68,12 @@ Lenis 1.3.23 via importmap (dynamic import; native scroll fallback), Onest 400-7
 site/
   index.html            shell: head/SEO/JSON-LD, SVG icon sprite, loader, header, all sections, menu, modal, importmap
   site.webmanifest
-  assets/logos/         Transparent No Words.png (marks everywhere), Transparent With Words.png (og:image)
+  assets/logos/         Transparent No Words.png (static marks), Transparent With Words.png (og:image)
+  assets/logos/layers/  GENERATED by qa/logo-layers.py: hands.png, gear.png, hands-alt.png, gear-alt.png, gear.json
   assets/favicon/       favicon.ico, 16/32, apple-touch, android-chrome 192/512
   assets/images/        stock photos (see credits)
   css/tokens.css        palette, radii, easings, adaptive rem grid
-  css/base.css          reset, shell, eyebrow, titles, pill buttons, chips, focus, skip link
+  css/base.css          reset, shell, eyebrow, titles, pill buttons, chips, focus, skip link, .mark (layered logo), gear-spin
   css/chrome.css        loader, header, nav menu, modal, footer
   css/hero.css          hero media, watermark, grid, logo slot, carousel card, includes, status bar
   css/sections.css      about, pill band, pod cards, services rows, how it works + video, stats
@@ -85,10 +91,11 @@ site/
   js/ui/video.js        initVideos: click-to-load youtube-nocookie iframe
   js/hero/liquid-reveal.js  initLiquidReveal (template brush 143, decay .016, 120 fade frames; fine pointers, not reduced motion)
   js/hero/carousel.js   initCarousel (hero card)
+  js/hero/logo-mark.js  initLogoMark (hero logo: pointer tilt + ink-colourway brush trail synced to the CSS gear spin)
   js/sections/render.js renderSections: fills [data-render] slots from data/content.js + contact links from config
   js/sections/pricing.js initPricing(root) -> { show(model), route(view) }
   js/sections/stats.js  initStats count-up ("top bottom" -> "center center"), countProgress
-qa/  (gitignored except extract-pricing.mjs, verify-pricing.mjs, shoot.mjs)
+qa/  (gitignored except extract-pricing.mjs, verify-pricing.mjs, shoot.mjs, logo-layers.py, logo-frames.mjs)
 ```
 
 ### Interface notes
@@ -97,9 +104,34 @@ qa/  (gitignored except extract-pricing.mjs, verify-pricing.mjs, shoot.mjs)
 - Reveal hooks: `[data-intro]` / `[data-intro-lines]` (hero, on `is-ready`, delay `--d`, line stagger `--stagger`),
   `[data-reveal]` (`--d`, `--ty`), `[data-lines] > .ln > span`, `[data-words]`. Hidden states only under `html.js`.
 - `a[data-scroll]` = smooth in-page link; `[data-cta]` = booking CTA (BOOKING_URL or modal).
-- Hero logo slot: replace the `<img>` inside `.hero-logo[data-logo-slot]` with the layered logo component.
+- Hero logo: `.hero-logo.logo-mark[data-logo-slot]` (`data-alt-hands`/`data-alt-gear` = ink layers) > `.logo-mark__tilt` > two
+  `.logo-mark__layer` imgs (+ the JS canvas `.logo-mark__alt`). Small marks: `<span class="mark">` with hands + `.mark__gear`.
+
+## Logo component
+- `qa/logo-layers.py` (run `.venv/Scripts/python.exe -I qa/logo-layers.py`; pillow, numpy, scipy in .venv) splits
+  `Transparent No Words.png` by connected components: the gear (+ its check-mark hole) is the only near-square mid-size blob
+  with a clear gap to the hands/ring, so the split cuts no pixel. Layers stay full 500x500 canvases so they stack exactly;
+  the script asserts the recomposite is pixel-identical. Rotation centre = filled-gear centroid refined by minimising the
+  difference to itself rotated one tooth (8 teeth): (248.333, 198.992) px = `transform-origin: 49.667% 39.798%`
+  (`.mark__gear, .logo-mark__gear` in base.css; re-copy from gear.json if the logo changes). Alt colourway "ink": same
+  alpha, colour remapped from the gold's luminance onto an espresso -> bronze ramp (shading kept).
+- Motion: gear spins via CSS `gear-spin` (14 s/turn in the hero, 2.6 s in the loader; the header brand gear turns one tooth on
+  hover). `initLogoMark` (fine pointer, no reduced motion): tilt toward the pointer inside the hero (max 13 deg, perspective
+  900px, exponential ease, reset on pointerleave) and a soft brush mask (radius 20% of the logo) that cuts the ink layers onto
+  a canvas over the base. The alt gear is drawn at the CSS animation's `currentTime` angle so both gears stay in sync. The fade
+  accelerates (holds briefly, gone ~1 s after the pointer stops); the rAF loop stops once the tilt settles and the trail is empty.
+  Touch/coarse pointers: CSS idle sway (`logo-sway`, 9 s). Reduced motion: the global rule stops spin/sway; JS isn't started.
+- `node qa/logo-frames.mjs` -> `qa/logo-frames/`: 1-gear-rotation (6 frames/1 s), 2-tilt-corners, 3-colour-pass (sweep +
+  fade), 4-rest-vs-original + report.json (round 2: **0 differing pixels** at rest vs the original PNG, 0 console errors).
+
+## Verbatim pricing phrases (kept on purpose, pricing section only)
+"A website, an AI receptionist that answers every call, text and chat, and a CRM, all run for you. That costs less than a
+part-time front-desk hire.", "AI receptionist service", "AI receptionist (CloudTalk)" and the source link
+".../how-much-does-ai-answering-service-cost/". Outside pricing, the services row "AI receptionist for calls / Answers 24/7,
+books and qualifies" and the Tier 1 card title "Website and front desk" stay as feature names (mid-page, not leading).
 
 ## Placeholders (all TODO(owner))
+- `AGENT_PRODUCT_NAME` = "Grok Bot" in `site/data/content.js` (shown once, About caption).
 - `BOOKING_URL` (empty -> CTAs open the stub modal), `CONTACT_EMAIL`, `CONTACT_PHONE` (null = hidden), `DOMAIN` in `site/js/config.js`.
 - `site/index.html`: canonical + og:url, absolute og:image once the domain exists; robots.txt/sitemap.xml then.
 - `VIDEO_ID` = `aqz-KE-bpKQ` (Big Buck Bunny, Blender Foundation, CC BY) as a dummy; the poster says "Placeholder video".
@@ -154,7 +186,8 @@ Two low-contrast findings stay open on purpose: the decorative aria-hidden MAVIA
 only silence low-contrast for the whole file.
 
 ## Known issues / next
-- Next round: layered animated logo in the hero slot.
+- The gear's baked-in gradient rotates with it (reads as a moving sheen); a fixed-light gear would need a vector redraw.
+- The "With Words" logo is only the og:image/JSON-LD logo; it has no animated version.
 - On phones the pricing comparison tables scroll horizontally (as in the original page); no scroll hint yet.
 - Headless Chromium only (no real devices, Safari/Firefox or screen reader).
 
@@ -164,3 +197,8 @@ only silence low-contrast for the whole file.
   liquid-reveal hero with logo slot, about, pill band, pod cards, services rows, pricing, how it works + video, stats
   count-up, footer, stub modal) with Lenis and Onest; pricing page ported verbatim by script and proven by verify-pricing
   (PASS); stock photos; QA at 1440x900 / 768x1024 / 390x844 with zero console errors and no overflow.
+- 2026-12-02 v2 round 2: positioning -> "your own private AI workforce" (hero H1 + lede, meta/OG/JSON-LD, about, how it
+  works step 3, footer, hero chips/status, carousel), AGENT_PRODUCT_NAME shown once; animated layered logo (gear split by
+  qa/logo-layers.py, pixel-identical at rest, CSS spin, pointer tilt, ink brush trail synced to the spin, touch sway, static
+  under reduced motion; drop shadow removed); layered marks in loader (spinning) and header/menu (tooth turn on hover);
+  qa/logo-frames.mjs. verify-pricing PASS (1281 nodes, 0 missing); shots at 3 sizes, zero console errors.

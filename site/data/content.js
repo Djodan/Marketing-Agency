@@ -4,11 +4,15 @@ import { MODELS } from './pricing.js';
 
 const std = MODELS.std.prices;
 
+// Positioning (owner): each business gets its own private AI agent with full access; the owner stays in control.
+// The product name appears exactly once on the page (About caption).
+export const AGENT_PRODUCT_NAME = 'Grok Bot'; // TODO(owner): rename if needed
+
 // Hero card carousel (template "HeroCard")
 export const heroCards = [
-  { caption: 'Website and front desk', title: 'AI receptionist for calls' },
-  { caption: 'Content and reach', title: 'Local SEO and Google Business Profile' },
-  { caption: 'Ads and growth', title: 'Paid ads on Meta and Google' },
+  { caption: 'Tier 1', title: 'Website with an AI chat agent' },
+  { caption: 'Tier 2', title: 'Local SEO and Google Business Profile' },
+  { caption: 'Tier 3', title: 'Paid ads on Meta and Google' },
 ];
 
 // Black photo cards (template "Portfolio"): the three tiers + the trial
@@ -16,7 +20,7 @@ export const pods = [
   {
     img: 'pod-tier1.jpg', alt: 'A barber cutting a client’s hair in a small shop',
     meta: `Tier 1 — ${std[0]}/mo`, title: 'Website and front desk',
-    desc: 'A website, an AI receptionist that answers every call, text and chat, and a CRM, all run for you.',
+    desc: 'A website with an AI chat agent, an AI receptionist and a CRM, built in your own private account and run for you.',
     tags: ['Website with an AI chat agent', 'AI receptionist for calls', 'Online booking with reminders'],
   },
   {
@@ -52,7 +56,7 @@ export const services = [
 export const steps = [
   { title: 'Try it for a month', body: 'Try it for a month with no monthly fee and no setup fee. You only pay a share of the deals we help you close during the trial. Tier 3 has no trial.' },
   { title: 'One-time $1,000 setup', body: 'This covers building your website, phone line, CRM and automations in your own private account, and registering your number for business texting.' },
-  { title: 'We run it for you', body: 'Every plan runs your website, AI receptionist, CRM and marketing as one managed system.' },
+  { title: 'Your agent gets to work', body: 'Your private AI agent has full access to your website, CRM and marketing, and makes the changes you ask for. You stay in control.' },
   { title: 'Pick how you pay', body: 'A flat monthly fee, or a lower monthly fee plus a share of the deals we help you close.' },
 ];
 

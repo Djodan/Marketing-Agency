@@ -1,5 +1,5 @@
 // Fills the [data-render] slots in index.html from site/data/content.js.
-import { heroCards, pods, services, steps, stats } from '../../data/content.js';
+import { heroCards, pods, services, steps, stats, AGENT_PRODUCT_NAME } from '../../data/content.js';
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../config.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -60,5 +60,6 @@ export function renderSections(doc = document) {
     const t = templates[el.dataset.render];
     if (t) el.innerHTML = t(el);
   });
+  doc.querySelectorAll('[data-agent-line]').forEach(el => { el.textContent = `Meet ${AGENT_PRODUCT_NAME}, your private AI agent.`; });
   doc.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
 }

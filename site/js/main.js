@@ -7,6 +7,7 @@ import { initReveal } from './ui/reveal.js';
 import { initVideos } from './ui/video.js';
 import { initLiquidReveal } from './hero/liquid-reveal.js';
 import { initCarousel } from './hero/carousel.js';
+import { initLogoMark } from './hero/logo-mark.js';
 import { renderSections } from './sections/render.js';
 import { initPricing } from './sections/pricing.js';
 import { initStats } from './sections/stats.js';
@@ -44,3 +45,5 @@ html.classList.add('is-ready');
 
 const media = document.querySelector('[data-liquid]');
 if (media && !reducedMotion && finePointer) initLiquidReveal(media);
+const logo = document.querySelector('.logo-mark');
+if (logo && !reducedMotion && finePointer) initLogoMark(logo); // touch: CSS idle sway; reduced motion: static

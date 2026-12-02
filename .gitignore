@@ -17,3 +17,5 @@ qa/*
 !qa/extract-pricing.mjs
 !qa/verify-pricing.mjs
 !qa/shoot.mjs
+!qa/logo-frames.mjs
+!qa/logo-layers.py

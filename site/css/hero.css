@@ -20,6 +20,7 @@
 .title--hero { max-width: 18ch; font-size: 2.25rem; line-height: .98; }
 @media (min-width: 640px) { .title--hero { font-size: 3rem; } }
 @media (min-width: 768px) { .title--hero { font-size: 3.75rem; } }
+.hero__lede { max-width: 25rem; font-size: 1.125rem; line-height: 1.45; color: rgba(17,17,17,.85); }
 .hero__note { display: flex; align-items: center; gap: .75rem; font-size: var(--fs-sm); font-weight: 500; color: rgba(17,17,17,.75); }
 .hero__check { width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border-radius: 9999px; background: var(--accent); color: #fff; font-size: var(--fs-sm); }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
@@ -28,10 +29,24 @@
 .hero__right { display: flex; flex-direction: column; align-items: flex-start; gap: 2rem; }
 @media (min-width: 1024px) { .hero__right { grid-column: span 5; align-items: flex-end; justify-content: flex-end; } }
 
-/* Logo slot: static PNG for now; a layered animated logo component replaces the <img> later. */
-.hero-logo { width: 9rem; aspect-ratio: 1; filter: drop-shadow(0 10px 30px rgba(60,40,10,.25)); }
-.hero-logo img { width: 100%; height: 100%; object-fit: contain; }
-@media (min-width: 1024px) { .hero-logo { width: 15rem; margin-right: 2rem; } }
+/* Layered logo: transparent layers only (no plate, shadow or blend), so the background shows through untouched.
+   The gear spins on its own centre (qa/logo-layers.py -> gear.json originPct); js/hero/logo-mark.js tilts the
+   whole mark toward the pointer and paints the ink colourway on a canvas; touch gets an idle sway. */
+.hero-logo { width: 10rem; aspect-ratio: 1; perspective: 900px; }
+@media (min-width: 1024px) { .hero-logo { width: 17rem; margin-right: 1rem; } }
+.logo-mark__tilt { position: relative; width: 100%; height: 100%; will-change: transform; }
+.logo-mark__layer, .logo-mark__alt { position: absolute; inset: 0; width: 100%; height: 100%; }
+.logo-mark__alt { pointer-events: none; }
+.logo-mark__gear { will-change: transform; animation: gear-spin 14s linear infinite; }
+@media not all and (hover: hover) and (pointer: fine) {
+  .logo-mark__tilt { animation: logo-sway 9s ease-in-out infinite; }
+}
+@keyframes logo-sway {
+  0%, 100% { transform: rotateX(0deg) rotateY(0deg); }
+  25% { transform: rotateX(4deg) rotateY(-6deg); }
+  50% { transform: rotateX(-2deg) rotateY(5deg); }
+  75% { transform: rotateX(-4deg) rotateY(-3deg); }
+}
 
 .hero-card { width: 100%; max-width: 24rem; border-radius: var(--radius-card-sm); background: rgba(255,255,255,.75); padding: .5rem; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 0 0 1px rgba(230,229,226,.7); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 @media (min-width: 1024px) { .hero-card { width: 19rem; } }
