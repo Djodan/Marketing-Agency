@@ -1,0 +1,616 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pod Pricing Plans</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one centered column; model switch on top, a three-tier comparison grid as the centerpiece, trial band and fine print below. */
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --ink: #14212b;
+  --muted: #5b6b77;
+  --line: #dde4e8;
+  --accent: #1f5f8b;
+  --accent-soft: #e3eef6;
+  --yes: #1f8a4c;
+  --yes-soft: #e1f3e8;
+  --no: #c2413b;
+  --no-soft: #fbe7e5;
+  --trial: #8a5a12;
+  --trial-soft: #fbf1dc;
+  --f-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171d; --surface: #16212a; --ink: #e6edf1; --muted: #9aabb7; --line: #26343f;
+    --accent: #6fb0e0; --accent-soft: #1a2f3f;
+    --yes: #4cc27e; --yes-soft: #15301f; --no: #ef7a73; --no-soft: #3a1c1a;
+    --trial: #e8b65e; --trial-soft: #33270f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171d; --surface: #16212a; --ink: #e6edf1; --muted: #9aabb7; --line: #26343f;
+  --accent: #6fb0e0; --accent-soft: #1a2f3f;
+  --yes: #4cc27e; --yes-soft: #15301f; --no: #ef7a73; --no-soft: #3a1c1a;
+  --trial: #e8b65e; --trial-soft: #33270f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.wrap {
+  max-width: 980px; margin: 0 auto;
+  padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 62ch; margin-top: 8px; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+
+/* model switch */
+.switch { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; }
+.switch button {
+  font: 600 14px var(--f-body); color: var(--muted); background: transparent; border: 0;
+  border-radius: 999px; padding: 8px 18px; cursor: pointer;
+}
+.switch button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.model-note { color: var(--muted); margin-top: 10px; max-width: 62ch; }
+
+/* comparison grid */
+.table-box { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+table { width: 100%; border-collapse: collapse; min-width: 560px; font-variant-numeric: tabular-nums; }
+th, td { padding: 11px 14px; text-align: center; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+thead th { vertical-align: bottom; padding-top: 22px; padding-bottom: 18px; }
+thead th.tier { width: 20%; }
+thead th.tier.top { background: var(--accent-soft); }
+.code { font-family: var(--f-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.04em; }
+.tname { font-family: var(--f-display); font-size: 1.15rem; font-weight: 600; margin-top: 2px; }
+.price { font-family: var(--f-display); font-size: 1.6rem; font-weight: 700; margin-top: 8px; line-height: 1.1; }
+.price small { font-family: var(--f-body); font-size: 13px; font-weight: 500; color: var(--muted); }
+.plus { display: block; font-size: 1rem; color: var(--accent); margin-top: 2px; }
+.setup { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+tbody tr.group td { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; padding-top: 14px; padding-bottom: 8px; }
+tbody td:first-child { font-weight: 500; }
+tbody td .sub { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+td.top { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+.mark { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; }
+.mark svg { width: 15px; height: 15px; }
+.mark.y { background: var(--yes-soft); color: var(--yes); }
+.mark.n { background: var(--no-soft); color: var(--no); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* trial band */
+.trial { background: var(--trial-soft); border: 1px solid color-mix(in srgb, var(--trial) 35%, transparent); border-radius: 14px; padding: 22px; display: grid; gap: 16px; }
+.trial .eyebrow { color: var(--trial); }
+.trial-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.tcard { background: var(--surface); border-radius: 10px; padding: 16px; display: grid; gap: 4px; }
+.tcard .code { color: var(--trial); }
+.tcard .price { font-size: 1.4rem; margin-top: 4px; }
+.trial ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+/* fit + fine print */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 12px; min-width: 0; }
+.panel ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.fit { width: 100%; min-width: 0; font-size: 14px; }
+.fit th, .fit td { padding: 8px 6px; }
+.fit th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.muted { color: var(--muted); font-size: 13.5px; }
+
+/* more details */
+details.more { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+details.more > summary {
+  list-style: none; cursor: pointer; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-family: var(--f-display); font-weight: 600; font-size: 1.15rem;
+}
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 14px; }
+.chev { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; transition: transform .2s; }
+details[open] .chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+.summary-sub { display: block; font-family: var(--f-body); font-weight: 400; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+.more-body { padding: 0 20px 22px; display: grid; gap: 22px; }
+.more-body h3 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+.dt-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+.dt { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.dt th, .dt td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.dt th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; background: var(--bg); }
+.dt td.num, .dt th.num { text-align: right; white-space: nowrap; }
+.dt tr:last-child td { border-bottom: 0; }
+.dt tr.total td { font-weight: 600; background: var(--accent-soft); }
+.dt tr.sub td { color: var(--muted); }
+.sw { display: inline-block; font-size: 12.5px; background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 1px 7px; margin: 1px 4px 1px 0; white-space: nowrap; }
+.tiers { white-space: nowrap; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.cg { width: 100%; min-width: 760px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cg th, .cg td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+.cg thead th { vertical-align: bottom; padding-top: 16px; }
+.cg th.first { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.cg th.tier { width: 24%; }
+.cg .top { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+.cg th.top { background: var(--accent-soft); }
+.cg tr.group td { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; padding-top: 12px; padding-bottom: 6px; }
+.cg td.svc { font-weight: 500; }
+.cg tr:last-child td { border-bottom: 0; }
+.ctot { font-family: var(--f-display); font-size: 1.25rem; font-weight: 700; margin-top: 4px; line-height: 1.15; }
+.ctot small { display: block; font-family: var(--f-body); font-size: 12px; font-weight: 500; color: var(--muted); }
+.li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; line-height: 1.35; padding: 1px 0; }
+.li .n { color: var(--ink); min-width: 0; }
+.li .v { white-space: nowrap; color: var(--muted); }
+.li.inc .v { font-style: italic; }
+.cell-sum { display: flex; justify-content: space-between; border-top: 1px dashed var(--line); margin-top: 5px; padding-top: 4px; font-weight: 600; font-size: 13px; }
+.usage { display: inline-block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--trial); background: var(--trial-soft); border-radius: 4px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; }
+.cg tr.grand td { background: var(--accent-soft); font-weight: 600; }
+.cg tr.grand .big { font-family: var(--f-display); font-size: 1.1rem; font-weight: 700; }
+
+/* page tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs a { font: 600 14.5px var(--f-body); color: var(--muted); text-decoration: none; padding: 10px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tabs a:hover { color: var(--ink); }
+.tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+.view { display: grid; gap: 28px; }
+.view[hidden] { display: none; }
+.view-intro { color: var(--muted); max-width: 62ch; }
+.just-group { display: grid; gap: 12px; }
+.just-group h2 { font-size: 1.15rem; }
+.jlist { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.jrow { display: grid; grid-template-columns: 150px 1fr; gap: 6px 20px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.jrow:last-child { border-bottom: 0; }
+.jrow .code { display: block; }
+.jprice { font-family: var(--f-display); font-weight: 700; font-size: 1.25rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.jprice small { font: 500 12.5px var(--f-body); color: var(--muted); }
+.jtext { min-width: 0; }
+.split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0 6px; background: var(--line); max-width: 420px; }
+.split .c { background: var(--muted); opacity: .55; }
+.split .f { background: var(--accent); }
+.splitkey { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.splitkey b { color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) { .jrow { grid-template-columns: 1fr; } }
+.cmp { width: 100%; min-width: 600px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cmp th, .cmp td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+.cmp th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.cmp td.num, .cmp th.num { text-align: right; white-space: nowrap; }
+.cmp td.dot { text-align: right; color: var(--muted); }
+.cmp td.dot .on { color: var(--yes); font-weight: 700; }
+.cmp tr.tot td { font-weight: 600; background: var(--bg); }
+.cmp tr.ours td { font-weight: 700; background: var(--accent-soft); font-family: var(--f-display); }
+.cmp tr:last-child td { border-bottom: 0; }
+.save { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.save > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; }
+.save .big { font-family: var(--f-display); font-weight: 700; font-size: 1.2rem; }
+.srcs { font-size: 12.5px; color: var(--muted); }
+.srcs a { color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">AI growth pods for local businesses</div>
+    <h1>Plans and pricing</h1>
+    <p class="lede">Every plan runs your website, AI receptionist, CRM and marketing as one managed system. Pick how you want to pay: a flat monthly fee, or a lower monthly fee plus a share of the deals we help you close.</p>
+  </header>
+
+  <nav class="tabs" aria-label="Page sections">
+    <a href="#plans" data-view="plans" aria-current="page">Plans</a>
+    <a href="#justification" data-view="justification">Pricing justification</a>
+    <a href="#comparison" data-view="comparison">Business comparison</a>
+  </nav>
+
+  <div class="view" id="view-plans">
+  <section>
+    <div class="switch" role="group" aria-label="Pricing model">
+      <button type="button" id="btn-std" aria-pressed="true" data-model="std">Standard</button>
+      <button type="button" id="btn-ppc" aria-pressed="false" data-model="ppc">Pay Per Close</button>
+    </div>
+    <p class="model-note" id="model-note"></p>
+  </section>
+
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col"><span class="muted">Same services in both models</span></th>
+          <th scope="col" class="tier"><div class="code" data-code="1"></div><div class="tname">Tier 1</div><div class="price" data-price="1"></div><div class="setup">+ $1,000 setup</div></th>
+          <th scope="col" class="tier"><div class="code" data-code="2"></div><div class="tname">Tier 2</div><div class="price" data-price="2"></div><div class="setup">+ $1,000 setup</div></th>
+          <th scope="col" class="tier top"><div class="code" data-code="3"></div><div class="tname">Tier 3</div><div class="price" data-price="3"></div><div class="setup">+ $1,000 setup</div></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <section class="trial" aria-labelledby="trial-h">
+    <div>
+      <div class="eyebrow">Free trial · 1 month</div>
+      <h2 id="trial-h">Try it for a month with no monthly fee and no setup fee</h2>
+      <p class="lede" style="color:inherit">You only pay a share of the deals we help you close during the trial.</p>
+    </div>
+    <div class="trial-cards">
+      <div class="tcard"><div class="code">TRIAL-T1</div><div class="tname">Tier 1 services</div><div class="price">$0 <small>/mo</small><span class="plus">+ 20% per closed deal</span></div></div>
+      <div class="tcard"><div class="code">TRIAL-T2</div><div class="tname">Tier 2 services</div><div class="price">$0 <small>/mo</small><span class="plus">+ 25% per closed deal</span></div></div>
+    </div>
+    <ul>
+      <li>Trials run on a <strong>shared account with shared resources</strong>. Paid plans run on your own isolated account.</li>
+      <li>Tier 3 has no trial.</li>
+      <li>To continue after the trial, choose any paid plan. The <strong>$1,000 setup fee</strong> covers moving everything from the shared trial account to your own isolated account.</li>
+    </ul>
+  </section>
+
+  <div class="two">
+    <section class="panel" aria-labelledby="fit-h">
+      <h2 id="fit-h">Which model fits you</h2>
+      <p class="muted">Pay Per Close costs less until your closed revenue from our leads passes the point below. Past that point, Standard is cheaper.</p>
+      <table class="fit">
+        <thead><tr><th>Tier</th><th>Standard</th><th>Pay Per Close</th><th>Break-even</th></tr></thead>
+        <tbody>
+          <tr><td>Tier 1</td><td>$750</td><td>$550 + 8%</td><td><strong>$2,500</strong>/mo</td></tr>
+          <tr><td>Tier 2</td><td>$1,250</td><td>$850 + 10%</td><td><strong>$4,000</strong>/mo</td></tr>
+          <tr><td>Tier 3</td><td>$1,750</td><td>$1,150 + 12%</td><td><strong>$5,000</strong>/mo</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" aria-labelledby="fine-h">
+      <h2 id="fine-h">What every paid plan includes</h2>
+      <ul>
+        <li>A one-time <strong>$1,000 setup fee</strong> on every paid plan, including when you move up from the free trial.</li>
+        <li>Your own <strong>isolated account</strong>: separate CRM, phone numbers, data and AI manager.</li>
+        <li>A <strong>closed deal</strong> is a paying customer who came through a lead, call, chat or booking we handled, tracked in your CRM for 90 days. The percentage applies to that customer's first purchase and is billed monthly. Refunded deals are credited back.</li>
+        <li>Ad spend is paid by you, straight to Meta and Google. It is never marked up.</li>
+      </ul>
+    </section>
+  </div>
+
+  <details class="more" id="more-details">
+    <summary>
+      <span>More details<span class="summary-sub">What each service costs to run in every tier: the software and its monthly price</span></span>
+      <span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+    </summary>
+    <div class="more-body">
+      <p class="muted">The same services as the plans above. Each cell shows the software that runs the service and what it costs us per client per month, at maximum usage. Plans shared across clients are split 10 ways. <span class="usage">usage</span> marks costs that rise and fall with volume.</p>
+      <div class="dt-box">
+        <table class="cg" id="cost-grid">
+          <thead><tr>
+            <th scope="col" class="first">Service</th>
+            <th scope="col" class="tier"><div class="tname">Tier 1</div><div class="ctot" data-tot="0"></div></th>
+            <th scope="col" class="tier"><div class="tname">Tier 2</div><div class="ctot" data-tot="1"></div></th>
+            <th scope="col" class="tier top"><div class="tname">Tier 3</div><div class="ctot" data-tot="2"></div></th>
+          </tr></thead>
+          <tbody id="cost-rows"></tbody>
+        </table>
+      </div>
+      <section>
+        <h3>Rates behind the usage figures</h3>
+        <div class="dt-box">
+          <table class="dt">
+            <thead><tr><th>What</th><th>Software</th><th>Rate</th></tr></thead>
+            <tbody>
+              <tr><td>AI thinking and writing</td><td>Grok 4.7 API</td><td>$2 per million input tokens, $6 per million output; web search $5 per 1,000 calls</td></tr>
+              <tr><td>AI phone calls</td><td>GoHighLevel Voice AI</td><td>~$0.045/min engine + $0.05/min standard voice</td></tr>
+              <tr><td>Texts</td><td>LC Phone</td><td>~$0.0083 per segment plus carrier fees</td></tr>
+              <tr><td>Emails</td><td>LC Email</td><td>~$0.675 per 1,000 sends</td></tr>
+              <tr><td>Card payments</td><td>Stripe</td><td>2.9% + 30¢ (+1.5% foreign cards) and 0.7% Billing</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin-top:8px">One-time per client, covered by the setup fee: text registration about $59 and BrightLocal citations about $160 on Tiers 2–3. Prices as of December 2026, mostly from third-party reviews. Calls, texts, AI minutes and email can be rebilled to the client at cost plus a markup.</p>
+      </section>
+    </div>
+  </details>
+  </div>
+
+  <div class="view" id="view-justification" hidden>
+    <p class="view-intro">Here is what each plan pays for. Part of your fee covers the software, AI and phone costs of running your system. The rest is our fee for building, managing and improving it. Running costs shown are the most a busy month can cost us; most months cost less.</p>
+
+    <section class="just-group" aria-labelledby="j-std">
+      <h2 id="j-std">Standard</h2>
+      <div class="jlist">
+        <div class="jrow">
+          <div><span class="code">STD-T1</span><div class="jprice">$750 <small>/mo</small></div></div>
+          <div class="jtext">
+            <p>A website, an AI receptionist that answers every call, text and chat, and a CRM, all run for you. That costs less than a part-time front-desk hire.</p>
+            <div class="split" aria-hidden="true"><span class="c" style="width:50%"></span><span class="f" style="width:50%"></span></div>
+            <div class="splitkey">Running costs up to <b>$375</b> · Our fee <b>$375</b></div>
+          </div>
+        </div>
+        <div class="jrow">
+          <div><span class="code">STD-T2</span><div class="jprice">$1,250 <small>/mo</small></div></div>
+          <div class="jtext">
+            <p>Adds social media, local SEO and email and text campaigns. Most businesses pay a separate agency for each of these.</p>
+            <div class="split" aria-hidden="true"><span class="c" style="width:49%"></span><span class="f" style="width:51%"></span></div>
+            <div class="splitkey">Running costs up to <b>$615</b> · Our fee <b>$635</b></div>
+          </div>
+        </div>
+        <div class="jrow">
+          <div><span class="code">STD-T3</span><div class="jprice">$1,750 <small>/mo</small></div></div>
+          <div class="jtext">
+            <p>Adds fully managed Google and Meta ads and AI calls that follow up old leads. Ads management alone often costs $500 or more a month elsewhere.</p>
+            <div class="split" aria-hidden="true"><span class="c" style="width:47%"></span><span class="f" style="width:53%"></span></div>
+            <div class="splitkey">Running costs up to <b>$822</b> · Our fee <b>$928</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="just-group" aria-labelledby="j-ppc">
+      <h2 id="j-ppc">Pay Per Close</h2>
+      <div class="jlist">
+        <div class="jrow">
+          <div><span class="code">PPC-T1</span><div class="jprice">$550 <small>/mo + 8%</small></div></div>
+          <div class="jtext">
+            <p>The monthly fee mostly covers running costs. We earn the rest only when you get paying customers.</p>
+            <div class="split" aria-hidden="true"><span class="c" style="width:66%"></span><span class="f" style="width:34%"></span></div>
+            <div class="splitkey">Running costs up to <b>$363</b> · Our fee <b>$187</b> + 8% of closed deals</div>
+          </div>
+        </div>
+        <div class="jrow">
+          <div><span class="code">PPC-T2</span><div class="jprice">$850 <small>/mo + 10%</small></div></div>
+          <div class="jtext">
+            <p>Growth services with a lower monthly bill, for businesses whose sales go up and down. Once you close more than $4,000 a month, Standard costs you less.</p>
+            <div class="split" aria-hidden="true"><span class="c" style="width:70%"></span><span class="f" style="width:30%"></span></div>
+            <div class="splitkey">Running costs up to <b>$591</b> · Our fee <b>$259</b> + 10% of closed deals</div>
+          </div>
+        </div>
+        <div class="jrow">
+          <div><span class="code">PPC-T3</span><div class="jprice">$1,150 <small>/mo + 12%</small></div></div>
+          <div class="jtext">
+            <p>Ads bring in the most new customers, so this tier takes the largest share. Once you close more than $5,000 a month, Standard costs you less.</p>
+            <div class="split" aria-hidden="true"><span class="c" style="width:68%"></span><span class="f" style="width:32%"></span></div>
+            <div class="splitkey">Running costs up to <b>$785</b> · Our fee <b>$365</b> + 12% of closed deals</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="just-group" aria-labelledby="j-other">
+      <h2 id="j-other">Setup and trial</h2>
+      <div class="jlist">
+        <div class="jrow">
+          <div><span class="code">SETUP</span><div class="jprice">$1,000 <small>once</small></div></div>
+          <div class="jtext"><p>This covers building your website, phone line, CRM and automations in your own private account, and registering your number for business texting.</p></div>
+        </div>
+        <div class="jrow">
+          <div><span class="code">TRIAL</span><div class="jprice">$0 <small>/mo + 20–25%</small></div></div>
+          <div class="jtext"><p>The trial runs on shared resources, so it costs us little. You pay only when we help you close a deal.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="view" id="view-comparison" hidden>
+    <p class="view-intro">What the same services usually cost when you buy each one on its own, per month. Ranges are typical small-business prices in 2026. Ad spend is not included anywhere.</p>
+
+    <div class="table-box">
+      <table class="cmp">
+        <thead><tr><th>Service bought on its own</th><th class="num">Typical price</th><th class="num">Tier 1</th><th class="num">Tier 2</th><th class="num">Tier 3</th></tr></thead>
+        <tbody>
+          <tr><td>AI receptionist service</td><td class="num">$50–300</td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td></tr>
+          <tr><td>Website hosting and care plan</td><td class="num">$50–500</td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td></tr>
+          <tr><td>CRM, booking and reviews software</td><td class="num">$97–297</td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td></tr>
+          <tr><td>Social media management</td><td class="num">$500–2,000</td><td class="dot">–</td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td></tr>
+          <tr><td>Local SEO</td><td class="num">$500–1,500</td><td class="dot">–</td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td></tr>
+          <tr><td>Email and text marketing</td><td class="num">$300–1,500</td><td class="dot">–</td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td></tr>
+          <tr><td>Google and Meta ads management</td><td class="num">$500–2,000</td><td class="dot">–</td><td class="dot">–</td><td class="dot"><span class="on">✓</span></td></tr>
+          <tr class="tot"><td>Bought separately</td><td></td><td class="num">$197–1,097</td><td class="num">$1,497–6,097</td><td class="num">$1,997–8,097</td></tr>
+          <tr class="ours"><td>Our Standard plan</td><td></td><td class="num">$750</td><td class="num">$1,250</td><td class="num">$1,750</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="save">
+      <div><div class="code">Tier 1</div><div class="big">Mid-range price</div><p class="muted">Priced like a single agency service, but it runs your front desk, website and CRM together.</p></div>
+      <div><div class="code">Tier 2</div><div class="big">Below the low end</div><p class="muted">$1,250 versus $1,497 or more to buy the same services separately.</p></div>
+      <div><div class="code">Tier 3</div><div class="big">Below the low end</div><p class="muted">$1,750 versus $1,997 or more, before any extra agency fees.</p></div>
+    </div>
+
+    <p class="srcs">Market prices come from published 2026 pricing guides, many written by agencies and software vendors, so treat them as ranges, not quotes. Sources:
+      <a href="https://www.cloudtalk.io/blog/how-much-does-ai-answering-service-cost/">AI receptionist (CloudTalk)</a>,
+      <a href="https://www.godaddy.com/resources/skills/website-maintenance-cost">website care (GoDaddy)</a>,
+      <a href="https://automatethejourney.com/blog/gohighlevel-pricing-plans-2026">CRM software (GoHighLevel plans)</a>,
+      <a href="https://eclincher.com/articles/social-media-management-pricing-rates-and-costs-for-2026">social media (eClincher)</a>,
+      <a href="https://www.optuno.com/blog/local-seo-pricing">local SEO (Optuno)</a>,
+      <a href="https://www.webfx.com/email-marketing-pricing.html">email marketing (WebFX)</a>,
+      <a href="https://outerboxdesign.com/articles/paid-media/google-ads-management-agency/ppc-management-pricing-fees">ads management (OuterBox)</a>.
+    </p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var MODELS = {
+    std: {
+      prefix: "STD",
+      prices: ["$750", "$1,250", "$1,750"],
+      plus: [null, null, null],
+      note: "A flat monthly fee. No share of your sales."
+    },
+    ppc: {
+      prefix: "PPC",
+      prices: ["$550", "$850", "$1,150"],
+      plus: ["8%", "10%", "12%"],
+      note: "A lower monthly fee, plus a share of each deal we help you close. The rate goes up with the tier because higher tiers bring in more leads through social, SEO and paid ads."
+    }
+  };
+
+  // [service, detail, tier1, tier2, tier3]
+  var GROUPS = [
+    ["Website and front desk", [
+      ["Website with an AI chat agent", "Built, hosted and kept up to date", 1, 1, 1],
+      ["Domain, hosting and SSL", "", 1, 1, 1],
+      ["AI receptionist for calls", "Answers 24/7, books and qualifies", 1, 1, 1],
+      ["AI replies to texts, email and web chat", "", 1, 1, 1],
+      ["Online booking with reminders", "", 1, 1, 1],
+      ["CRM with every call, text and email logged", "", 1, 1, 1],
+      ["Review requests and AI review replies", "", 1, 1, 1]
+    ]],
+    ["Content and reach", [
+      ["Social media editing", "Short clips and posts made from your videos", 0, 1, 1],
+      ["Posting to multiple platforms", "Facebook, Instagram, TikTok, LinkedIn, Google", 0, 1, 1],
+      ["Local SEO and Google Business Profile", "", 0, 1, 1],
+      ["Email and text campaigns", "Promotions, follow-ups and win-backs", 0, 1, 1]
+    ]],
+    ["Ads and growth", [
+      ["Paid ads on Meta and Google", "Set up and managed by AI", 0, 0, 1],
+      ["AI ad creative and testing", "", 0, 0, 1],
+      ["AI calls to old and missed leads", "", 0, 0, 1],
+      ["Weekly results report", "Monthly report on Tiers 1 and 2", 0, 0, 1],
+      ["Priority support", "", 0, 0, 1]
+    ]]
+  ];
+
+  var CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+  var CROSS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
+
+  function mark(on) {
+    return on
+      ? '<span class="mark y">' + CHECK + '<span class="sr">Included</span></span>'
+      : '<span class="mark n">' + CROSS + '<span class="sr">Not included</span></span>';
+  }
+
+  var html = "";
+  GROUPS.forEach(function (g) {
+    html += '<tr class="group"><td colspan="4">' + g[0] + "</td></tr>";
+    g[1].forEach(function (r) {
+      html += "<tr><td>" + r[0] + (r[1] ? '<span class="sub">' + r[1] + "</span>" : "") + "</td>" +
+        "<td>" + mark(r[2]) + "</td><td>" + mark(r[3]) + '</td><td class="top">' + mark(r[4]) + "</td></tr>";
+    });
+  });
+  document.getElementById("rows").innerHTML = html;
+
+  function show(key) {
+    var m = MODELS[key];
+    [0, 1, 2].forEach(function (i) {
+      document.querySelector('[data-code="' + (i + 1) + '"]').textContent = m.prefix + "-T" + (i + 1);
+      document.querySelector('[data-price="' + (i + 1) + '"]').innerHTML =
+        m.prices[i] + " <small>/mo</small>" + (m.plus[i] ? '<span class="plus">+ ' + m.plus[i] + " per closed deal</span>" : "");
+    });
+    document.getElementById("model-note").textContent = m.note;
+    document.querySelectorAll(".switch button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.model === key ? "true" : "false");
+    });
+    try { localStorage.setItem("pod-model", key); } catch (e) {}
+  }
+
+  document.querySelectorAll(".switch button").forEach(function (b) {
+    b.addEventListener("click", function () { show(b.dataset.model); });
+  });
+
+  // ---- cost grid: [label, cost, usage?]; cost 0 = included; null cell = not in tier
+  var COST_GROUPS = [
+    ["Website and front desk", [
+      ["Website with an AI chat agent", [
+        [["GoHighLevel Agency Pro share", 49.70], ["GoHighLevel Sites + Conversation AI", 0]],
+        [["GoHighLevel Agency Pro share", 49.70], ["GoHighLevel Sites + Conversation AI", 0]],
+        [["GoHighLevel Agency Pro share", 49.70], ["GoHighLevel Sites + Conversation AI", 0]]]],
+      ["Domain, hosting and SSL", [
+        [["Domain (~$15/yr)", 1.25], ["Cloudflare Free", 0]],
+        [["Domain (~$15/yr)", 1.25], ["Cloudflare Free", 0]],
+        [["Domain (~$15/yr)", 1.25], ["Cloudflare Free", 0]]]],
+      ["AI receptionist for calls", [
+        [["AI Employee Unlimited", 97], ["LC Phone number", 1.40], ["Voice AI minutes", 50, 1], ["Forwarded call minutes", 21, 1]],
+        [["AI Employee Unlimited", 97], ["LC Phone number", 1.40], ["Voice AI minutes", 50, 1], ["Forwarded call minutes", 21, 1]],
+        [["AI Employee Unlimited", 97], ["LC Phone number", 1.40], ["Voice AI minutes", 50, 1], ["Forwarded call minutes", 21, 1]]]],
+      ["AI replies to texts, email and web chat", [
+        [["Text registration (A2P)", 10], ["Reply texts", 37.50, 1], ["Reply emails", 3.38, 1]],
+        [["Text registration (A2P)", 10], ["Reply texts", 37.50, 1], ["Reply emails", 3.38, 1]],
+        [["Text registration (A2P)", 10], ["Reply texts", 37.50, 1], ["Reply emails", 3.38, 1]]]],
+      ["Online booking with reminders", [[["GoHighLevel Calendars", 0]], [["GoHighLevel Calendars", 0]], [["GoHighLevel Calendars", 0]]]],
+      ["CRM with every call, text and email logged", [[["GoHighLevel CRM", 0]], [["GoHighLevel CRM", 0]], [["GoHighLevel CRM", 0]]]],
+      ["Review requests and AI review replies", [[["GoHighLevel Reputation", 0]], [["GoHighLevel Reputation", 0]], [["GoHighLevel Reputation", 0]]]]
+    ]],
+    ["Content and reach", [
+      ["Social media editing", [null,
+        [["Creatomate share", 9.90], ["Opus Clip Pro share", 2.90]],
+        [["Creatomate share", 9.90], ["Opus Clip Pro share", 2.90]]]],
+      ["Posting to multiple platforms", [null, [["GoHighLevel Social Planner", 0]], [["GoHighLevel Social Planner", 0]]]],
+      ["Local SEO and Google Business Profile", [null, [["BrightLocal Track", 41]], [["BrightLocal Track", 41]]]],
+      ["Email and text campaigns", [null,
+        [["Campaign texts", 87.50, 1], ["Campaign emails", 13.50, 1]],
+        [["Campaign texts", 150, 1], ["Campaign emails", 30.37, 1]]]]
+    ]],
+    ["Ads and growth", [
+      ["Paid ads on Meta and Google", [null, null, [["Meta Advantage+ / Google PMax", 0], ["Ad spend paid by client", 0]]]],
+      ["AI ad creative and testing", [null, null, [["Creatomate + Grok images", 0]]]],
+      ["AI calls to old and missed leads", [null, null, [["Outbound Voice AI minutes", 25, 1]]]],
+      ["Weekly results report", [[["GoHighLevel Reporting (monthly)", 0]], [["GoHighLevel Reporting (monthly)", 0]], [["GoHighLevel Reporting", 0]]]],
+      ["Priority support", [null, null, [["Telegram alerts", 0]]]]
+    ]],
+    ["Behind every plan", [
+      ["Grok AI manager", [[["xAI API + search", 20.70, 1]], [["xAI API + search", 66, 1]], [["xAI API + search", 133.50, 1]]]],
+      ["Automation and security", [
+        [["Hetzner server share", 10], ["n8n Community", 0], ["1Password Business share", 3.30], ["GitHub Team share", 0.80]],
+        [["Hetzner server share", 10], ["n8n Community", 0], ["1Password Business share", 3.30], ["GitHub Team share", 0.80]],
+        [["Hetzner server share", 10], ["n8n Community", 0], ["1Password Business share", 3.30], ["GitHub Team share", 0.80]]]],
+      ["Taxes and fees", [
+        [["Sales tax, 10% of subscriptions", 17.35], ["GoHighLevel 5% phone surcharge", 5.43, 1], ["Stripe fees (on Standard price)", 38.55], ["Refund buffer (1%)", 7.50]],
+        [["Sales tax, 10% of subscriptions", 22.73], ["GoHighLevel 5% phone surcharge", 9.87, 1], ["Stripe fees (on Standard price)", 64.05], ["Refund buffer (1%)", 12.50]],
+        [["Sales tax, 10% of subscriptions", 22.73], ["GoHighLevel 5% phone surcharge", 14.24, 1], ["Stripe fees (on Standard price)", 89.55], ["Refund buffer (1%)", 17.50]]]]
+    ]]
+  ];
+  var BUDGET = [400, 650, 850];
+  var MARGIN_STD = ["50%", "51%", "53%"];
+  var MARGIN_PPC = ["34%", "30%", "32%"]; // PPC costs run a little lower: Stripe and refunds scale with price ($363 / $591 / $785)
+
+  function money(v) { return "$" + v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function costCell(items, top) {
+    var cls = top ? ' class="top"' : "";
+    if (!items) return "<td" + cls + ">" + mark(0) + "</td>";
+    var sum = 0, h = "";
+    items.forEach(function (it) {
+      sum += it[1];
+      h += '<div class="li' + (it[1] ? "" : " inc") + '"><span class="n">' + it[0] + (it[2] ? '<span class="usage">usage</span>' : "") +
+        '</span><span class="v">' + (it[1] ? money(it[1]) : "Included") + "</span></div>";
+    });
+    if (sum) h += '<div class="cell-sum"><span>Per month</span><span>' + money(sum) + "</span></div>";
+    return "<td" + cls + ">" + h + "</td>";
+  }
+  var totals = [0, 0, 0], ch = "";
+  COST_GROUPS.forEach(function (g) {
+    ch += '<tr class="group"><td colspan="4">' + g[0] + "</td></tr>";
+    g[1].forEach(function (r) {
+      ch += '<tr><td class="svc">' + r[0] + "</td>";
+      r[1].forEach(function (items, i) {
+        if (items) items.forEach(function (it) { totals[i] += it[1]; });
+        ch += costCell(items, i === 2);
+      });
+      ch += "</tr>";
+    });
+  });
+  ch += '<tr class="grand"><td>Total per client per month</td>' + totals.map(function (t, i) {
+    return "<td" + (i === 2 ? ' class="top"' : "") + '><span class="big">' + money(t) + '</span><div class="muted">Budget $' + BUDGET[i] + "</div>" + '<div class="muted">Standard margin ' + MARGIN_STD[i] + '<br>Pay Per Close margin with no deals ' + MARGIN_PPC[i] + "</div></td>";
+  }).join("") + "</tr>";
+  document.getElementById("cost-rows").innerHTML = ch;
+  totals.forEach(function (t, i) {
+    document.querySelector('[data-tot="' + i + '"]').innerHTML = money(t) + "<small>to run, per month · budget $" + BUDGET[i] + "</small>";
+  });
+
+  // ---- page tabs (hash routed)
+  var VIEWS = ["plans", "justification", "comparison"];
+  function route() {
+    var v = (location.hash || "").replace("#", "");
+    if (VIEWS.indexOf(v) < 0) v = "plans";
+    VIEWS.forEach(function (n) { document.getElementById("view-" + n).hidden = n !== v; });
+    document.querySelectorAll(".tabs a").forEach(function (a) {
+      if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("hashchange", route);
+  route();
+
+  var start = "std";
+  try { var saved = localStorage.getItem("pod-model"); if (MODELS[saved]) start = saved; } catch (e) {}
+  show(start);
+})();
+</script>
+
+</body></html>
