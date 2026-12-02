@@ -1,6 +1,6 @@
 // Fills every [data-render] container from site/data. DOM is built with createElement +
 // textContent only (no innerHTML), so data can never inject markup.
-import { BOOKING_URL, CTA_LABEL, CONTACT_EMAIL, CONTACT_PHONE } from '../config.js';
+import { BOOKING_URL, CTA_LABEL, CONTACT_EMAIL, CONTACT_PHONE, LOGO_MARK_URL } from '../config.js';
 import { slides, services, pricing, how, finalCta } from '../../data/copy.js';
 import {
   SETUP_FEE, models, serviceGroups, tiers, trial, breakEven, planFacts, formatUSD,
@@ -28,9 +28,10 @@ function cta(className, srSuffix) {
     el('span', { class: 'btn__dot', 'aria-hidden': 'true' }));
 }
 
-function shell(section, id, title, lede) {
+function shell(section, id, title, lede, eyebrow) {
   const inner = el('div', { class: 'section__inner' },
     el('header', { class: 'section__head' },
+      eyebrow ? el('p', { class: 'section__eyebrow', text: eyebrow }) : null,
       el('h2', { class: 'section__title', id: `${id}-title`, text: title }),
       lede ? el('p', { class: 'section__lede', text: lede }) : null));
   section.replaceChildren(inner);
@@ -77,7 +78,7 @@ function renderSlides(container) {
 }
 
 function renderServices(section) {
-  const inner = shell(section, 'services', services.title, services.lede);
+  const inner = shell(section, 'services', services.title, services.lede, services.eyebrow);
   inner.append(el('div', { class: 'services-grid' }, serviceGroups.map((g) =>
     el('article', { class: 'service-group', 'data-tier': g.from },
       el('header', { class: 'service-group__head' },
@@ -92,11 +93,13 @@ function renderServices(section) {
 const DEFAULT_MODEL = 'standard';
 
 function renderPricing(section) {
-  const inner = shell(section, 'pricing', pricing.title, pricing.lede);
+  const inner = shell(section, 'pricing', pricing.title, pricing.lede, pricing.eyebrow);
   const model = models[DEFAULT_MODEL];
+  section.dataset.model = DEFAULT_MODEL; // drives the switch's sliding thumb (CSS)
 
   inner.append(
     el('div', { class: 'pricing-switch', role: 'group', 'aria-label': pricing.switchLabel },
+      el('span', { class: 'pricing-switch__thumb', 'aria-hidden': 'true' }),
       Object.values(models).map((m) => el('button', {
         class: 'pricing-switch__btn', type: 'button', 'data-model': m.id,
         'aria-pressed': String(m.id === DEFAULT_MODEL), text: m.label,
@@ -105,7 +108,7 @@ function renderPricing(section) {
     el('div', { class: 'plans' }, tiers.map((t) => {
       const p = model.prices[t.tier];
       const groups = serviceGroups.filter((g) => g.from === t.tier);
-      return el('article', { class: `plan${t.tier === 2 ? ' plan--featured' : ''}`, 'data-tier': t.tier },
+      return el('article', { class: 'plan', 'data-tier': t.tier },
         el('h3', { class: 'plan__name', text: t.name }),
         el('p', { class: 'plan__price' },
           el('span', { class: 'plan__amount', text: formatUSD(p.monthly) }), ' ',
@@ -116,7 +119,7 @@ function renderPricing(section) {
         el('ul', { class: 'plan__features' },
           t.tier > 1 ? el('li', { class: 'plan__features-lead', text: pricing.everythingIn(t.tier - 1) }) : null,
           groups.flatMap((g) => g.items.map((it) => el('li', { text: it.name })))),
-        cta(`btn ${t.tier === 2 ? 'btn--primary' : 'btn--ghost'}`, t.name));
+        cta('btn btn--ghost', t.name));
     })),
     el('div', { class: 'pricing-trial' },
       el('h3', { text: trial.title }),
@@ -140,14 +143,14 @@ function renderPricing(section) {
         el('thead', {}, el('tr', {}, pricing.breakEvenHead.map((h) => el('th', { scope: 'col', text: h })))),
         el('tbody', {}, breakEven.rows.map((r) => el('tr', {},
           el('th', { scope: 'row', text: `Tier ${r.tier}` }),
-          el('td', { text: r.standard }),
-          el('td', { text: r.payPerClose }),
-          el('td', { text: r.breakEven })))))),
+          el('td', { 'data-label': pricing.breakEvenHead[1], text: r.standard }),
+          el('td', { 'data-label': pricing.breakEvenHead[2], text: r.payPerClose }),
+          el('td', { 'data-label': pricing.breakEvenHead[3], text: r.breakEven })))))),
   );
 }
 
 function renderHow(section) {
-  const inner = shell(section, 'how', how.title);
+  const inner = shell(section, 'how', how.title, null, how.eyebrow);
   inner.append(el('ol', { class: 'steps' }, how.steps.map((s, i) =>
     el('li', { class: 'step' },
       el('span', { class: 'step__num', 'aria-hidden': 'true', text: String(i + 1).padStart(2, '0') }),
@@ -158,8 +161,10 @@ function renderHow(section) {
 function renderBook(section) {
   section.replaceChildren(el('div', { class: 'section__inner' },
     el('div', { class: 'cta-final' },
+      el('img', { class: 'cta-final__mark', src: LOGO_MARK_URL, alt: '', width: 500, height: 500, loading: 'lazy', decoding: 'async' }),
+      finalCta.eyebrow ? el('p', { class: 'section__eyebrow', text: finalCta.eyebrow }) : null,
       el('h2', { class: 'section__title', id: 'book-title', text: finalCta.title }),
-      el('p', { text: finalCta.body }),
+      el('p', { class: 'cta-final__body', text: finalCta.body }),
       cta('btn btn--primary btn--lg'))));
 }
 

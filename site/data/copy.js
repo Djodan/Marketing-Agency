@@ -23,12 +23,14 @@ export const slides = [
 ];
 
 export const services = {
+  eyebrow: '01 · Services',
   title: 'One pod. Everything in it.',
   lede: 'Every plan runs your website, AI receptionist, CRM and marketing as one managed system. Each tier adds a layer on top of the one before.',
   tierLabel: (n) => `Included from Tier ${n}`,
 };
 
 export const pricing = {
+  eyebrow: '02 · Pricing',
   title: 'Plans and pricing',
   lede: 'Pick how you want to pay: a flat monthly fee, or a lower monthly fee plus a share of the deals we help you close. Same services in both models.',
   switchLabel: 'Payment model',
@@ -43,6 +45,7 @@ export const pricing = {
 };
 
 export const how = {
+  eyebrow: '03 · Process',
   title: 'How it works',
   steps: [
     { title: 'Book a free strategy call', body: 'Tell us about your business. We help you pick a tier and a payment model, or start with the free trial.' },
@@ -53,6 +56,7 @@ export const how = {
 };
 
 export const finalCta = {
+  eyebrow: 'Free strategy call',
   title: 'Let your pod take the calls.',
   body: 'On a free call we find the tier that fits your business and the way you would rather pay.',
 };

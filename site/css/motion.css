@@ -23,3 +23,35 @@ html.reduced-motion .site-nav::before {
 }
 html.reduced-motion :is(.slide-title .char, .slide-desc, .slide-actions) { transform: none !important; filter: none !important; }
 html.reduced-motion .btn:hover, html.reduced-motion .btn:active { transform: none; }
+
+/* Section reveals (js/ui/reveal.js adds .is-in once). Hidden only under html.js, so no-JS and the
+   4 s script-failure fallback show everything. Titles reuse the slides' per-letter blur-up. */
+html.js [data-reveal] {
+  transition: opacity 1s var(--ease-out), transform 1s var(--ease-out);
+  transition-delay: calc(var(--r, 0) * 0.12s);
+}
+html.js [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(40px); }
+html.js .section__head[data-reveal] { transform: none; opacity: 1; } /* the title letters carry the motion */
+html.js .section__head > :not(.section__title) { transition: opacity 1s var(--ease-out) 0.35s, transform 1s var(--ease-out) 0.35s; }
+html.js .section__head:not(.is-in) > :not(.section__title) { opacity: 0; transform: translateY(24px); }
+
+.reveal-title .word { display: inline-block; white-space: nowrap; }
+.reveal-title .char { display: inline-block; }
+html.js .reveal-title .char {
+  transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out),
+              filter var(--dur-reveal) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 0.035s);
+}
+html.js :not(.is-in) > .reveal-title .char { opacity: 0; transform: translateY(50px); filter: blur(12px); }
+@media (max-width: 767px) {
+  html.js :not(.is-in) > .reveal-title .char { filter: none; } /* opacity + transform only on phones */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal], html.js .section__head > *, html.js .reveal-title .char {
+    opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important;
+  }
+}
+html.reduced-motion [data-reveal], html.reduced-motion .section__head > *, html.reduced-motion .reveal-title .char {
+  opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important;
+}

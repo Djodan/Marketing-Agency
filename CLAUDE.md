@@ -47,7 +47,9 @@ Never add testimonials, stats, client names, results, addresses, emails or phone
 - `section#story.story` is `var(--story-height)` tall (520vh desktop, 340vh mobile; only when `html.js`, else 100vh).
   Inside it, `.story__stage` is `position: sticky; top: 0; height: 100vh` and holds the slides.
 - After the story, normal-flow sections: `#services`, `#pricing`, `#how`, `#book`, then `footer.site-footer`.
-  main.js fades the canvas to opacity 0.12 over the first viewport after the story.
+  Sections are transparent (own glow pools via `.section::before`), so the canvas and grid run behind the whole page:
+  main.js dims the canvas to 0.1 by `pastStory` 0.75, hides the emblem there, then brings the wave/spark world back to
+  0.4 and renders it at half frame rate below the story.
 
 ### Root state classes (on `<html>`)
 `js` (inline script), `reduced-motion`, `touch`, `has-cursor` (cursor.js, only when the custom cursor runs),
@@ -72,20 +74,21 @@ Before either `webgl-ready` or `no-webgl` is set, the fallback image is hidden b
 - Slides 1..3 into `.story__slides`: `article.slide.slide--n[data-slide=n] > h2.slide-title + p.slide-desc`.
   Every `.slide-title` (including the static h1) is split into `span.char` (inside an aria-hidden wrapper, `--i` index
   var for the 0.035s stagger, `<br>` kept) plus a visually hidden `span.sr-only` holding the full text.
-- Section shell: `section > .section__inner > header.section__head > h2.section__title#<id>-title + p.section__lede`
+- Section shell: `section > .section__inner > header.section__head > p.section__eyebrow + h2.section__title#<id>-title + p.section__lede`
+  (titles get `.reveal-title` and the same char split as slides, done by `ui/reveal.js`)
 - Services: `.services-grid > article.service-group[data-tier=1|2|3] > header.service-group__head (h3.service-group__title,
   p.service-group__tier "Included from Tier n") + ul.service-list > li.service-item > span.service-item__name + span.service-item__detail`
-- Pricing: `.pricing-switch[role=group][aria-label] > button.pricing-switch__btn[data-model=standard|payPerClose][aria-pressed]`,
-  `p.pricing-note[aria-live=polite]`, `.plans > article.plan[data-tier] (.plan--featured on Tier 2)` containing
+- Pricing: `#pricing[data-model]` always set; `.pricing-switch[role=group][aria-label] > span.pricing-switch__thumb[aria-hidden] (CSS slides it from data-model) + button.pricing-switch__btn[data-model=standard|payPerClose][aria-pressed]`,
+  `p.pricing-note[aria-live=polite]`, `.plans > article.plan[data-tier]` (all equal: the source names no recommended tier; all plan CTAs `.btn--ghost`) containing
   `h3.plan__name, p.plan__price > span.plan__amount + span.plan__per + span.plan__plus, p.plan__summary,
   p.plan__setup, ul.plan__features > li, a.btn[data-cta]`; `.pricing-trial` (h3, p, `.trial-plans > .trial-plan`, ul notes);
-  `.pricing-facts > ul > li`; `.breakeven` with `table.breakeven__table` (caption, thead, tbody).
+  `.pricing-facts > ul > li`; `.breakeven` with `table.breakeven__table` (caption, thead, tbody; `td[data-label]` for the stacked mobile layout).
 - How it works: `ol.steps > li.step > span.step__num (aria-hidden) + h3.step__title + p.step__body`
-- Final CTA: `.cta-final > h2.section__title#book-title + p + a.btn.btn--primary.btn--lg[data-cta]`
+- Final CTA: `.cta-final > img.cta-final__mark (decorative logo PNG) + p.section__eyebrow + h2.section__title#book-title + p.cta-final__body + a.btn.btn--primary.btn--lg[data-cta]`
 - Buttons everywhere: `.btn` + `.btn--primary` (gold fill) | `.btn--ghost` (outline) | `.btn--sm` | `.btn--lg`; `.btn__dot` = template circle.
 - Also rendered (added during the build): `span.word` (nowrap word wrapper in titles), `li.plan__features-lead`, `p.trial-plan__label`,
   `.trial-plan` reusing `.plan__price/.plan__amount/.plan__per/.plan__plus`, `#pricing[data-model]`, h3 headings in `.pricing-facts` and `.breakeven`.
-- State classes: `.story__hint.is-hidden` (after story 0.04), inactive slides' `.slide-actions[inert]`, `.is-active` (slides), `.is-open` (mobile nav), `.is-scrolled` (nav after 10px), `.is-current` + `aria-current` (nav link).
+- State classes: `[data-reveal]` + `.is-in` (ui/reveal.js; stagger index `--r`), `.story__hint.is-hidden` (after story 0.04), inactive slides' `.slide-actions[inert]`, `.is-active` (slides), `.is-open` (mobile nav), `.is-scrolled` (nav after 10px), `.is-current` + `aria-current` (nav link).
 
 ### JS modules (all ES modules; named exports)
 | Module | Export | Contract |
@@ -103,9 +106,10 @@ Before either `webgl-ready` or `no-webgl` is set, the fallback image is hidden b
 | `js/scene/hero-logo.js` | `async createHeroLogo(scene, {textureUrl, mobile}) → { object, update({time, pointerX, pointerY, reducedMotion}) }` (extra fields ignored) | 3D Mavia medallion, adds itself to scene: lathed body ~26% as thick as wide (raised rim, logo ring as a bead, recessed field, reeded edge), relief on both faces (back = front turned 180° about y, so both read correctly), dark bronze + gold MeshPhysical with clearcoat and procedural noise roughness/bump; 2 draw calls |
 | `js/ui/cursor.js` | `initCursor() → { destroy }` | double-ring cursor; adds `html.has-cursor`; own rAF + listeners; grows on `a, button, [role=button], label` hover |
 | `js/ui/nav.js` | `initNav(headerEl)` | mobile toggle (Esc closes, link click closes, label Menu/Close, main/footer/skip-link `inert` while open, closes on resize to desktop), `.is-scrolled`, current-section highlight (`aria-current=location`) |
+| `js/ui/reveal.js` | `initReveal(document, {reducedMotion})` | splits `.section .section__title` into chars, marks section heads/cards/steps `[data-reveal]` with `--r`, adds `.is-in` once via IntersectionObserver (all at once with reduced motion); CSS in motion.css hides only under `html.js` |
 | `js/ui/pricing-toggle.js` | `initPricingToggle(sectionEl)` | switches Standard / Pay Per Close prices in place, updates aria-pressed + note |
 | `js/sections/render.js` | `renderSections(document)`; `splitTitle(titleEl)` | fills every `[data-render]` from data, splits slide titles into chars |
-| `js/main.js` | (entry) | wires everything, owns the rAF loop, visibility pause, canvas dim, fallback classes; camera orbit and shader palette run on `state.story` (full 360 and bronze → sapphire inside the story) |
+| `js/main.js` | (entry) | wires everything, owns the rAF loop, visibility pause, canvas dim + emblem hide below the story, fallback classes; camera orbit and shader palette run on `state.story` (full 360 and bronze → sapphire inside the story) |
 
 Tokens: see `site/css/tokens.css` (`--c-*` colors, `--f-*` fonts, `--fs-*` sizes, `--gutter`, `--section-pad`,
 `--maxw`, `--measure`, `--nav-h`, `--story-height`, `--ease-*`, `--dur-*`, `--z-*`).
@@ -130,11 +134,11 @@ site/                     everything web-served
   css/sections.css        services tiers, how-it-works steps, final CTA, footer, noscript note
   css/pricing.css         model switch, plan cards, trial panel, plan facts, break-even table
   css/cursor.css          double-ring cursor (only under html.has-cursor)
-  css/motion.css          smooth scroll + all reduced-motion overrides
+  css/motion.css          smooth scroll, section reveal (letters + fade-up), all reduced-motion overrides
   data/copy.js            story slides 1-3, section titles/ledes, steps, CTA copy, UI labels
   data/pricing.js         plans, prices, features, trial, break-even, plan facts (pricing source only)
   js/config.js            BOOKING_URL and other TODO(owner) placeholders
-  js/main.js              bootstrap: render, UI, scroll, rAF loop, visibility pause, canvas dim/freeze, lazy 3D import, fallback classes
+  js/main.js              bootstrap: render, UI, scroll, rAF loop, visibility pause, canvas dim + half-rate world below the story, lazy 3D import, fallback classes
   js/scene/renderer.js    WebGLRenderer, scene, camera, studio env map, lights, keyframed scroll camera + responsive framing
   js/scene/hero-logo.js   3D Mavia medallion: lathed body + reeded edge, hands traced from the PNG alpha, authored gear with check hole, relief on both faces
   js/scene/shader-background.js  liquid wave shader plane (bronze to sapphire), camera child
@@ -144,6 +148,7 @@ site/                     everything web-served
   js/sections/render.js   builds services/pricing/how/CTA/contact/slides DOM from data, splits titles into chars
   js/ui/cursor.js         double-ring cursor (fine pointers only, idle-stops, hidden-tab pause)
   js/ui/nav.js            mobile menu, scrolled state, current section
+  js/ui/reveal.js         section title letter split + IntersectionObserver reveals
   js/ui/pricing-toggle.js Standard / Pay Per Close switch (aria-pressed, live note, remembers choice)
   js/utils/env.js         detectEnv: reduced motion, touch, mobile, WebGL check, capped DPR
   js/utils/pointer.js     smoothed normalized pointer (dt-corrected lerp)
@@ -272,3 +277,10 @@ Built by a lead/integrator plus parallel Claude sub-agents, each owning separate
   clearcoat and procedural noise roughness/bump; custom high-contrast studio env + warm key / sapphire rim lights;
   keyframed camera with close passes, height changes and left/right drift per slide (emblem ~80-100% of viewport
   height, bleeds off-frame); sparks cylinder r 1.85; title text-shadow and stronger mobile floor scrim.
+- 2026-12-02: Round 3, cinematic sections: sections transparent over the living wave/spark world (emblem hidden below the
+  story, world back at 40% opacity, half frame rate) with grid lines and bronze glow pools throughout; section titles
+  reuse the per-letter blur-up on enter (ui/reveal.js, IntersectionObserver, once) and blocks fade up in a stagger;
+  tracked eyebrow labels; services with roman tier numerals; pricing as equal dark-glass cards (source names no
+  recommended tier) with a sliding-thumb model switch, aligned rows (subgrid) and a stacked break-even table on phones;
+  how-it-works as a drawn hairline rail with gold nodes and thin numerals (vertical timeline on phones); full-height
+  final CTA with the logo mark and a breathing glow; thin one-row footer.

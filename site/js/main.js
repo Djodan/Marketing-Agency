@@ -5,6 +5,7 @@ import { renderSections } from './sections/render.js';
 import { initNav } from './ui/nav.js';
 import { initPricingToggle } from './ui/pricing-toggle.js';
 import { initCursor } from './ui/cursor.js';
+import { initReveal } from './ui/reveal.js';
 import { detectEnv } from './utils/env.js';
 import { createPointer } from './utils/pointer.js';
 import { createScrollController } from './scroll/scroll-controller.js';
@@ -22,6 +23,7 @@ for (const el of document.querySelectorAll('[data-year]')) el.textContent = new 
 
 initNav(document.querySelector('.site-nav'));
 initPricingToggle(document.getElementById('pricing'));
+initReveal(document, { reducedMotion: env.reducedMotion });
 if (!env.touch && !env.reducedMotion) initCursor();
 
 const scroll = createScrollController({ story: document.getElementById('story'), reducedMotion: env.reducedMotion });
@@ -33,7 +35,9 @@ const canvas = document.getElementById('webgl');
 let stage = null; // { renderer, scene, camera, setSize, updateCamera, bg, sparks, logo }
 let lastOpacity = -1;
 let needsRender = true;
-let frozen = false; // below the story the dimmed canvas keeps its last frame
+let below = false; // past the story: emblem hidden, the wave world keeps going at half rate
+let tick = 0;
+const LOGO_OUT = 0.75; // pastStory at which the emblem leaves and the world fades back in
 
 async function initScene() {
   if (!env.webgl) throw new Error('WebGL unavailable');
@@ -71,14 +75,18 @@ function frame(now) {
   story.update(s);
   pointer.update(dt);
 
-  // Dim the 3D stage once the reader is past the story, so section text stays readable.
-  const opacity = Math.round((1 - 0.88 * s.pastStory) * 100) / 100;
+  // Past the story the emblem dims out, then the wave/spark world comes back at 40% behind the sections.
+  const ps = s.pastStory;
+  const op = ps < LOGO_OUT ? 1 - (ps / LOGO_OUT) * 0.9 : 0.1 + ((ps - LOGO_OUT) / (1 - LOGO_OUT)) * 0.3;
+  const opacity = Math.round(op * 100) / 100;
   if (opacity !== lastOpacity) { canvas.style.opacity = opacity; lastOpacity = opacity; }
 
   if (!stage) return;
+  const isBelow = ps >= LOGO_OUT;
+  if (isBelow !== below) { below = isBelow; stage.logo.object.visible = !below; needsRender = true; }
   if (env.reducedMotion && !needsRender) return; // static composed hero: render only on resize
-  if (s.pastStory >= 1 && frozen && !needsRender) return;
-  frozen = s.pastStory >= 1;
+  // shortcut: half frame rate below the story (ambient only); drop if it ever looks steppy on real GPUs
+  if (below && !needsRender && (++tick & 1)) return;
 
   // The full 360 orbit and bronze -> sapphire palette play across the story (template: whole page).
   const progress = env.reducedMotion ? 0 : s.story;
