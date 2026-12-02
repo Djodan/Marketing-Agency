@@ -122,10 +122,10 @@ function frame(now) {
   // shortcut: half frame rate below the story (ambient only); drop if it ever looks steppy on real GPUs
   if (below && !needsRender && (++tick & 1)) return;
 
-  // The full 360 orbit and bronze -> sapphire palette play across the story (template: whole page).
+  // The full 360 orbit plays across the story; the bronze -> sapphire palette over the whole page (template).
   const progress = env.reducedMotion ? 0 : s.story;
   stage.updateCamera(progress, { reducedMotion: env.reducedMotion, mobile: env.mobile, cta });
-  stage.bg.update({ time: elapsed, progress, pointerX: pointer.x, pointerY: pointer.y });
+  stage.bg.update({ time: elapsed, progress, palette: s.progress, pointerX: pointer.x, pointerY: pointer.y });
   stage.sparks?.update({ dt, time: elapsed, velocity: s.velocity });
   stage.logo.update({ time: elapsed, dt, pointerX: pointer.x, pointerY: pointer.y, progress, reducedMotion: env.reducedMotion });
   stage.renderer.render(stage.scene, stage.camera);

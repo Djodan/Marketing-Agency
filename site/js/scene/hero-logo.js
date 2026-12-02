@@ -23,9 +23,16 @@ export async function createHeroLogo(scene, { textureUrl, mobile = false } = {})
     vertexColors: true, metalness: 1, roughness: 0.5, roughnessMap: noise, bumpMap: noise, bumpScale: 0.6,
     clearcoat: 0.6, clearcoatRoughness: 0.14,
   });
+  // Relief tops carry a pillow normal map (blurred silhouette -> slope), so the flat cut-out slabs
+  // read as sculpted, rounded casting: the domed edges sweep through the softboxes and catch a warm
+  // white sheen while the field stays dark.
+  const g = trace?.gear ?? { x: 0, y: 0.235, r: 0.345 };
+  const gear = gearShape(g.r);
   const gold = new THREE.MeshPhysicalMaterial({
-    color: '#d6a95e', metalness: 1, roughness: 0.3, roughnessMap: noise,
-    clearcoat: 0.5, clearcoatRoughness: 0.1, envMapIntensity: 1.1,
+    color: '#e2b66c', metalness: 1, roughness: 0.26, roughnessMap: noise,
+    normalMap: pillowNormalMap([[gear, g.x, g.y], ...(trace?.shapes ?? []).map((sh) => [sh, 0, 0])], mobile ? 512 : 1024),
+    normalScale: new THREE.Vector2(1, 1),
+    clearcoat: 0.7, clearcoatRoughness: 0.08, envMapIntensity: 2,
   });
 
   const object = new THREE.Group(); // pivot: tilt/float happen here
@@ -35,8 +42,7 @@ export async function createHeroLogo(scene, { textureUrl, mobile = false } = {})
 
   // Relief: gear (authored) + traced hands/motion lines, one merged mesh for both faces.
   // The back copy is the front turned 180 deg about y, so each face reads correctly (no mirroring).
-  const g = trace?.gear ?? { x: 0, y: 0.235, r: 0.345 };
-  const parts = [extrude([gearShape(g.r)], 0.15, 0.022).translate(g.x, g.y, 0)];
+  const parts = [extrude([gear], 0.15, 0.022, g.x, g.y)];
   if (trace?.shapes.length) parts.push(extrude(trace.shapes, 0.11, 0.008));
   const front = mergeGeometries(parts);
   front.translate(0, 0, FIELD + 0.045); // sunk ~0.03 into the field, stands ~0.12 proud
@@ -140,7 +146,7 @@ function noiseTexture(N) {
   return tex;
 }
 
-function extrude(shapes, depth, bevel) {
+function extrude(shapes, depth, bevel, x = 0, y = 0) {
   const geo = new THREE.ExtrudeGeometry(shapes, {
     depth,
     curveSegments: 12,
@@ -148,10 +154,67 @@ function extrude(shapes, depth, bevel) {
     bevelThickness: bevel * 1.6,
     bevelSize: bevel,
     bevelOffset: -bevel, // keep the side wall on the traced outline so thin strokes don't merge
-    bevelSegments: 4,
+    bevelSegments: 6,
   });
-  geo.translate(0, 0, -depth / 2);
+  geo.translate(x, y, -depth / 2);
+  // UVs for the pillow map: caps get logo-space (x, y) -> PILLOW_SPAN square; side walls and bevels
+  // point at the flat corner texel so the map leaves them alone.
+  const pos = geo.attributes.position, uv = geo.attributes.uv;
+  for (const { start, count, materialIndex } of geo.groups) {
+    for (let i = start; i < start + count; i++) {
+      if (materialIndex === 0) uv.setXY(i, (pos.getX(i) / PILLOW_SPAN + 1) / 2, (1 - pos.getY(i) / PILLOW_SPAN) / 2);
+      else uv.setXY(i, 0, 0);
+    }
+  }
   return geo;
+}
+
+// Tangent-space normal map of the relief silhouettes: rasterise, blur (3 box passes ~ gaussian) into a
+// height field, slope -> normal. Texture rows run with v, columns with u, so (-dh/dx, -dh/dy, 1) is
+// already in the TBN that three derives from the UVs.
+const PILLOW_SPAN = 1.1; // texture covers logo units [-1.1, 1.1]
+function pillowNormalMap(items, N) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = N;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.setTransform(N / (2 * PILLOW_SPAN), 0, 0, N / (2 * PILLOW_SPAN), N / 2, N / 2); // logo -> pixel, rows = (1 - y) / 2
+  ctx.fillStyle = '#fff';
+  for (const [shape, dx, dy] of items) {
+    const { shape: outer, holes } = shape.extractPoints(12);
+    ctx.beginPath();
+    for (const loop of [outer, ...holes]) loop.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p.x + dx, -(p.y + dy)));
+    ctx.fill('evenodd');
+  }
+  const src = ctx.getImageData(0, 0, N, N).data;
+  canvas.width = canvas.height = 0;
+  let h = new Float32Array(N * N), tmp = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) h[i] = src[i * 4 + 3] / 255;
+  const r = Math.round(N / 100); // blur radius: domes roll off over ~0.05 logo units (thin strokes become round rods)
+  const box = (a, b, stride, step) => { // running-sum box blur along one axis
+    for (let line = 0; line < N; line++) {
+      const o = line * stride;
+      let sum = 0;
+      for (let k = -r; k <= r; k++) sum += a[o + Math.min(N - 1, Math.max(0, k)) * step];
+      for (let i = 0; i < N; i++) {
+        b[o + i * step] = sum / (2 * r + 1);
+        sum += a[o + Math.min(N - 1, i + r + 1) * step] - a[o + Math.max(0, i - r) * step];
+      }
+    }
+  };
+  for (let pass = 0; pass < 3; pass++) { box(h, tmp, N, 1); box(tmp, h, 1, N); }
+  const data = new Uint8Array(N * N * 4), s = r * 2.6; // s: edge tilt ~45 deg at the outline
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const at = (i, j) => h[Math.min(N - 1, Math.max(0, j)) * N + Math.min(N - 1, Math.max(0, i))];
+    const nx = -(at(x + 1, y) - at(x - 1, y)) * 0.5 * s, ny = -(at(x, y + 1) - at(x, y - 1)) * 0.5 * s;
+    const l = Math.hypot(nx, ny, 1), o = (y * N + x) * 4;
+    data[o] = 127.5 + 127.5 * nx / l; data[o + 1] = 127.5 + 127.5 * ny / l; data[o + 2] = 127.5 + 127.5 / l; data[o + 3] = 255;
+  }
+  const tex = new THREE.DataTexture(data, N, N);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 // 8-tooth gear (tooth at 12 o'clock) with the checkmark cut through it. r = tooth tip radius.

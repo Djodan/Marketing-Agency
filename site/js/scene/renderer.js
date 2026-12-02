@@ -49,6 +49,7 @@ function studioEnvironment(renderer) {
   panel(7, 0.3, [0, 4.5, 5], '#ffe9c8', 4); // thin overhead strip: the streak across the face
   panel(5, 2.6, [2.5, 2.2, 6.5], '#f2dcc0', 0.7); // broad soft card behind the camera: head-on faces get a neutral sheen, not orange
   panel(1.2, 5, [-4, 0.5, 5.5], '#fff1de', 3); // narrow card front left: a second highlight band on the relief
+  panel(4, 2.2, [-2.5, 4.5, -5.5], '#ffe2bd', 2.2); // warm card high behind: the back face's relief catches gold, not only blue rims
   panel(0.5, 8, [-6, 1, -3], '#6f9cff', 9); // sapphire rim strip, back left
   panel(0.3, 6, [-5.5, -1, 3], '#8fb0ff', 2.5); // faint cool strip front left: sapphire glints on the rim from the front too
   panel(3, 3, [-5, -2, 4], '#d9b48a', 0.5); // dim warm bounce, low left
@@ -134,7 +135,9 @@ export function createRenderer(canvas, { dpr, mobile }) {
     if (isMobile || camera.aspect < 1) {
       // Portrait: pull back in proportion to the narrow width (the emblem still bleeds on the close
       // passes), keep it near centre and lift it into the upper part, above the bottom-pinned copy.
-      const fit = Math.min(1.8, Math.max(1, 0.7 / camera.aspect));
+      // Phones are width-bound (0.7 / aspect); portrait tablets (aspect ~0.75) are height-bound, where that
+      // formula gave no pull-back and the ring ran into the headline.
+      const fit = Math.min(1.8, Math.max(1, 0.7 / camera.aspect, camera.aspect > 0.6 ? 1.7 : 1));
       t.radius *= fit;
       t.y *= fit; // same viewing angles as desktop, just farther (keeps the reflections/lighting identical)
       t.shift *= 0.2;

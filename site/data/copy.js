@@ -50,7 +50,7 @@ export const how = {
   steps: [
     { title: 'Book a free strategy call', body: 'Tell us about your business. We help you pick a tier and a payment model, or start with the free trial.' },
     { title: 'We build your pod', body: 'We build your website, phone line, CRM and automations in your own private account, and register your number for business texting.' },
-    { title: 'Your front desk goes live', body: 'The AI receptionist answers calls, texts and chat around the clock, books appointments and logs everything in your CRM.' },
+    { title: 'Your front desk goes live', body: 'The AI receptionist answers calls 24/7, replies to texts and chat, books appointments and logs everything in your CRM.' },
     { title: 'We run it and report back', body: 'We manage and improve the system for you, with a monthly results report, or weekly on Tier 3.' },
   ],
 };

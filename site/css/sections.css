@@ -305,15 +305,20 @@ html.webgl-ready .section--cta .section__inner::before { display: none; }
 html.webgl-ready .cta-final::after {
   content: "";
   position: absolute;
-  grid-column: 1;
-  grid-row: 2 / 6;
-  inset: -30% -25% -30% -45%;
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  inset: 0 0 0 -10%;
   z-index: -1;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.45) 55%, rgba(0, 0, 0, 0));
+  /* sized on the whole CTA and fading out by ~56% of its width, before the live emblem (a pool on the
+     copy column overhung the slot and dimmed the medallion's relief) */
+  background: radial-gradient(ellipse 34% 48% at 26% 50%, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.45) 55%, rgba(0, 0, 0, 0));
   pointer-events: none;
 }
 @media (max-width: 899px) {
-  html.webgl-ready .cta-final::after { inset: -20% -30% -25%; }
+  html.webgl-ready .cta-final::after { /* stacked: behind the copy rows only, starting below the emblem */
+    grid-column: 1; grid-row: 2 / -1; inset: 0 -30% -25%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.45) 55%, rgba(0, 0, 0, 0));
+  }
 }
 
 /* Reduced motion: inner reveals and the halo hold still, fully visible */
@@ -325,3 +330,7 @@ html.webgl-ready .cta-final::after {
 html.reduced-motion .step::before, html.reduced-motion .step::after, html.reduced-motion .step__num, html.reduced-motion .cta-final::before {
   opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important;
 }
+
+/* Worst-case copy guard: long unbroken tokens wrap instead of widening the page */
+.section__eyebrow, .section__lede, .cta-final__body, .slide-desc, .plan__setup,
+.pricing-trial > h3, .trial-plan .plan__price, .pricing-note { overflow-wrap: anywhere; }

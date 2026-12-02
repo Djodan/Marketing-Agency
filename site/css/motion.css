@@ -33,6 +33,7 @@ html.js [data-reveal] {
   transition-delay: calc(var(--r, 0) * 0.12s);
 }
 html.js [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(40px); }
+html.js [data-reveal]:focus-within { opacity: 1; transform: none; transition: none; } /* keyboard focus never lands on a hidden card */
 html.js .section__head[data-reveal] { transform: none; opacity: 1; } /* the title letters carry the motion */
 html.js .section__head > :not(.section__title) { transition: opacity 1s var(--ease-out) 0.35s, transform 1s var(--ease-out) 0.35s; }
 html.js .section__head:not(.is-in) > :not(.section__title) { opacity: 0; transform: translateY(24px); }

@@ -187,7 +187,7 @@ html.js [data-reveal]:not(.is-in).pricing-facts::before, html.js [data-reveal]:n
 
 /* Tablet: one wide plan per row, details left, features right */
 @media (min-width: 640px) and (max-width: 1023px) {
-  .plans { grid-template-columns: 1fr; gap: 20px; }
+  .plans { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .plan {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -200,7 +200,7 @@ html.js [data-reveal]:not(.is-in).pricing-facts::before, html.js [data-reveal]:n
   .plan > .btn { margin-top: 28px; align-self: end; }
 }
 @media (max-width: 639px) {
-  .plans { grid-template-columns: 1fr; gap: 16px; }
+  .plans { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .plan { padding: 30px 22px 24px; }
   .plan__price { margin-top: 24px; padding-top: 22px; }
 }
@@ -314,7 +314,7 @@ html.js [data-reveal]:not(.is-in).pricing-facts::before, html.js [data-reveal]:n
 }
 @media (max-width: 639px) {
   .pricing-switch { justify-self: stretch; }
-  .pricing-switch__btn { padding: 0 10px; }
+  .pricing-switch__btn { padding: 6px 10px; white-space: normal; line-height: 1.2; }
   .pricing-note { min-height: calc(4 * 1.7em); }
   .trial-plans { grid-template-columns: 1fr; }
   .trial-plan + .trial-plan { padding-left: 0; border-left: 0; border-top: 1px solid var(--c-line); }

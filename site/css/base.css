@@ -78,6 +78,7 @@ strong { font-weight: 500; color: var(--c-cream); }
   justify-content: center;
   gap: 10px;
   min-height: 46px;
+  max-width: 100%;
   padding: 0 26px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
@@ -89,13 +90,14 @@ strong { font-weight: 500; color: var(--c-cream); }
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
-  white-space: nowrap;
+  text-wrap: balance; /* one line normally; wraps instead of overflowing at 200% text zoom */
   cursor: pointer;
   transition: transform var(--dur) var(--ease-out),
               background-color var(--dur-fast) linear,
               border-color var(--dur-fast) linear,
               color var(--dur-fast) linear;
 }
+.site-nav__cta { white-space: nowrap; }
 .btn--primary { background: var(--c-gold); color: var(--c-on-gold); }
 .btn--primary:hover { background: var(--c-gold-hi); transform: scale(1.04); }
 .btn--ghost { border-color: var(--c-line-strong); color: var(--c-cream); }

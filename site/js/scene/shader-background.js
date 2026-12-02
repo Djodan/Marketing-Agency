@@ -1,5 +1,5 @@
 // Liquid-bronze wave backdrop (template shader, ported). A 30x30 plane parented to the camera
-// at local z -8, drawn first, never depth-tested. Palette migrates bronze/gold -> sapphire with scroll.
+// at local z -8, drawn first, never depth-tested. Palette migrates bronze/gold -> sapphire over the page.
 import * as THREE from 'three';
 
 const vertexShader = /* glsl */ `
@@ -19,6 +19,7 @@ const fragmentShader = /* glsl */ `
   uniform float uAspect;
   uniform vec2 uMouse;
   uniform float uScroll;
+  uniform float uPalette;
 
   void main() {
     vec2 uv = vScreen;
@@ -69,7 +70,7 @@ const fragmentShader = /* glsl */ `
     vec3 c1_wave2  = vec3(0.008, 0.020, 0.045);
     vec3 c1_crest  = vec3(0.18, 0.35, 0.55);
 
-    float t = smoothstep(0.0, 1.0, scroll);
+    float t = smoothstep(0.0, 1.0, uPalette); // page progress, like the template: bronze through most of the story
     vec3 colShadow = mix(c0_shadow, c1_shadow, t);
     vec3 colWave1  = mix(c0_wave1, c1_wave1, t);
     vec3 colWave2  = mix(c0_wave2, c1_wave2, t);
@@ -78,12 +79,19 @@ const fragmentShader = /* glsl */ `
     vec3 color = colShadow;
     color = mix(color, colWave2, smoothstep(-0.6, 0.2, waveField));
     color = mix(color, colWave1, smoothstep(0.0, 0.8, waveField));
-    color += colCrest * crest * 1.4; // template value
+    // Hero only: the arc burns brighter and a warm bloom sits behind the emblem (right half on wide
+    // screens, upper centre on portrait), fading out over the first stretch of the story.
+    float hero = 1.0 - smoothstep(0.0, 0.18, scroll);
+    color += colCrest * crest * 1.4 * (1.0 + 0.3 * hero); // template value 1.4
+    vec2 bloomAt = aspect > 1.0 ? vec2(0.27 * aspect, 0.02) : vec2(0.0, 0.2);
+    color += c0_crest * 0.32 * hero * exp(-dot(uv - bloomAt, uv - bloomAt) / 0.09);
 
     float vignette = 1.0 - dot(uv, uv) * 0.12;
     color *= vignette;
     // Extra shade under the hero copy (bottom-left) so text keeps its contrast.
     color *= 1.0 - 0.25 * smoothstep(0.9, 0.0, length(uv - vec2(-0.5 * aspect, -0.5)));
+    // and a band under the nav so a crest passing the top edge never washes out the 11px links
+    color *= 1.0 - 0.5 * smoothstep(0.32, 0.5, uv.y);
 
     // Written as-is (no tone mapping / colorspace chunks), exactly like the template: dark, deep values.
     gl_FragColor = vec4(color, 1.0);
@@ -96,6 +104,7 @@ export function createShaderBackground(camera, { animated = true } = {}) {
     uAspect: { value: window.innerWidth / Math.max(1, window.innerHeight) },
     uMouse: { value: new THREE.Vector2(0, 0) },
     uScroll: { value: 0 },
+    uPalette: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms, depthWrite: false, depthTest: false });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), material);
@@ -106,9 +115,10 @@ export function createShaderBackground(camera, { animated = true } = {}) {
 
   return {
     uniforms,
-    update({ time = 0, progress = 0, pointerX = 0, pointerY = 0 }) {
+    update({ time = 0, progress = 0, palette = progress, pointerX = 0, pointerY = 0 }) {
       if (animated) uniforms.uTime.value = time;
       uniforms.uScroll.value = progress;
+      uniforms.uPalette.value = palette;
       uniforms.uMouse.value.set(pointerX, -pointerY);
     },
     setSize(w, h) {
