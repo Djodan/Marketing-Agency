@@ -5,7 +5,7 @@ import * as THREE from 'three';
 // Sparks live in a vertical cylinder around the emblem. The closest camera orbit radius is ~2.3
 // (renderer.js close passes), so r <= 1.85 keeps every spark >= 0.45 units from the lens at any
 // orbit angle: no spark can drift into the camera and bloom into a big soft glow.
-export const SPARK_RADIUS = 1.85;
+const SPARK_RADIUS = 1.85;
 const R2 = SPARK_RADIUS * SPARK_RADIUS;
 
 function createSparkTexture() {

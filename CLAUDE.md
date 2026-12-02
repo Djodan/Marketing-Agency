@@ -19,7 +19,7 @@ Never add testimonials, stats, client names, results, addresses, emails or phone
 3. Theme: dark, cinematic, thin nav, large display headline, bronze/gold accents. Structure follows
    `source-materials/Website Template Model.txt` (scroll-driven Three.js stage, orbiting object, forge sparks,
    liquid wave shader, slides, grid lines, scroll progress, double-ring cursor, Italiana/Outfit/Playfair Display),
-   with all template ("Laocoön / Bronze and Time") copy replaced by Mavia content.
+   with all of the template's own brand, copy, images and 3D model replaced by Mavia content.
 4. Modular structure (overrides the template's "one self-contained index.html"): native ES modules + importmap,
    no build step, everything web-served lives in `site/`.
 
@@ -54,6 +54,7 @@ Never add testimonials, stats, client names, results, addresses, emails or phone
 
 ### Root state classes (on `<html>`)
 `js` (inline script), `reduced-motion`, `touch`, `has-cursor` (cursor.js, only when the custom cursor runs),
+`hero-tall` (main.js: hero copy + nav would not fit the screen, e.g. large text zoom; `.story__stage` grows to `--stage-h` and sticks by its bottom edge, slides use a fixed 28px bottom),
 `app-ready` (main.js ran; if missing after 4 s the inline script removes `js` so the no-JS layout shows), `webgl-ready` (3D rendering; hide `.hero-fallback`), `no-webgl` (WebGL/module failure; show `.hero-fallback` with CSS glow).
 Before either `webgl-ready` or `no-webgl` is set, the fallback image is hidden but space is not reserved.
 `.hero-fallback` is also shown when JS is off (no `html.js`).
@@ -104,16 +105,16 @@ Before either `webgl-ready` or `no-webgl` is set, the fallback image is hidden b
 | `js/utils/pointer.js` | `createPointer({enabled}) → { x, y, update(dt) }`; `lerpFactor(perFrame, dt)` | x,y smoothed in −1..1 (template lerp 0.05/frame, dt-corrected); 0 when disabled |
 | `js/scroll/scroll-controller.js` | `createScrollController({story, reducedMotion}) → { state, update(dt) → state }`; `clamp01` | `state = { y, target, progress, velocity, storyTarget, story, pastStory }`; progress/story in 0..1, smoothed (template lerp 0.025, dt-corrected; snapped when reduced motion); `pastStory` 0..1 over the first viewport after `#story`. Reads `scrollY` from a passive scroll listener and layout sizes only on resize/ResizeObserver (no layout reads per frame). |
 | `js/scroll/story.js` | `createStory(document) → { update(state) }`; pure helpers `activeSlide, dashFill, dotPercent` (tested by qa/scroll-math.test.mjs) | toggles `.is-active` on `.slide[data-slide]` from `state.storyTarget` (unsmoothed, so copy never lags into a gap while the camera glides; ranges: 0 `<0.20`, 1 `0.25–0.47`, 2 `0.52–0.74`, 3 `>0.79`), dash fills from `state.story` (`transform: scaleY`), grid dots (`transform: translateY`), progress bar (`scaleX` of `state.progress`). Writes DOM only when values change. |
-| `js/scene/renderer.js` | `createRenderer(canvas, {dpr, mobile}) → { renderer, scene, camera, setSize(w,h), updateCamera(progress, {reducedMotion, mobile, cta}) }` | template renderer/camera/fog/ACES + custom high-contrast studio env (black room, warm softboxes, white + sapphire strips, PMREM) + warm key / fill (world) + sapphire rims attached to the camera (always behind the emblem from the lens, so the back pass no longer washes silver); `cta = {x, y, size}` (NDC centre, diameter as a fraction of viewport height) pans a fixed 3/4 view so the emblem sits in the CTA slot, unsmoothed so it scrolls with the page; camera = `KEYS` choreography over story progress (phi, radius 2.35-3.9, height, screen-space shift along the camera right vector): wide hero with the emblem in the right half clear of the headline, high close pass for slide 1, low back pass with emblem left for slide 2, close front pass filling the frame for slide 3; slide holds stay at a 3/4 angle (edge-on only inside the moves); smoothed in polar space (never cuts toward the emblem); portrait pulls back by aspect (phones width-bound `0.7/aspect`, portrait tablets a fixed 1.7; radius and height scaled together, so angles and reflections match desktop) and lifts the emblem above the copy |
+| `js/scene/renderer.js` | `createRenderer(canvas, {dpr, mobile}) → { renderer, scene, camera, setSize(w,h), updateCamera(progress, {reducedMotion, mobile, cta, band}) }` | template renderer/camera/fog/ACES + custom high-contrast studio env (black room, warm softboxes, white + sapphire strips, PMREM) + warm key / fill (world) + sapphire rims attached to the camera (always behind the emblem from the lens, so the back pass no longer washes silver); `cta = {x, y, size}` (NDC centre, diameter as a fraction of viewport height) pans a fixed 3/4 view so the emblem sits in the CTA slot, unsmoothed so it scrolls with the page (portrait: near-frontal `CTA_PHI_PORTRAIT` 0.16 and a vertical tilt instead of a pan, so the field never mirrors the grey card or the dark floor); camera = `KEYS` choreography over story progress (phi, radius 2.35-3.9, height, screen-space shift along the camera right vector): wide hero with the emblem in the right half clear of the headline, high close pass for slide 1, low back pass with emblem left for slide 2, close front pass filling the frame for slide 3; slide holds stay at a 3/4 angle (edge-on only inside the moves); smoothed in polar space (never cuts toward the emblem); portrait pulls back by aspect (phones width-bound `0.7/aspect`, portrait tablets a fixed 1.7; radius and height scaled together, so angles and reflections match desktop) and lifts the emblem above the copy; on the portrait hero hold, `band = {top, bottom}` (viewport fractions between the nav and the headline, from main.js) fits the emblem into that strip (blends out toward slide 1) |
 | `js/scene/shader-background.js` | `createShaderBackground(camera, {animated}) → { uniforms, update({time, progress, palette, pointerX, pointerY}), setSize(w,h) }` | template liquid wave plane as camera child; `progress` (story) drives the wave deformation and a hero-only warm bloom + brighter arc, `palette` (page progress, like the template) drives bronze → sapphire; dark band under the nav; DPR-independent (`uAspect` instead of `uResolution`) |
-| `js/scene/sparks.js` | `createSparks(scene, {count}) → { points, update({dt, time, velocity}), dispose() }`; `SPARK_RADIUS` | template forge sparks, kept in a cylinder r ≤ 1.85 (closest camera pass ~2.35) so none drifts into the lens |
+| `js/scene/sparks.js` | `createSparks(scene, {count}) → { points, update({dt, time, velocity}), dispose() }` | template forge sparks, kept in a cylinder r ≤ 1.85 (closest camera pass ~2.35) so none drifts into the lens |
 | `js/scene/hero-logo.js` | `async createHeroLogo(scene, {textureUrl, mobile}) → { object, update({time, pointerX, pointerY, reducedMotion}) }` (extra fields ignored) | 3D Mavia medallion, adds itself to scene: lathed body ~26% as thick as wide (raised rim, logo ring as a bead, recessed field, fine shallow reeded edge), relief on both faces (back = front turned 180° about y, so both read correctly), near-black neutral bronze (brown-olive) + polished gold relief MeshPhysical with clearcoat and procedural noise roughness/bump; relief caps carry a generated pillow normal map (silhouettes rasterised, blurred, slope -> normal; side walls point at a flat texel) so hands/gear read domed and sculpted; 2 draw calls |
 | `js/ui/cursor.js` | `initCursor() → { destroy }` | double-ring cursor; adds `html.has-cursor`; own rAF + listeners; grows on `a, button, [role=button], label` hover |
 | `js/ui/nav.js` | `initNav(headerEl)` | mobile toggle (Esc closes, link click closes, label Menu/Close, main/footer/skip-link `inert` while open, closes on resize to desktop), `.is-scrolled`, current-section highlight (`aria-current=location`) |
 | `js/ui/reveal.js` | `initReveal(document, {reducedMotion})` | splits `.section .section__title` into chars, marks section heads/cards/steps `[data-reveal]` with `--r`, adds `.is-in` once via IntersectionObserver (all at once with reduced motion); CSS in motion.css hides only under `html.js` |
 | `js/ui/pricing-toggle.js` | `initPricingToggle(sectionEl)` | switches Standard / Pay Per Close prices in place, updates aria-pressed + note |
 | `js/sections/render.js` | `renderSections(document)`; `splitTitle(titleEl)` | fills every `[data-render]` from data, splits slide titles into chars |
-| `js/main.js` | (entry) | wires everything, owns the rAF loop, visibility pause, canvas dim + emblem hide below the story, CTA slot measure (resize/ResizeObserver only) and live emblem at `#book`, fallback classes; camera orbit and wave deformation run on `state.story` (full 360 inside the story), the shader palette on `state.progress` (bronze → sapphire over the whole page) |
+| `js/main.js` | (entry) | wires everything, owns the rAF loop, visibility pause, canvas dim + emblem hide below the story, CTA slot measure and hero strip / `hero-tall` measure (resize/ResizeObserver only) and live emblem at `#book`, fallback classes; camera orbit and wave deformation run on `state.story` (full 360 inside the story), the shader palette on `state.progress` (bronze → sapphire over the whole page) |
 
 Tokens: see `site/css/tokens.css` (`--c-*` colors, `--f-*` fonts, `--fs-*` sizes, `--gutter`, `--section-pad`,
 `--maxw`, `--measure`, `--nav-h`, `--story-height`, `--ease-*`, `--dur-*`, `--z-*`).
@@ -246,6 +247,8 @@ Screenshots are review-only and live in gitignored `qa/`.
    (desktop + mobile at story positions; `ONLY=desk|mob`, `FR=0,0.4,...`), r6-holds.mjs <outDir> (settled story holds,
    `SIZES=1440x900,390x844 FR=0,0.36,0.63,0.9 SETTLE=ms`). The python server refuses connections under parallel browser
    load: run pages one at a time.
+   Round 7 added: r7-zoom.mjs (200% text zoom: hero vs nav at 390/768/1440), r7-cta.mjs <outDir> (final CTA, `RM=1` freezes
+   the sway), r7-classes.mjs (root classes + horizontal overflow at 7 sizes), cmp-shoot.mjs (reference positions, `SETTLE=ms`).
 
 ## Known limitations
 - QA ran in headless Chromium with SwiftShader (software WebGL); no real-GPU, Safari/Firefox, screen-reader or real-device testing.
@@ -260,8 +263,13 @@ Screenshots are review-only and live in gitignored `qa/`.
 - The shader palette follows page progress like the template (round 6; round 1 had it complete within the story).
 - The pillow normal map is built on the main thread at load (1024² on desktop, 512² on mobile, a few tens of ms on a
   real machine); load long tasks of 0.3-0.7 s seen in SwiftShader are mostly the 3D build.
-- On phones the final-CTA emblem's field can catch a pale grey reflection at its 3/4 view (relief still reads, contrast lower than desktop).
-- At 200% text zoom on a 390px phone the hero copy is taller than the sticky stage and the headline slides under the nav.
+- At 200% text zoom (tested as `html { font-size: 200% }`) the hero stage grows and scrolls (`hero-tall`), but the emblem then
+  sits behind the copy (text keeps its shadow/pool), the desktop nav links crowd the brand at 768px, and a 390px phone shows a 1px
+  horizontal overflow. Real browser text-zoom settings were not tested.
+- The relief's gold brightness depends on the exact view angle and the emblem's idle sway; with the sway frozen, desktop and
+  phone CTA read the same (dark field, moderate relief), so a headless shot can catch it brighter or duller.
+- `source-materials/Website Template Model.txt` (the owner's read-only original) still contains the reference template's brand
+  names and copy; nothing from it is used in `site/`.
 - Fonts and Three.js load from third-party CDNs (fonts.googleapis.com, unpkg.com); if unpkg is blocked the hero shows the static logo.
 
 ## Agents used
@@ -333,3 +341,21 @@ Built by a lead/integrator plus parallel Claude sub-agents, each owning separate
   visual-qa was interrupted (sub-agents stalled/interrupted twice in rounds 5-6), so the lead finished its QA directly
   and did all edits. Skills: threejs-materials/-shaders (pillow normal map, shader bloom), accessibility, break-ui,
   responsive-design, copywriting (content check).
+- 2026-12-02: Round 7, final polish: phone hero (360x780, 390x844, 414x896) fits the emblem into the measured strip between
+  the nav and the headline (main.js passes `band`, renderer.js solves radius and look height; ring ~74% of the width, clear
+  gap above "Every call"); phone/tablet final CTA turned near-frontal and tilted instead of panned (the 3/4 field mirrored
+  a grey softbox, and the pan put the camera under the emblem), and the section's top veil and glow pool no longer sit over
+  the stacked emblem; large text zoom: `hero-tall` grows the sticky stage so the hero copy starts below the nav and scrolls
+  into view; dead `SPARK_RADIUS` export removed; template brand name removed from this file. Structure audit: root holds only
+  config + CLAUDE.md + skills-lock.json; no other-brand names/assets in `site/`; every price matches the pricing source;
+  BOOKING_URL wiring intact. Re-shot at the reference positions (15 s settle, qa/cmp7) and 7 viewport sizes: zero console
+  errors, no horizontal overflow. Done by the lead alone (no sub-agents).
+
+## Overnight polish loop (rounds 1-7)
+1. Polish 1: emblem reads from behind, sparks kept out of the lens, polar-smoothed orbit, title blur, pricing codes hidden.
+2. Sculptural hero: emblem rebuilt as a cast medallion with dark bronze + gold physical materials, studio env, close-pass camera.
+3. Cinematic sections: living wave/spark world behind transparent sections, letter reveals, glass pricing, editorial steps, full-height CTA.
+4. Hero/3D refinement: headline clear at every desktop size, neutral dark bronze, fine reeding, 3/4 holds, slide text on the scroll target.
+5. Motion & feel: template timings verified, slide exits, nav hairline + mobile menu overlay, brighter wave arc, live 3D emblem in the CTA.
+6. Material & regression QA: pillow-normal gold relief, hero bloom, page-paced palette, tablet framing, 200%-zoom and long-token fixes.
+7. Final polish: phone hero clear of the headline, phone CTA contrast, tall-hero scrolling at large text zoom, structure/content audit, docs.

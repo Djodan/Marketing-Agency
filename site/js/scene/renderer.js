@@ -23,6 +23,10 @@ const KEYS = [
 ];
 const MEDALLION_D = 2.65; // world diameter of the emblem (hero-logo SCALE x rim radius x 2)
 const CTA_PHI = 0.42; // final CTA: 3/4 view, face turned toward the copy on the left
+// Portrait CTA: the emblem sits on the optical axis, so 0.42 is a true 3/4 there and the field mirrors the
+// grey card behind the camera (from ~0.45 up). Desktop's off-axis pan cancels most of the turn (~0.06 rad
+// seen); 0.16 keeps the scroll-linked turn plus the emblem's sway below that.
+const CTA_PHI_PORTRAIT = 0.16;
 const CTA_Y = -0.12; // emblem centre height (hero-logo BASE_Y)
 const smooth = (t) => t * t * (3 - 2 * t);
 function pose(p) {
@@ -117,18 +121,22 @@ export function createRenderer(canvas, { dpr, mobile }) {
   // story orbit state is left untouched and picks up where it was on the way back up.
   function frameCta({ x, y, size }, reducedMotion) {
     const r = MEDALLION_D / (2 * TAN_HALF_FOV * size);
-    const phi = CTA_PHI - (reducedMotion ? 0 : y * 0.2); // slow scroll-linked turn as it rises in
+    const phi = (camera.aspect < 1 ? CTA_PHI_PORTRAIT : CTA_PHI) - (reducedMotion ? 0 : y * 0.2); // slow scroll-linked turn as it rises in
     const halfH = r * TAN_HALF_FOV, halfW = halfH * camera.aspect;
     // pure pan (camera and target move together) so the angle and reflections match wherever it sits
     const px = -x * halfW, py = -y * halfH;
     const rx = Math.cos(phi), rz = -Math.sin(phi);
-    camera.position.set(r * Math.sin(phi) + rx * px, CTA_Y + r * 0.1 + py, r * Math.cos(phi) + rz * px);
+    // Portrait: the slot sits above centre, and a vertical pan dropped the camera below the emblem, so the
+    // relief mirrored the dark floor; tilt instead (camera stays slightly above, like desktop).
+    const camY = CTA_Y + r * 0.1 + (camera.aspect < 1 ? 0 : py);
+    camera.position.set(r * Math.sin(phi) + rx * px, camY, r * Math.cos(phi) + rz * px);
     look.set(rx * px, CTA_Y + py, rz * px);
     camera.lookAt(look);
     lastTime = performance.now();
   }
 
-  function updateCamera(progress, { reducedMotion = false, mobile: isMobile = mobile, cta = null } = {}) {
+  // band = { top, bottom }: free strip above the hero headline (fractions of viewport height, main.js).
+  function updateCamera(progress, { reducedMotion = false, mobile: isMobile = mobile, cta = null, band = null } = {}) {
     if (cta) return frameCta(cta, reducedMotion);
     const t = pose(progress);
     let lookY = -0.15;
@@ -142,6 +150,22 @@ export function createRenderer(canvas, { dpr, mobile }) {
       t.y *= fit; // same viewing angles as desktop, just farther (keeps the reflections/lighting identical)
       t.shift *= 0.2;
       lookY -= 2 * t.radius * TAN_HALF_FOV * 0.2;
+      // Hero hold on portrait: fit the emblem into the strip between the nav and the headline (blends out
+      // over the move to slide 1). As big as the strip allows, capped so the ring never exceeds the width.
+      const w = band ? 1 - smooth(Math.min(1, Math.max(0, (progress - KEYS[1][0]) / (KEYS[2][0] - KEYS[1][0])))) : 0;
+      if (w > 0) {
+        const size = (band.bottom - band.top) * 0.86; // diameter / viewport height, leaves a gap over the title
+        const yc = 1 - (band.top + band.bottom); // strip centre in NDC
+        const rH = Math.max(MEDALLION_D / (2 * TAN_HALF_FOV * size), MEDALLION_D / (2 * TAN_HALF_FOV * camera.aspect * 0.94));
+        const r = t.radius + (rH - t.radius) * w;
+        t.y *= r / t.radius;
+        t.radius = r;
+        // look target that puts the emblem centre (y = CTA_Y) at NDC yc, exact for a level orbit
+        const down = Math.atan((t.y - CTA_Y) / r) + Math.atan(yc * TAN_HALF_FOV);
+        const heroLook = t.y - r * Math.tan(down);
+        lookY = -0.15 - 2 * r * TAN_HALF_FOV * 0.2;
+        lookY += (heroLook - lookY) * w;
+      }
     }
     const now = performance.now();
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.25) : 1 / 60;

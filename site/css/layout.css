@@ -118,6 +118,10 @@ html.js .story { height: var(--story-height); }
   overflow: clip;
 }
 html:not(.js) .story__stage { position: relative; min-height: 100vh; height: auto; }
+/* Hero copy taller than the screen (large text zoom): main.js sets --stage-h; the stage sticks by its
+   bottom edge, so scrolling first reveals the rest of the copy, then the story runs as usual. */
+html.js.hero-tall .story__stage { height: var(--stage-h); top: calc(100vh - var(--stage-h)); top: calc(100svh - var(--stage-h)); }
+html.js.hero-tall .slide { bottom: 28px; } /* fixed, so main.js can size the stage (a % bottom would grow with it) */
 
 /* Section shell: transparent, so the dimmed wave world and grid lines run behind the whole page.
    Legibility comes from the 40% canvas plus a soft dark veil; glow pools add warmth per section. */

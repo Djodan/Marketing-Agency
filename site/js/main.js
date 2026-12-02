@@ -53,14 +53,39 @@ function measureSlot() {
   slot = { cx: left + mark.offsetWidth / 2, cy: top + mark.offsetHeight / 2, size: mark.offsetHeight };
   needsRender = true;
 }
-measureSlot();
+
+// Hero layout (resize / ResizeObserver only): the free strip between the nav and the headline, which the
+// portrait camera fits the emblem into, and the tall-hero case (e.g. 200% text zoom on a phone): when the
+// bottom-pinned copy is taller than the stage below the nav, the stage grows and sticks by its bottom
+// edge, so the page scrolls the copy up from under the nav instead of the headline sliding beneath it.
+const stageEl = document.querySelector('.story__stage');
+const heroSlide = document.querySelector('.slide--hero');
+const navEl = document.querySelector('.site-nav');
+let band = null;
+function measureHero() {
+  if (!stageEl || !heroSlide) return;
+  const h = window.innerHeight, navH = navEl ? navEl.offsetHeight : 0;
+  // natural .slide bottom gap (hero.css: 28px on phones, 12% above); under hero-tall it is a fixed 28px
+  const gap = matchMedia('(max-width: 767px)').matches ? 28 : 0.12 * h;
+  const tall = heroSlide.offsetHeight + navH + 24 + gap > h;
+  const need = Math.max(h, heroSlide.offsetHeight + navH + 24 + 28);
+  root.classList.toggle('hero-tall', tall);
+  stageEl.style.setProperty('--stage-h', tall ? `${Math.ceil(need)}px` : '');
+  const title = heroSlide.querySelector('.slide-title');
+  const titleTop = heroSlide.offsetTop + (title ? title.offsetTop : 0);
+  band = !tall && titleTop > navH ? { top: navH / h, bottom: titleTop / h } : null;
+  needsRender = true;
+}
+const measure = () => { measureHero(); measureSlot(); };
+measure();
 if ('ResizeObserver' in window) {
-  const ro = new ResizeObserver(measureSlot);
+  const ro = new ResizeObserver(measure);
   ro.observe(document.body);
   if (mark) ro.observe(mark);
+  if (heroSlide) ro.observe(heroSlide);
 }
-window.addEventListener('load', measureSlot, { once: true });
-document.fonts?.ready.then(measureSlot);
+window.addEventListener('load', measure, { once: true });
+document.fonts?.ready.then(measure);
 
 async function initScene() {
   if (!env.webgl) throw new Error('WebGL unavailable');
@@ -82,7 +107,7 @@ async function initScene() {
 function resize() {
   if (!stage) return;
   const w = window.innerWidth, h = window.innerHeight;
-  measureSlot();
+  measure();
   stage.setSize(w, h);
   stage.bg.setSize(w, h);
   needsRender = true;
@@ -124,7 +149,7 @@ function frame(now) {
 
   // The full 360 orbit plays across the story; the bronze -> sapphire palette over the whole page (template).
   const progress = env.reducedMotion ? 0 : s.story;
-  stage.updateCamera(progress, { reducedMotion: env.reducedMotion, mobile: env.mobile, cta });
+  stage.updateCamera(progress, { reducedMotion: env.reducedMotion, mobile: env.mobile, cta, band });
   stage.bg.update({ time: elapsed, progress, palette: s.progress, pointerX: pointer.x, pointerY: pointer.y });
   stage.sparks?.update({ dt, time: elapsed, velocity: s.velocity });
   stage.logo.update({ time: elapsed, dt, pointerX: pointer.x, pointerY: pointer.y, progress, reducedMotion: env.reducedMotion });

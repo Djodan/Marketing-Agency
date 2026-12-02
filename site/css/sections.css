@@ -315,6 +315,10 @@ html.webgl-ready .cta-final::after {
   pointer-events: none;
 }
 @media (max-width: 899px) {
+  /* stacked: the emblem sits at the top of the section, where the seam veil and the top-left glow pool
+     would wash its field grey-brown; keep the veil to a thin seam and drop the pool */
+  html.webgl-ready .section--cta { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0) 8%); }
+  html.webgl-ready .section--cta::before { display: none; }
   html.webgl-ready .cta-final::after { /* stacked: behind the copy rows only, starting below the emblem */
     grid-column: 1; grid-row: 2 / -1; inset: 0 -30% -25%;
     background: radial-gradient(closest-side, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.45) 55%, rgba(0, 0, 0, 0));
