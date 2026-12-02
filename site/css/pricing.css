@@ -97,6 +97,7 @@
   line-height: 1.5;
 }
 .plan__summary { margin-top: 20px; color: var(--c-text); font-size: 0.9375rem; }
+.plan__summary, .plan__features li { overflow-wrap: anywhere; text-wrap: pretty; }
 .plan__setup {
   margin-top: 16px;
   padding-top: 16px;

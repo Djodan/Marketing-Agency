@@ -22,6 +22,14 @@ export function createStory(doc) {
   const fills = [...doc.querySelectorAll('.story-dash-fill')];
   const dots = [...doc.querySelectorAll('.grid-overlay .grid-dot')];
   const bar = doc.querySelector('.scroll-progress__bar');
+  const hint = doc.querySelector('.story__hint');
+  const dashes = doc.querySelector('.story-dashes');
+  // Inactive slides stay in the a11y tree (readable) but their CTAs must not take focus.
+  const setActive = (el, on) => {
+    el.classList.toggle('is-active', on);
+    el.querySelector('.slide-actions')?.toggleAttribute('inert', !on);
+  };
+  for (const el of slides) setActive(el, el.classList.contains('is-active'));
 
   // One-time inline setup so the scale/translate transforms work whatever the stylesheet says.
   for (const f of fills) Object.assign(f.style, { height: '100%', transformOrigin: '50% 0', transform: 'scaleY(0)' });
@@ -39,12 +47,12 @@ export function createStory(doc) {
     new Set(dots.map((d) => d.parentElement)).forEach((l) => ro.observe(l));
   } else window.addEventListener('resize', measure, { passive: true });
 
-  let active = -2, lastFill = fills.map(() => -1), lastBar = -1;
+  let active = -2, lastFill = fills.map(() => -1), lastBar = -1, hintHidden = null, lastDashOp = -1;
 
   function update(state) {
     const idx = activeSlide(state.story);
     if (idx !== active) {
-      for (const el of slides) el.classList.toggle('is-active', Number(el.dataset.slide) === idx);
+      for (const el of slides) setActive(el, Number(el.dataset.slide) === idx);
       active = idx;
     }
 
@@ -63,6 +71,12 @@ export function createStory(doc) {
     }
 
     if (bar && p !== lastBar) { bar.style.transform = `scaleX(${p})`; lastBar = p; }
+
+    const hide = state.story > 0.04;
+    if (hint && hide !== hintHidden) { hint.classList.toggle('is-hidden', hide); hintHidden = hide; }
+
+    const op = Math.round((1 - state.pastStory) * 100) / 100;
+    if (dashes && op !== lastDashOp) { dashes.style.opacity = op; lastDashOp = op; }
   }
 
   return { update };

@@ -30,6 +30,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,500&display=swap">
+  <link rel="modulepreload" href="https://unpkg.com/three@0.160.0/build/three.module.js" crossorigin>
   <link rel="preload" as="image" href="assets/logos/Transparent No Words.png">
 
   <link rel="stylesheet" href="css/tokens.css">
@@ -42,7 +44,11 @@
   <link rel="stylesheet" href="css/cursor.css">
   <link rel="stylesheet" href="css/motion.css">
 
-  <script>document.documentElement.classList.add('js');</script>
+  <script>
+    // If our own modules fail to load, fall back to the no-JS layout instead of an empty 520vh story.
+    document.documentElement.classList.add('js');
+    setTimeout(function () { var c = document.documentElement.classList; if (!c.contains('app-ready')) c.remove('js'); }, 4000);
+  </script>
   <script type="importmap">
   {
     "imports": {

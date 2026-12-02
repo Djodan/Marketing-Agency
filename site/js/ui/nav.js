@@ -7,10 +7,16 @@ export function initNav(headerEl) {
   const links = [...headerEl.querySelectorAll('.nav-link')];
 
   // Mobile menu
+  const label = toggle?.querySelector('.site-nav__toggle-label');
+  const behind = document.querySelectorAll('.skip-link, main#main, footer.site-footer');
   const setOpen = (open) => {
     headerEl.classList.toggle('is-open', open);
     toggle?.setAttribute('aria-expanded', String(open));
+    if (label) label.textContent = open ? 'Close' : 'Menu';
+    for (const el of behind) el.inert = open; // keep focus inside the full-screen panel
   };
+  // Panel only exists below 768px (nav.css); close it when the viewport grows so inert never sticks.
+  window.matchMedia('(max-width: 767px)').addEventListener('change', (e) => { if (!e.matches) setOpen(false); });
   toggle?.addEventListener('click', () => setOpen(!headerEl.classList.contains('is-open')));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && headerEl.classList.contains('is-open')) { setOpen(false); toggle?.focus(); }
@@ -35,7 +41,7 @@ export function initNav(headerEl) {
     for (const a of links) {
       const on = a.getAttribute('href') === `#${id}`;
       a.classList.toggle('is-current', on);
-      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
     }
   };
   const io = new IntersectionObserver((entries) => {

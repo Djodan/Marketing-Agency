@@ -23,6 +23,7 @@ body {
   letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: clip; /* safety net only; components wrap on their own */
 }
 
 img, svg, canvas { display: block; max-width: 100%; }

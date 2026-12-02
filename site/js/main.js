@@ -15,6 +15,7 @@ const env = detectEnv();
 root.classList.toggle('reduced-motion', env.reducedMotion);
 root.classList.toggle('touch', env.touch);
 
+root.classList.add('js'); // re-add in case the inline 4s fallback removed it on a slow load
 renderSections(document);
 for (const a of document.querySelectorAll('[data-cta]')) a.href = BOOKING_URL;
 for (const el of document.querySelectorAll('[data-year]')) el.textContent = new Date().getFullYear();
@@ -25,12 +26,14 @@ if (!env.touch && !env.reducedMotion) initCursor();
 
 const scroll = createScrollController({ story: document.getElementById('story'), reducedMotion: env.reducedMotion });
 const story = createStory(document);
+root.classList.add('app-ready');
 const pointer = createPointer({ enabled: !env.touch && !env.reducedMotion });
 const canvas = document.getElementById('webgl');
 
 let stage = null; // { renderer, scene, camera, setSize, updateCamera, bg, sparks, logo }
 let lastOpacity = -1;
 let needsRender = true;
+let frozen = false; // below the story the dimmed canvas keeps its last frame
 
 async function initScene() {
   if (!env.webgl) throw new Error('WebGL unavailable');
@@ -69,11 +72,13 @@ function frame(now) {
   pointer.update(dt);
 
   // Dim the 3D stage once the reader is past the story, so section text stays readable.
-  const opacity = Math.round((1 - 0.72 * s.pastStory) * 100) / 100;
+  const opacity = Math.round((1 - 0.88 * s.pastStory) * 100) / 100;
   if (opacity !== lastOpacity) { canvas.style.opacity = opacity; lastOpacity = opacity; }
 
   if (!stage) return;
   if (env.reducedMotion && !needsRender) return; // static composed hero: render only on resize
+  if (s.pastStory >= 1 && frozen && !needsRender) return;
+  frozen = s.pastStory >= 1;
 
   const progress = env.reducedMotion ? 0 : s.progress;
   stage.updateCamera(progress, { reducedMotion: env.reducedMotion, mobile: env.mobile });

@@ -1,5 +1,5 @@
 /* Design tokens. Every other stylesheet uses these variables; change the look here. */
-@import url('https://fonts.googleapis.com/css2?family=Italiana&family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,500&display=swap');
+/* Fonts (Italiana, Outfit, Playfair Display) are loaded by a <link> in index.html. */
 
 :root {
   /* Color */

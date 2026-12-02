@@ -50,6 +50,7 @@ html:not(.js) .slide--hero { position: absolute; }
   font-weight: 300;
   line-height: var(--lh-body);
   letter-spacing: 0.5px;
+  text-wrap: pretty;
   color: var(--c-text);
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6);
 }
@@ -78,6 +79,10 @@ html:not(.js) .slide--hero { position: absolute; }
   text-align: right;
 }
 .slide--2 .slide-title { white-space: nowrap; }
+/* Left-column slides stay clear of the emblem ring at its widest */
+@media (min-width: 1100px) {
+  .slide--1 .slide-title, .slide--3 .slide-title { font-size: min(var(--fs-slide), 13vh, 5.6vw); }
+}
 .slide--2 .slide-desc { width: max(calc(25vw - var(--gutter)), 22rem); margin-left: auto; text-align: left; }
 
 /* Soft floor scrim so slide text stays legible where it crosses the emblem or bright shader crests */
@@ -94,13 +99,11 @@ html:not(.js) .slide--hero { position: absolute; }
 .slide-title .word { display: inline-block; white-space: nowrap; }
 .slide-title .char { display: inline-block; }
 
-html.js .slide { visibility: hidden; transition: visibility 0s linear 1.2s; }
-html.js .slide.is-active { visibility: visible; transition-delay: 0s; }
 
 html.js .slide-title .char {
   opacity: 0;
   transform: translateY(50px);
-  filter: blur(12px);
+  filter: blur(8px);
   transition: opacity var(--dur-reveal) var(--ease-out),
               transform var(--dur-reveal) var(--ease-out),
               filter var(--dur-reveal) var(--ease-out);
@@ -122,6 +125,14 @@ html.js .slide.is-active .slide-actions {
 }
 html.js .slide.is-active .slide-actions { transition-delay: 0.55s; }
 
+/* Exit: quick, no stagger (the stagger is for the way in only) */
+html.js .slide:not(.is-active) .slide-title .char,
+html.js .slide:not(.is-active) .slide-desc,
+html.js .slide:not(.is-active) .slide-actions {
+  transition-duration: 0.45s;
+  transition-delay: 0s;
+}
+
 /* Scroll cue */
 .story__hint {
   position: absolute;
@@ -138,7 +149,9 @@ html.js .slide.is-active .slide-actions { transition-delay: 0.55s; }
   text-transform: uppercase;
   user-select: none;
   pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out);
 }
+.story__hint.is-hidden { opacity: 0; }
 .story__hint::after {
   content: "";
   width: 1px; height: 36px;
@@ -172,6 +185,7 @@ html:not(.js) .story__hint { display: none; }
   .slide-actions { margin-top: 20px; gap: 10px; }
   .slide-actions .btn { flex: 1 1 auto; }
   .story__hint { display: none; }
+  html.js .slide-title .char { filter: none; } /* opacity + transform only on phones */
   .hero-fallback { top: 27%; left: 50%; width: min(66vw, 300px); }
   html.no-webgl .story__stage,
   html:not(.js) .story__stage {

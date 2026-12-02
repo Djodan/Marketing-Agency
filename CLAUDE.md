@@ -43,7 +43,7 @@ Never add testimonials, stats, client names, results, addresses, emails or phone
 - `section#story.story` is `var(--story-height)` tall (520vh desktop, 340vh mobile; only when `html.js`, else 100vh).
   Inside it, `.story__stage` is `position: sticky; top: 0; height: 100vh` and holds the slides.
 - After the story, normal-flow sections: `#services`, `#pricing`, `#how`, `#book`, then `footer.site-footer`.
-  main.js fades the canvas to opacity 0.28 over the first viewport after the story.
+  main.js fades the canvas to opacity 0.12 over the first viewport after the story.
 
 ### Root state classes (on `<html>`)
 `js` (inline script), `reduced-motion`, `touch`, `has-cursor` (cursor.js, only when the custom cursor runs),

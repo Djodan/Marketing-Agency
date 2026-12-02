@@ -14,6 +14,7 @@
   font-size: var(--fs-lede);
   font-weight: 300;
   color: var(--c-text);
+  text-wrap: pretty;
 }
 
 /* Services: three cumulative layers. Columns step down so each tier reads as built on the last. */
@@ -22,15 +23,14 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
 }
-.service-group {
-  padding: 28px 32px 0;
-  border-top: 1px solid var(--c-line-strong);
-}
+.service-group { padding: 0 32px; }
 .service-group:first-child { padding-left: 0; }
+.service-group:last-child { padding-right: 0; }
 .service-group + .service-group { border-left: 1px solid var(--c-line); }
 .service-group[data-tier="2"] { margin-top: 48px; }
 .service-group[data-tier="3"] { margin-top: 96px; }
-.service-group__head { margin-bottom: 20px; }
+/* Gold rule on the head (content width) so it lines up with the item rules below */
+.service-group__head { margin-bottom: 20px; padding-top: 28px; border-top: 1px solid var(--c-line-strong); }
 .service-group__title {
   font-family: var(--f-display);
   font-size: clamp(1.6rem, 2.4vw, 2.1rem);
@@ -52,6 +52,7 @@
 .service-item:last-child { border-bottom: 0; }
 .service-item__name { color: var(--c-cream); font-weight: 400; }
 .service-item__detail { color: var(--c-muted); font-size: var(--fs-small); }
+.service-item__name, .service-item__detail, .service-group__title { overflow-wrap: anywhere; }
 
 @media (max-width: 1023px) {
   .services-grid { grid-template-columns: 1fr; }
@@ -64,8 +65,10 @@
     margin-top: 0;
     padding: 32px 0;
     border-left: 0;
+    border-top: 1px solid var(--c-line);
   }
-  .service-group + .service-group { border-top-color: var(--c-line); }
+  .service-group:first-child { border-top-color: var(--c-line-strong); }
+  .service-group__head { padding-top: 0; border-top: 0; }
   .service-item:first-child { padding-top: 0; }
 }
 @media (max-width: 639px) {
@@ -101,7 +104,7 @@
   line-height: 1.35;
   margin-bottom: 10px;
 }
-.step__body { color: var(--c-muted); font-size: 0.9375rem; }
+.step__body { color: var(--c-muted); font-size: 0.9375rem; text-wrap: pretty; }
 
 @media (max-width: 1023px) {
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 40px; }
@@ -113,7 +116,7 @@
 }
 
 /* Final CTA */
-.section--cta { background: var(--c-black); }
+.section--cta { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 0, var(--c-black) min(var(--section-pad), 160px)); }
 .section--cta .section__inner { position: relative; }
 .section--cta .section__inner::before {
   content: "";

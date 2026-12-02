@@ -51,7 +51,7 @@ export const serviceGroups = [
       { name: 'Paid ads on Meta and Google', detail: 'Set up and managed by AI' },
       { name: 'AI ad creative and testing', detail: '' },
       { name: 'AI calls to old and missed leads', detail: '' },
-      { name: 'Weekly results report', detail: 'Monthly report on Tiers 1 and 2' },
+      { name: 'Weekly results report', detail: 'Monthly on Tiers 1 and 2' },
       { name: 'Priority support', detail: '' },
     ],
   },
