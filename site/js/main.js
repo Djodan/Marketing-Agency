@@ -67,7 +67,7 @@ function resize() {
 let last = performance.now(), elapsed = 0, rafId = 0;
 function frame(now) {
   rafId = requestAnimationFrame(frame);
-  const dt = Math.min((now - last) / 1000, 0.1);
+  const dt = Math.min((now - last) / 1000, 0.25); // high enough that smoothing still settles at a few fps
   last = now;
   if (!env.reducedMotion) elapsed += dt;
 

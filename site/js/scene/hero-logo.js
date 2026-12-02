@@ -21,10 +21,10 @@ export async function createHeroLogo(scene, { textureUrl, mobile = false } = {})
   // patinated metal; the polished relief is brighter gold so the mark pops off the field.
   const bronze = new THREE.MeshPhysicalMaterial({
     vertexColors: true, metalness: 1, roughness: 0.5, roughnessMap: noise, bumpMap: noise, bumpScale: 0.6,
-    clearcoat: 0.85, clearcoatRoughness: 0.14,
+    clearcoat: 0.6, clearcoatRoughness: 0.14,
   });
   const gold = new THREE.MeshPhysicalMaterial({
-    color: '#dba650', metalness: 1, roughness: 0.42, roughnessMap: noise,
+    color: '#d6a95e', metalness: 1, roughness: 0.3, roughnessMap: noise,
     clearcoat: 0.5, clearcoatRoughness: 0.1, envMapIntensity: 1.1,
   });
 
@@ -80,12 +80,12 @@ function medallionBody(bead, segments) {
   const geo = new THREE.LatheGeometry(prof.map(([r, h]) => new THREE.Vector2(r, h)), segments);
   geo.rotateX(Math.PI / 2); // lathe axis y -> z (height becomes +z = front)
 
-  // Reeding: radial ridges on the edge band, like a coin edge.
-  const pos = geo.attributes.position, RIDGES = segments / 6;
+  // Reeding: fine, shallow radial ridges on the edge band (coarse ones read as a gear edge-on).
+  const pos = geo.attributes.position, RIDGES = segments / 4;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), r = Math.hypot(x, y);
     if (r > 1.141 && Math.abs(z) < 0.195) {
-      const k = 1 + (0.012 * (0.5 + 0.5 * Math.cos(Math.atan2(y, x) * RIDGES))) / r;
+      const k = 1 + (0.0018 * (0.5 + 0.5 * Math.cos(Math.atan2(y, x) * RIDGES))) / r;
       pos.setXY(i, x * k, y * k);
     }
   }
@@ -98,9 +98,10 @@ function medallionBody(bead, segments) {
     nor.setXYZ(i, v.x, v.y, v.z); nor.setXYZ(b, v.x, v.y, v.z);
   }
 
-  // Colour: deep bronze field, warmer gold on the rim and bead (worn high points), darker edge.
+  // Colour: deep neutral bronze (brown-olive, near black) field and edge; the rim and bead are a muted
+  // old gold. Contrast comes from the speculars, not from a saturated albedo.
   const col = new Float32Array(pos.count * 3), c = new THREE.Color();
-  const FIELD_C = new THREE.Color('#4c2d12'), RIM_C = new THREE.Color('#b8823c'), EDGE_C = new THREE.Color('#6e4419');
+  const FIELD_C = new THREE.Color('#2d2416'), RIM_C = new THREE.Color('#a98650'), EDGE_C = new THREE.Color('#3c3020');
   for (let i = 0; i < pos.count; i++) {
     const r = Math.hypot(pos.getX(i), pos.getY(i)), z = Math.abs(pos.getZ(i));
     if (r < 0.88) c.copy(FIELD_C).lerp(RIM_C, Math.max(0, (r - 0.6) / 0.28) * 0.25);

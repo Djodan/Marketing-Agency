@@ -45,6 +45,18 @@ html:not(.js) .slide--hero { position: absolute; }
   text-shadow: 0 2px 28px rgba(0, 0, 0, 0.6); /* titles cross the emblem's bright rim */
 }
 .slide--hero .slide-title { font-size: min(var(--fs-hero), 16vh); }
+/* Dark pool behind the hero copy: the headline always sits on shadow, even where the emblem's rim
+   or a shader crest passes behind it. Fades with the slide (opacity only). */
+.slide--hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -30% -10% -20% -20%;
+  background: radial-gradient(ellipse 60% 60% at 30% 55%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 75%);
+  pointer-events: none;
+  transition: opacity var(--dur-reveal) var(--ease-out);
+}
+html.js .slide--hero:not(.is-active)::before { opacity: 0; }
 
 .slide-desc {
   font-size: 1rem;

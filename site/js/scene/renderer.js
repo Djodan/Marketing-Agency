@@ -10,12 +10,14 @@ const TAU = Math.PI * 2;
 // visible width (+ = emblem left of centre)]. Pairs of keys per slide give a slow drift while the
 // text reads; the gaps between slides are the sweeping moves.
 const KEYS = [
-  [0.00, 0.00, 3.35, 0.25, -0.21], // hero: wide-ish, emblem right of the headline, bleeding off the bottom
-  [0.14, 0.16, 3.2, 0.32, -0.22],
-  [0.29, 0.95, 2.6, 1.15, -0.25], // slide 1 (text left): high three-quarter close pass, edge and rim catch the key
-  [0.44, 1.3, 2.5, 0.95, -0.26],
-  [0.56, TAU / 2 + 0.55, 2.95, -0.55, 0.23], // slide 2 (text right): low pass round the back face
-  [0.71, TAU / 2 + 0.9, 2.8, -0.35, 0.24],
+  [0.00, 0.00, 3.9, 0.25, -0.29], // hero: emblem in the right half, clear of the headline column
+  [0.14, 0.2, 3.7, 0.32, -0.28],
+  // Holds stay at a 3/4 angle (phi <= ~0.85 rad off a face) so the relief always reads; the edge-on
+  // moments only happen inside the moves between slides.
+  [0.29, 0.62, 2.7, 1.05, -0.25], // slide 1 (text left): high three-quarter close pass, rim catches the key
+  [0.44, 0.85, 2.6, 0.9, -0.26],
+  [0.56, TAU / 2 + 0.5, 2.95, -0.55, 0.23], // slide 2 (text right): low pass round the back face
+  [0.71, TAU / 2 + 0.75, 2.8, -0.35, 0.24],
   [0.84, TAU - 0.42, 2.35, 0.2, -0.06], // slide 3 (text left): close front pass, emblem fills the frame
   [1.00, TAU - 0.12, 2.45, 0.15, -0.08],
 ];
@@ -39,14 +41,15 @@ function studioEnvironment(renderer) {
     m.lookAt(0, 0, 0);
     env.add(m);
   };
-  panel(5, 3, [5, 6, 4], '#ffd29a', 5); // warm key softbox, high front right
-  panel(0.35, 8, [6, 0, -1.5], '#fff4e6', 10); // hard white strip, right
+  panel(5, 3, [5, 6, 4], '#ffe8cc', 5); // warm key softbox, high front right
+  panel(0.3, 8, [6, 0, -1.5], '#fff4e6', 6); // hard white strip, right (brighter blows the back face out to white on the slide 2 pass)
   panel(7, 0.3, [0, 4.5, 5], '#ffe9c8', 4); // thin overhead strip: the streak across the face
-  panel(5, 2.6, [2.5, 2.2, 6.5], '#ffc477', 1.4); // broad warm card behind the camera: faces seen head-on glow gold
-  panel(1.2, 5, [-4, 0.5, 5.5], '#ffe2b8', 3); // narrow card front left: a second highlight band on the relief
+  panel(5, 2.6, [2.5, 2.2, 6.5], '#f2dcc0', 0.7); // broad soft card behind the camera: head-on faces get a neutral sheen, not orange
+  panel(1.2, 5, [-4, 0.5, 5.5], '#fff1de', 3); // narrow card front left: a second highlight band on the relief
   panel(0.5, 8, [-6, 1, -3], '#6f9cff', 9); // sapphire rim strip, back left
-  panel(3, 3, [-5, -2, 4], '#ffb36b', 0.6); // dim warm bounce, low left
-  panel(12, 12, [0, -7, 0], '#2a1608', 0.35); // floor glow
+  panel(0.3, 6, [-5.5, -1, 3], '#8fb0ff', 2.5); // faint cool strip front left: sapphire glints on the rim from the front too
+  panel(3, 3, [-5, -2, 4], '#d9b48a', 0.5); // dim warm bounce, low left
+  panel(12, 12, [0, -7, 0], '#1c140c', 0.35); // floor glow
   const pmrem = new THREE.PMREMGenerator(renderer);
   const tex = pmrem.fromScene(env, 0.02).texture;
   pmrem.dispose();
@@ -78,16 +81,16 @@ export function createRenderer(canvas, { dpr, mobile }) {
   // Chiaroscuro rig, no shadow maps (nothing for the emblem to cast onto): strong warm key,
   // cool sapphire rim from behind (ties in the shader palette), faint warm fill from below.
   scene.add(new THREE.AmbientLight('#ffffff', 0.04));
-  const key = new THREE.SpotLight('#ffd9a6', 160.0, 0, Math.PI / 4, 0.8);
+  const key = new THREE.SpotLight('#ffeedd', 160.0, 0, Math.PI / 4, 0.8);
   key.position.set(4, 6, 3.5);
   scene.add(key);
-  const rim = new THREE.DirectionalLight('#7fa6ff', 9.0);
+  const rim = new THREE.DirectionalLight('#7fa6ff', 4.5); // sits near the slide 2 camera azimuth: stronger washes the flat back field white
   rim.position.set(-5, 2.5, -4);
   scene.add(rim);
-  const rim2 = new THREE.DirectionalLight('#9bb8ff', 4.0); // opposite rim so the back passes get an edge too
+  const rim2 = new THREE.DirectionalLight('#9bb8ff', 2.5); // opposite rim so the back passes get an edge too
   rim2.position.set(5, 1, -5);
   scene.add(rim2);
-  const fill = new THREE.DirectionalLight('#ffb06b', 0.6);
+  const fill = new THREE.DirectionalLight('#c9a27a', 0.5);
   fill.position.set(-2, -4, 3);
   scene.add(fill);
 
@@ -110,11 +113,12 @@ export function createRenderer(canvas, { dpr, mobile }) {
       // passes), keep it near centre and lift it into the upper part, above the bottom-pinned copy.
       const fit = Math.min(1.8, Math.max(1, 0.7 / camera.aspect));
       t.radius *= fit;
+      t.y *= fit; // same viewing angles as desktop, just farther (keeps the reflections/lighting identical)
       t.shift *= 0.2;
-      lookY -= 2 * t.radius * TAN_HALF_FOV * 0.17;
+      lookY -= 2 * t.radius * TAN_HALF_FOV * 0.2;
     }
     const now = performance.now();
-    const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 1 / 60;
+    const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.25) : 1 / 60;
     lastTime = now;
     // first frame: start at the pose, no fly-in
     const k = reducedMotion || first ? 1 : 1 - Math.pow(1 - LERP_PER_FRAME, dt * 60);

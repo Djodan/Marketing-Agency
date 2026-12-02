@@ -2,7 +2,7 @@
 // Composite-only writes (transform/opacity via class), each only when its rounded value changes.
 import { clamp01 } from './scroll-controller.js';
 
-// Contract ranges on state.story; the gaps between them show no slide (template behaviour).
+// Contract ranges on story progress; the short gaps between them show no slide (exit/enter beat).
 const RANGES = [[-Infinity, 0.2], [0.25, 0.47], [0.52, 0.74], [0.79, Infinity]];
 export const activeSlide = (s) => RANGES.findIndex(([a, b], i) => (i === 0 ? s < b : i === 3 ? s > a : s >= a && s <= b));
 export const dashFill = (s, i) => clamp01((s - i * 0.25) / 0.25);
@@ -50,7 +50,9 @@ export function createStory(doc) {
   let active = -2, lastFill = fills.map(() => -1), lastBar = -1, hintHidden = null, lastDashOp = -1;
 
   function update(state) {
-    const idx = activeSlide(state.story);
+    // Text follows the scroll target, not the smoothed value: the camera may glide, the copy must not
+    // lag into a gap (slow frames make the smoothed value trail far behind where the reader stopped).
+    const idx = activeSlide(state.storyTarget);
     if (idx !== active) {
       for (const el of slides) setActive(el, Number(el.dataset.slide) === idx);
       active = idx;
