@@ -49,10 +49,10 @@ const names = ['MODELS', 'GROUPS', 'CHECK', 'CROSS', 'COST_GROUPS', 'BUDGET', 'M
 const data = Object.fromEntries(names.map(n => [n, declared(n)]));
 
 // self-checks: the ported page must still hold the facts CLAUDE.md quotes
-const must = ['$1,000 setup', 'Tier 3 has no trial.', '+ 20% per closed deal', '+ 25% per closed deal', 'Individual services',
-  'Bundling saves money', 'What each plan pays for', '$1,650'];
+const must = ['$1,000 setup', 'Tier 3 has no trial.', '+ running costs, at cost', '$50 prepaid usage balance', 'Individual services',
+  'Bundling saves money', 'What each plan pays for', '$1,650', '$0 + costs'];
 for (const s of must) if (!markup.includes(s)) throw new Error('markup lost: ' + s);
-for (const s of ['Pay Per Close', '$1,750', 'class="switch"']) if (markup.includes(s)) throw new Error('old pricing still in source: ' + s);
+for (const s of ['Pay Per Close', '$1,750', 'class="switch"', 'shared account with shared resources', 'shared trial account', '+ 20% per closed deal', 'You only pay a share of the deals']) if (markup.includes(s)) throw new Error('old pricing still in source: ' + s);
 if (Object.keys(data.MODELS).join() !== 'std') throw new Error('models changed: ' + Object.keys(data.MODELS));
 if (data.MODELS.std.prices.join() !== '$750,$1,250,$1,650') throw new Error('std prices changed');
 if (data.MODELS.std.plus.some(Boolean)) throw new Error('a plan has a per-deal share again: port the plus line in pricing.js');

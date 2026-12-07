@@ -41,15 +41,15 @@ private AI agent with full access to make any change they want, and the owner st
 |---|---|
 | PageLoader 000->100 (1300 ms easeInOutCubic, slide up) | same; logo + "Mavia Solutions", tagline "AI growth pods for local businesses"; skipped under reduced motion |
 | Header (absolute): brand, center nav (lg), clock chip (md), Menu | logo + "Mavia Solutions" with TAGLINE as a small line under it; nav Home / Services / Pricing / How it works / Contact (anchors); live clock; Menu |
-| Hero: before/after liquid cursor reveal, LUMORA watermark, eyebrow, 3-line H1, rating, 2 CTAs, carousel card, partners, status bar | stock photos (shop counter base, café counter on the brush), "MAVIA" watermark, H1 = TAGLINE in two reveal lines "Your 24/7 / Agent Workforce" + lede "You get your own private AI agent, with full access to make any change you want. You stay in control.", rating -> "Free trial · 1 month on Tiers 1 and 2", CTAs "Book a free strategy call" + "See pricing", **animated layered logo** (see "Logo component"), carousel = Tier 1-3 headline features, partners -> "Your agent works across" (Website, Phone line, CRM, Marketing), status bar "Private · full access" / "In your own private account" |
+| Hero: before/after liquid cursor reveal, LUMORA watermark, eyebrow, 3-line H1, rating, 2 CTAs, carousel card, partners, status bar | stock photos (shop counter base, cafÃ© counter on the brush), "MAVIA" watermark, H1 = TAGLINE in two reveal lines "Your 24/7 / Agent Workforce" + lede "You get your own private AI agent, with full access to make any change you want. You stay in control.", rating -> "Free trial Â· 1 month on Tiers 1 and 2", CTAs "Book a free strategy call" + "See pricing", **animated layered logo** (see "Logo component"), carousel = Tier 1-3 headline features, partners -> "Your agent works across" (Website, Phone line, CRM, Marketing), status bar "Private Â· full access" / "In your own private account" |
 | About: globe + statement (word reveal) + socials + "About Us" | faint logo; caption "Meet {AGENT_PRODUCT_NAME}, your private AI agent." (the only product-name mention); statement "Your own private AI agent, with full access to your website, CRM and marketing. You ask for a change, it makes it, and you stay in control."; "One flat monthly fee per plan, with no share of your sales." + "Need just one piece? Each service runs on its own, in your own account, managed by us." + "See pricing" (no socials exist) |
 | CreateBand We / Build / -> / Better | Calls / Leads / -> / Deals |
 | Portfolio: 4 black cards | `#pods` "Three tiers, one system": Tier 1-3 + Free trial cards with stock photos, prices from the pricing data |
 | Services: 4 hover-fill rows | `#services` 5 rows = pricing-page features + their detail line |
 | (new) | `#pricing` = the ported Pod Pricing Plans page (see below) |
 | (new) | `#how` "How it works": 4 steps (trial, setup and "One flat monthly fee" text quoted from the pricing page; step 3 "Your agent gets to work" = positioning) + click-to-load placeholder YouTube video |
-| Stats black panel, scroll count-up | "By the numbers": $750/mo (Tier 1), 1 month (trial), 90 days (CRM tracking), 0% (ad-spend markup) — all printed on the pricing page |
-| Footer: CTA, columns, legal, watermark | `#contact`: TAGLINE "Your 24/7 / Agent Workforce" + "Book a free strategy call"; brand block = logo, TAGLINE (gold), short private-agent line; Site / Plans (Managed plans, Individual services, Free trial: they open that pricing tab via `data-pod-view`) / Contact columns; © Mavia Solutions LLC; "MAVIA" watermark. No Privacy/Terms (pages don't exist) |
+| Stats black panel, scroll count-up | "By the numbers": $750/mo (Tier 1), 1 month (trial), 90 days (CRM tracking), 0% (ad-spend markup) â€” all printed on the pricing page |
+| Footer: CTA, columns, legal, watermark | `#contact`: TAGLINE "Your 24/7 / Agent Workforce" + "Book a free strategy call"; brand block = logo, TAGLINE (gold), short private-agent line; Site / Plans (Managed plans, Individual services, Free trial: they open that pricing tab via `data-pod-view`) / Contact columns; Â© Mavia Solutions LLC; "MAVIA" watermark. No Privacy/Terms (pages don't exist) |
 | NavMenu overlay, RequestModal (stub) | same; modal "Book a free strategy call" / "Tell us about your business." / Name, Email, Business; submit sends nothing |
 Lenis 1.3.23 (vendored, importmap -> js/vendor/lenis.mjs; native scroll fallback) driven by GSAP's ticker, GSAP 3.15.1 +
 ScrollTrigger (vendored), Onest 400-700, template rem adaptive grid. No runtime CDN except Google Fonts.
@@ -74,10 +74,9 @@ ScrollTrigger (vendored), Onest 400-700, template rem adaptive grid. No runtime 
   terms (a hit passes only when the term occurs at least as often in the new source) and for strings / $ tokens that exist
   only in the prior page. Round 5: **PASS, 1180 text nodes / cells / links over 4 tabs, 347 distinct strings, 139 number
   tokens, 0 missing; 48 prior-only texts + 30 prior-only tokens, 0 found**; mutation-tested (an altered price and name FAIL).
-- Remaining PPC-looking text (verbatim in the new file, kept, only in `site/data/pricing.js`): the free-trial cards
-  "+ 20% per closed deal" / "+ 25% per closed deal" (TRIAL-T1/T2) and the OuterBox source URL
-  ".../google-ads-management-agency/ppc-management-pricing-fees". The trial's deal share and its "closed deal" definition
-  are trial terms, not the removed Pay Per Close model.
+- Remaining PPC-looking text (verbatim in the source, kept, only in `site/data/pricing.js`): the OuterBox source URL
+  ".../google-ads-management-agency/ppc-management-pricing-fees". Round 6 removed the trial's "+ 20% / + 25% per closed
+  deal" lines, the "closed deal" definition and the shared-account/shared-resources trial wording; those must not reappear.
 - Intentionally not ported (structure/dev artifacts only, no visible text): the `<title>` "Pod Pricing Plans" (the site has
   its own), the original CSS/fonts (Sora/Inter/JetBrains Mono -> Onest) and dark-mode palette, the script code itself
   (ported, not copied), hash routing of the tabs (`#plans`, `#services` etc. became ARIA tabs so they don't clash with site anchors),
@@ -208,9 +207,9 @@ be fetched (Unsplash search/API is blocked from this machine); the photo ids ide
 | File | Unsplash image id |
 |---|---|
 | hero-base.jpg (shop owner taking a card payment) | photo-1556740738-b6a63e27c4df |
-| hero-reveal.jpg (café counter, painted by the cursor) | photo-1556742049-0cfed4f6a45d |
+| hero-reveal.jpg (cafÃ© counter, painted by the cursor) | photo-1556742049-0cfed4f6a45d |
 | pod-tier1.jpg (barber) | photo-1622286342621-4bd786c2447c |
-| pod-tier2.jpg (café interior) | photo-1554118811-1e0d58224f24 |
+| pod-tier2.jpg (cafÃ© interior) | photo-1554118811-1e0d58224f24 |
 | pod-tier3.jpg (contractors on site) | photo-1504307651254-35680f356dfd |
 | pod-trial.jpg (clothing boutique) | photo-1441986300917-64674bd600d8 |
 | video-poster.jpg (restaurant interior) | photo-1517248135467-4c7edcad34c4 |
@@ -229,7 +228,7 @@ be fetched (Unsplash search/API is blocked from this machine); the photo ids ide
 - Root font-size floor of 14px between 641 and ~1260px (template's vw sizes give 9-11px text there), plus type floors
   `--fs-xs: max(.75rem, 12px)` and `--fs-sm: max(.875rem, 13px)` for labels and small body text.
 - `--muted` darkened to #767676 and small grey text alphas raised for 4.5:1 contrast.
-- Header nav "Services ▾" dropdown caret, partner grid, star rating, socials, Privacy/Terms dropped (no content for them).
+- Header nav "Services â–¾" dropdown caret, partner grid, star rating, socials, Privacy/Terms dropped (no content for them).
 - Liquid reveal only on fine pointers (touch drags scroll the page); Lenis, loader and canvas off under reduced motion.
 - Hover springs are CSS transitions with the template's curves, not a JS spring integrator.
 
@@ -319,3 +318,5 @@ only silence low-contrast for the whole file.
   comes from the data ($1,650). No JSON-LD offers existed, so nothing to update there. verify-pricing rewritten (4 tabs, cells,
   links, PPC grep, old-only strings): PASS, 1180 checks, 0 missing; motion-frames 14/14; logo-frames 0 differing px;
   shoot.mjs zero console errors and no overflow on any pricing tab at 1440x900, 768x1024, 390x844; shots in qa/shots-r5/.
+
+- 2026-12-07 v2 round 6: TRIAL TERMS (owner: remove the shared-resource statement). Source replaced again from Documents (`Pod Pricing Planshtml.html`). The managed-plan prices, feature list, Individual services and comparison tables are unchanged. **Removed:** "Trials run on a shared account with shared resources. Paid plans run on your own isolated account."; the trial lede "You only pay a share of the deals we help you close during the trial."; "+ 20% per closed deal" / "+ 25% per closed deal" on TRIAL-T1/T2; the trial "closed deal" definition; "The $1,000 setup fee covers moving everything from the shared trial account to your own isolated account."; justification TRIAL row "$0 + 20-25% / Runs on shared resources for one month. You pay only when we help you close a deal. / Low / Per deal"; a leftover script suffix that appended " per closed deal" to prices. **Replaced with:** lede "You only pay what the tools cost us to run your trial, with no markup and no profit for us. Most trials cost about $5-40 for the month."; both trial cards "+ running costs, at cost"; bullets on running costs (phone number, minutes, texts, emails, AI usage, card fees, passed on at cost), a $50 prepaid usage balance (tops up only if used up; leftover refunded or put toward setup), optional business-texting carrier registration (about $59, then $10/mo); setup fee now "covers moving everything into your own isolated account."; justification TRIAL "$0 + costs / Runs for one month. You pay only the running costs, with no markup. / ~$5-40 / $0". Still in the file (kept): "Plans shared across clients are split 10 ways" (software-plan cost split, not the trial account) and the OuterBox source URL containing "ppc-management-pricing-fees". Site: re-ran `qa/extract-pricing.mjs`; trial pod-card and How-it-works copy re-quoted from the new lede; the stats "90 days / Each lead tracked in your CRM" was only in the removed closed-deal definition, so it is now "$50 / Prepaid usage balance to start the trial". verify-pricing PASS, 1180 checks, 0 missing.

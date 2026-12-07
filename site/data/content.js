@@ -42,7 +42,7 @@ export const pods = [
   {
     img: 'pod-trial.jpg', alt: 'A small clothing boutique with shelves and racks',
     meta: 'Free trial · 1 month', title: 'Free trial',
-    desc: 'Try it for a month with no monthly fee and no setup fee. You only pay a share of the deals we help you close during the trial.',
+    desc: 'Try it for a month with no monthly fee and no setup fee. You only pay what the tools cost us to run your trial, with no markup and no profit for us. Most trials cost about $5–40 for the month.',
     tags: ['Tier 1 services', 'Tier 2 services'],
   },
 ];
@@ -58,7 +58,7 @@ export const services = [
 
 // How it works
 export const steps = [
-  { title: 'Try it for a month', body: 'Try it for a month with no monthly fee and no setup fee. You only pay a share of the deals we help you close during the trial. Tier 3 has no trial.' },
+  { title: 'Try it for a month', body: 'Try it for a month with no monthly fee and no setup fee. You only pay what the tools cost us to run your trial, with no markup and no profit for us. Most trials cost about $5–40 for the month. Tier 3 has no trial.' },
   { title: 'One-time $1,000 setup', body: 'Builds your website, phone line, CRM and automations in your own account and registers your number for business texting.' },
   { title: 'Your agent gets to work', body: 'Your private AI agent has full access to your website, CRM and marketing, and makes the changes you ask for. You stay in control.' },
   { title: 'One flat monthly fee', body: 'One flat monthly fee per plan, with no share of your sales. Need just one piece? Each service runs on its own, in your own account, managed by us.' },
@@ -68,6 +68,6 @@ export const steps = [
 export const stats = [
   { prefix: '$', value: 750, suffix: '/mo', label: 'Tier 1, a flat monthly fee' },
   { value: 1, suffix: ' month', label: 'Free trial on Tiers 1 and 2' },
-  { value: 90, suffix: ' days', label: 'Each lead tracked in your CRM' },
+  { prefix: '$', value: 50, suffix: '', label: 'Prepaid usage balance to start the trial' },
   { value: 0, suffix: '%', label: 'Markup on your ad spend' },
 ];

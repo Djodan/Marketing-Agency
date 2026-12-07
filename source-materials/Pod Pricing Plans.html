@@ -254,17 +254,18 @@ details[open] .chev { transform: rotate(180deg); }
     <div>
       <div class="eyebrow">Free trial · 1 month</div>
       <h2 id="trial-h">Try it for a month with no monthly fee and no setup fee</h2>
-      <p class="lede" style="color:inherit">You only pay a share of the deals we help you close during the trial.</p>
+      <p class="lede" style="color:inherit">You only pay what the tools cost us to run your trial, with no markup and no profit for us. Most trials cost about $5–40 for the month.</p>
     </div>
     <div class="trial-cards">
-      <div class="tcard"><div class="code">TRIAL-T1</div><div class="tname">Tier 1 services</div><div class="price">$0 <small>/mo</small><span class="plus">+ 20% per closed deal</span></div></div>
-      <div class="tcard"><div class="code">TRIAL-T2</div><div class="tname">Tier 2 services</div><div class="price">$0 <small>/mo</small><span class="plus">+ 25% per closed deal</span></div></div>
+      <div class="tcard"><div class="code">TRIAL-T1</div><div class="tname">Tier 1 services</div><div class="price">$0 <small>/mo</small><span class="plus">+ running costs, at cost</span></div></div>
+      <div class="tcard"><div class="code">TRIAL-T2</div><div class="tname">Tier 2 services</div><div class="price">$0 <small>/mo</small><span class="plus">+ running costs, at cost</span></div></div>
     </div>
     <ul>
-      <li>Trials run on a <strong>shared account with shared resources</strong>. Paid plans run on your own isolated account.</li>
       <li>Tier 3 has no trial.</li>
-      <li>A <strong>closed deal</strong> is a paying customer who came through a lead, call, chat or booking we handled during the trial, tracked in your CRM for 90 days. The percentage applies to that customer's first purchase. Refunded deals are credited back.</li>
-      <li>To continue after the trial, choose any paid plan. The <strong>$1,000 setup fee</strong> covers moving everything from the shared trial account to your own isolated account.</li>
+      <li><strong>Running costs</strong> are what the tools charge us for your trial: your phone number, call minutes, texts, emails and AI usage, plus card fees. We pass them on at cost and show every charge.</li>
+      <li>You start with a <strong>$50 prepaid usage balance</strong> that tops up only if you use it up. Anything left over is refunded, or put toward your setup fee if you continue.</li>
+      <li>Business texting needs a one-time carrier registration (about $59, then $10/mo). It's optional during the trial: we can use calls, chat and email only.</li>
+      <li>To continue after the trial, choose any paid plan. The <strong>$1,000 setup fee</strong> covers moving everything into your own isolated account.</li>
     </ul>
   </section>
 
@@ -335,7 +336,7 @@ details[open] .chev { transform: rotate(180deg); }
             <tr><td><span class="code">STD-T3</span></td><td class="num">$1,650/mo</td><td>Adds managed Google and Meta ads and AI follow-up calls to old leads.</td><td class="num">$825</td><td class="num fee">$825</td></tr>
             <tr class="group"><td colspan="5">One-time and trial</td></tr>
             <tr><td><span class="code">SETUP</span></td><td class="num">$1,000 once</td><td>Builds your website, phone line, CRM and automations in your own account and registers your number for business texting.</td><td class="num">–</td><td class="num">–</td></tr>
-            <tr><td><span class="code">TRIAL</span></td><td class="num">$0 + 20–25%</td><td>Runs on shared resources for one month. You pay only when we help you close a deal.</td><td class="num">Low</td><td class="num fee">Per deal</td></tr>
+            <tr><td><span class="code">TRIAL</span></td><td class="num">$0 + costs</td><td>Runs for one month. You pay only the running costs, with no markup.</td><td class="num">~$5–40</td><td class="num fee">$0</td></tr>
           </tbody>
         </table>
       </div>
@@ -479,7 +480,7 @@ details[open] .chev { transform: rotate(180deg); }
     [0, 1, 2].forEach(function (i) {
       document.querySelector('[data-code="' + (i + 1) + '"]').textContent = m.prefix + "-T" + (i + 1);
       document.querySelector('[data-price="' + (i + 1) + '"]').innerHTML =
-        m.prices[i] + " <small>/mo</small>" + (m.plus[i] ? '<span class="plus">+ ' + m.plus[i] + " per closed deal</span>" : "");
+        m.prices[i] + " <small>/mo</small>";
     });
     document.querySelectorAll(".switch button").forEach(function (b) {
       b.setAttribute("aria-pressed", b.dataset.model === key ? "true" : "false");
