@@ -25,7 +25,8 @@ private AI agent with full access to make any change they want, and the owner st
   a stub that sends nothing (its note says so).
 - Accent = Mavia gold/bronze from the logo (replaces the template orange); light palette kept.
 - Modular, no build step: everything web-served in `site/` (css/, js/ ES modules, data/, assets/). Root holds only config,
-  CLAUDE.md, skills-lock.json, .gitignore.
+  CLAUDE.md, skills-lock.json, .gitignore, plus `brand/logo-animation/` (owner brand files, not served by the site)
+  and `videos/` (untracked /brag work).
 - Tagline: change it only in `TAGLINE` (content.js) AND its static mirrors in index.html (title, meta, OG/Twitter, JSON-LD,
   hero H1, footer title, brand tag; they exist for crawlers and the no-JS page). `render.js` fills `[data-tagline]` /
   `[data-tagline-lines]` from TAGLINE at runtime; `qa/shoot.mjs` logs any mirror that doesn't contain it.
@@ -145,8 +146,10 @@ qa/  (gitignored except extract-pricing.mjs, verify-pricing.mjs, shoot.mjs, logo
   difference to itself rotated one tooth (8 teeth): (248.333, 198.992) px = `transform-origin: 49.667% 39.798%`
   (`.mark__gear, .logo-mark__gear` in base.css; re-copy from gear.json if the logo changes). Alt colourway "ink": same
   alpha, colour remapped from the gold's luminance onto an espresso -> bronze ramp (shading kept).
-- Motion: gear spins via CSS `gear-spin` (14 s/turn in the hero, 2.6 s in the loader; the header brand gear turns one tooth on
-  hover). `initLogoMark` (fine pointer, no reduced motion): tilt toward the pointer inside the hero (max 13 deg, perspective
+- Motion: every logo on the site is the layered mark (`.mark` = hands + `.mark__gear`: header, menu, loader, hero card tile,
+  About caption + watermark, footer, modal badge; plus the hero `.logo-mark`) and its gear spins via CSS `gear-spin`, 14 s/turn
+  linear like the /brag videos (2.6 s in the loader); the header brand gear adds one tooth on hover through the `rotate`
+  property, which composes with the animated transform. Reduced motion: static. `initLogoMark` (fine pointer, no reduced motion): tilt toward the pointer inside the hero (max 13 deg, perspective
   900px, exponential ease, reset on pointerleave) and a soft brush mask (radius 20% of the logo) that cuts the ink layers onto
   a canvas over the base. The alt gear is drawn at the CSS animation's `currentTime` angle so both gears stay in sync. The fade
   accelerates (holds briefly, gone ~1 s after the pointer stops); the rAF loop stops once the tilt settles and the trail is empty.
@@ -261,6 +264,14 @@ only silence low-contrast for the whole file.
 - `MODELS.std.note` ("A flat monthly fee. No share of your sales.") is in the new source's data but not shown there either.
 - Headless Chromium only (no real devices, Safari/Firefox or screen reader).
 
+## Brand: logo animation (`brand/logo-animation/`)
+`qa/logo-animation.py` keys the 3287 px original `Black No Words.png` (gold on pure black) to alpha, splits the gear by
+connected components, spins it on gear.json's originPct (14 s, 30 fps, seamless: frame 420 == frame 0) and writes
+`qa/logo-anim-frames/` + `mavia-logo.png` + `mavia-logo-spin.svg` (embedded layers + CSS spin, not traced vector);
+`sh qa/logo-animation.sh` encodes webm (VP9 alpha), mov (ProRes 4444 alpha; 216 MB, gitignored: over GitHub's 100 MB),
+gif and white/dark mp4. README in the folder; copy in `Documents\Mavia Solutions\Brand\logo-animation`.
+`node qa/logo-spin-shots.mjs` -> qa/screens/logo-spin/ (1440, 390, reduced motion; gear angles + console errors).
+
 ## Changelog
 - 2026-12-02 (v1, rounds 1-7): dark Three.js site; rejected by the owner and removed.
 - 2026-12-02 v2 round 1: purge; new template spec; modular light-theme scaffold (loader, header + clock, menu overlay,
@@ -320,3 +331,6 @@ only silence low-contrast for the whole file.
   shoot.mjs zero console errors and no overflow on any pricing tab at 1440x900, 768x1024, 390x844; shots in qa/shots-r5/.
 
 - 2026-12-07 v2 round 6: TRIAL TERMS (owner: remove the shared-resource statement). Source replaced again from Documents (`Pod Pricing Planshtml.html`). The managed-plan prices, feature list, Individual services and comparison tables are unchanged. **Removed:** "Trials run on a shared account with shared resources. Paid plans run on your own isolated account."; the trial lede "You only pay a share of the deals we help you close during the trial."; "+ 20% per closed deal" / "+ 25% per closed deal" on TRIAL-T1/T2; the trial "closed deal" definition; "The $1,000 setup fee covers moving everything from the shared trial account to your own isolated account."; justification TRIAL row "$0 + 20-25% / Runs on shared resources for one month. You pay only when we help you close a deal. / Low / Per deal"; a leftover script suffix that appended " per closed deal" to prices. **Replaced with:** lede "You only pay what the tools cost us to run your trial, with no markup and no profit for us. Most trials cost about $5-40 for the month."; both trial cards "+ running costs, at cost"; bullets on running costs (phone number, minutes, texts, emails, AI usage, card fees, passed on at cost), a $50 prepaid usage balance (tops up only if used up; leftover refunded or put toward setup), optional business-texting carrier registration (about $59, then $10/mo); setup fee now "covers moving everything into your own isolated account."; justification TRIAL "$0 + costs / Runs for one month. You pay only the running costs, with no markup. / ~$5-40 / $0". Still in the file (kept): "Plans shared across clients are split 10 ways" (software-plan cost split, not the trial account) and the OuterBox source URL containing "ppc-management-pricing-fees". Site: re-ran `qa/extract-pricing.mjs`; trial pod-card and How-it-works copy re-quoted from the new lede; the stats "90 days / Each lead tracked in your CRM" was only in the removed closed-deal definition, so it is now "$50 / Prepaid usage balance to start the trial". verify-pricing PASS, 1180 checks, 0 missing.
+- 2026-12-07 v2 round 7: LOGO ANIMATION. brand/logo-animation/ (still PNG, webm/mov with alpha, gif, white/dark mp4,
+  animated SVG, README) from the hi-res original, same motion as the /brag videos; site: all static logo images replaced by
+  the layered spinning mark, all gears 14 s/turn. verify-pricing PASS 1180 / 0 missing; zero console errors at 1440 and 390.

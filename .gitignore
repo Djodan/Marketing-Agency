@@ -20,3 +20,8 @@ qa/*
 !qa/logo-frames.mjs
 !qa/motion-frames.mjs
 !qa/logo-layers.py
+!qa/logo-animation.py
+!qa/logo-animation.sh
+!qa/logo-spin-shots.mjs
+# ProRes master > 100 MB (GitHub limit): kept on disk + in Documents, not committed
+brand/logo-animation/*.mov

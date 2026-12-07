@@ -94,7 +94,7 @@ html.js .loader { display: flex; }
 .modal__done p { max-width: 32ch; font-size: var(--fs-sm); color: rgba(17,17,17,.65); }
 .modal__done h2:focus { outline: none; }
 .modal__badge { width: 3.5rem; height: 3.5rem; display: grid; place-items: center; border-radius: 9999px; background: var(--ink); }
-.modal__badge img { width: 2.25rem; height: 2.25rem; }
+.modal__badge .mark { width: 2.25rem; height: 2.25rem; }
 
 /* ---- Footer */
 .footer { position: relative; overflow: hidden; border-radius: 2rem 2rem 0 0; background: var(--ink); color: #fff; }
@@ -110,7 +110,7 @@ html.js .loader { display: flex; }
 @media (min-width: 768px) { .footer__cols { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1024px) { .footer__cols { grid-template-columns: repeat(4, 1fr); } }
 .footer__brand { display: flex; align-items: center; gap: .5rem; font-size: 1.125rem; font-weight: 600; }
-.footer__brand img { width: 1.75rem; height: 1.75rem; }
+.footer__brand .mark { width: 1.75rem; height: 1.75rem; }
 .footer__slogan { margin-top: 1rem; font-size: var(--fs-sm); font-weight: 600; color: var(--accent-light); }
 .footer__tagline { margin-top: .5rem; max-width: 22rem; font-size: var(--fs-sm); color: rgba(255,255,255,.6); }
 .footer__head { margin-bottom: 1.25rem; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .025em; color: rgba(255,255,255,.5); }

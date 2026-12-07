@@ -35,8 +35,8 @@ html.js .clip-reveal:not(.is-in) :is(.pod-card__img, .video__poster img) { scale
    tilt are JS (js/motion/pointer-fx.js) writing `transform`; CSS here uses scale/translate/rotate properties. */
 @media (hover: hover) and (pointer: fine) {
   .brand:hover .brand__inner { transform: scale(1.04); }
-  .brand .mark__gear { transition: transform .7s var(--ease-spring); }
-  .brand:hover .mark__gear { transform: rotate(45deg); } /* one tooth */
+  .brand .mark__gear { transition: rotate .7s var(--ease-spring); }
+  .brand:hover .mark__gear { rotate: 45deg; } /* one tooth on top of the spin (rotate composes with the animated transform) */
   .menu-btn:hover { background: rgba(255,255,255,.8); }
   .menu-btn:hover .menu-btn__inner { transform: scale(1.05); }
 

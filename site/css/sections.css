@@ -5,12 +5,12 @@
 @media (min-width: 1024px) { .about__grid { grid-template-columns: 1fr 1fr; padding-block: 7rem; } }
 .about__left { position: relative; min-height: 14rem; display: flex; flex-direction: column; justify-content: space-between; }
 @media (min-width: 1024px) { .about__left { min-height: 20rem; } }
-.about__bgmark { position: absolute; left: -1rem; top: 50%; width: 12rem; transform: translateY(-50%); opacity: .12; pointer-events: none; }
+.about__bgmark { position: absolute; left: -1rem; top: 50%; width: 12rem; aspect-ratio: 1; transform: translateY(-50%); opacity: .12; pointer-events: none; }
 @media (min-width: 640px) { .about__bgmark { width: 16rem; } }
 @media (min-width: 1024px) { .about__bgmark { left: -1.5rem; width: 20rem; } }
 .about__left .eyebrow, .about__caption { position: relative; }
 .about__caption { display: flex; align-items: center; gap: .75rem; font-size: var(--fs-sm); color: rgba(17,17,17,.75); }
-.about__caption img { width: 1.75rem; height: 1.75rem; }
+.about__caption .mark { width: 1.75rem; height: 1.75rem; }
 .about__caption span { max-width: 14rem; }
 .about__right { display: flex; flex-direction: column; gap: 2.5rem; }
 .about__statement { font-size: 1.5rem; font-weight: 500; line-height: 1.35; letter-spacing: -.01em; }

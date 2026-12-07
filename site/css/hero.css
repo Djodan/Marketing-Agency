@@ -61,7 +61,7 @@
 @media (min-width: 1024px) { .hero-card { width: 19rem; } }
 .hero-card__row { display: flex; gap: .5rem; cursor: pointer; border-radius: var(--radius-control); }
 .hero-card__tile { aspect-ratio: 1; width: 6rem; flex: none; display: grid; place-items: center; border-radius: var(--radius-control); background: var(--ink); }
-.hero-card__tile img { width: 3.75rem; height: 3.75rem; }
+.hero-card__tile .mark { width: 3.75rem; height: 3.75rem; }
 .hero-card__panel { flex: 1; min-width: 0; border-radius: var(--radius-control); background: rgba(241,240,238,.75); padding: .75rem; display: flex; flex-direction: column; justify-content: space-between; gap: .5rem; }
 .hero-card__slot { position: relative; min-height: 3.25rem; }
 .hero-card__item { position: absolute; inset: 0; opacity: 0; transform: translateY(calc(var(--dir, 1) * 14px)); transition: opacity .45s var(--ease-spring), transform .45s var(--ease-spring); }
