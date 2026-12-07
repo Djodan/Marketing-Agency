@@ -68,19 +68,14 @@ for (const [w, h] of SIZES) {
   if (overflow > 0) log.push(`[${tag}] horizontal overflow ${overflow}px`);
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(600);
   await p.screenshot({ path: `${OUT}/${tag}-02-full.png`, fullPage: true });
-  // pricing tabs
-  for (const v of ['justification', 'comparison']) {
+  // pricing tabs (each checked for horizontal overflow; the wide tables must scroll inside their box)
+  for (const v of ['services', 'justification', 'comparison', 'plans']) {
     await p.click(`#pricing [data-view="${v}"]`);
+    await p.waitForTimeout(1100); // let the tab cross-fade + height ease finish
+    const ov = await p.evaluate(w => Math.max(innerWidth, document.documentElement.scrollWidth) - w, w);
+    if (ov > 0) log.push(`[${tag}] horizontal overflow ${ov}px on pricing tab ${v}`);
     await p.locator('#pricing').screenshot({ path: `${OUT}/${tag}-03-pricing-${v}.png` });
   }
-  await p.click('#pricing [data-view="plans"]');
-  await p.click('#pricing button[data-model="ppc"]');
-  await p.waitForTimeout(1000); // let the model cross-fade finish
-  await p.evaluate(() => { document.querySelector('#pricing details').open = true; });
-  const ovDetails = await p.evaluate(w => Math.max(innerWidth, document.documentElement.scrollWidth) - w, w);
-  if (ovDetails > 0) log.push(`[${tag}] horizontal overflow ${ovDetails}px with More details open`);
-  await p.locator('#pricing').screenshot({ path: `${OUT}/${tag}-03-pricing-plans-ppc.png` });
-  await p.click('#pricing button[data-model="std"]');
   // menu + modal
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
   await p.click('[data-open-menu]'); await p.waitForTimeout(900);

@@ -22,22 +22,19 @@
 .pod .tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .pod .tabs button { font-size: .9375rem; font-weight: 500; color: rgba(17,17,17,.6); padding: .75rem 1rem; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color .2s, border-color .2s; }
 .pod .tabs button[aria-selected="true"] { color: var(--foreground); border-bottom-color: var(--accent); }
+@media (max-width: 639px) { .pod .tabs { flex-wrap: wrap; overflow: visible; } .pod .tabs button { padding-inline: .75rem; } }
 .pod .tabs button:focus-visible { outline-offset: -2px; border-radius: .375rem; }
 .pod .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
 .pod .view:focus-visible { outline-offset: 6px; border-radius: .5rem; }
 .pod .view-intro { color: rgba(17,17,17,.65); max-width: 62ch; }
-
-/* model switch (pill, dark active like the template's dark pill) */
-.pod .switch { display: inline-flex; background: var(--surface); border-radius: 9999px; padding: .25rem; gap: .25rem; }
-.pod .switch button { font-size: var(--fs-sm); font-weight: 500; color: rgba(17,17,17,.65); border-radius: 9999px; padding: .625rem 1.25rem; transition: background-color .3s var(--ease-snap), color .3s; }
-.pod .switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.pod .model-note { color: rgba(17,17,17,.65); margin-top: .75rem; max-width: 62ch; }
 
 /* comparison grid */
 .pod .table-box, .pod .dt-box { position: relative; /* keeps the absolute .sr labels inside the scroller */ overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card-sm); }
 .pod .dt-box { border-radius: var(--radius-control); }
 .pod table { width: 100%; border-collapse: collapse; }
 .pod .table-box > table:not(.cmp) { min-width: 560px; }
+.pod .table-box > table.jt { min-width: 680px; }
+.pod .table-box > table.svc-t { min-width: 860px; }
 .pod th, .pod td { padding: .75rem 1rem; text-align: center; border-bottom: 1px solid var(--line); }
 .pod th:first-child, .pod td:first-child { text-align: left; }
 .pod thead th { vertical-align: bottom; padding-top: 1.5rem; padding-bottom: 1.25rem; font-weight: 400; }
@@ -70,25 +67,11 @@
 .pod .trial ul, .pod .panel ul { list-style: disc; margin: 0; padding-left: 1.125rem; display: grid; gap: .375rem; }
 .pod li::marker { color: var(--accent); }
 
-/* fit + fine print */
-.pod .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem; }
+/* fine print */
 .pod .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card-sm); padding: 1.5rem; display: grid; gap: .75rem; align-content: start; min-width: 0; }
 .pod .panel h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.01em; }
-.pod .fit { font-size: var(--fs-sm); }
-.pod .fit th, .pod .fit td { padding: .5rem .375rem; }
-.pod .fit th { font-size: var(--fs-xs); color: rgba(17,17,17,.6); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
-.pod .fit td:first-child { font-weight: 500; }
 
-/* more details */
-.pod details.more { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card-sm); }
-.pod details.more > summary { list-style: none; cursor: pointer; padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-weight: 600; font-size: 1.125rem; }
-.pod details.more > summary::-webkit-details-marker { display: none; }
-.pod details.more > summary:focus-visible { outline-offset: -2px; border-radius: var(--radius-card-sm); }
-.pod .chev { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; flex: none; transition: transform .3s var(--ease-snap); }
-.pod details[open] .chev { transform: rotate(180deg); }
-.pod .summary-sub { display: block; font-weight: 400; font-size: var(--fs-sm); color: rgba(17,17,17,.62); margin-top: .125rem; }
-.pod .more-body { padding: 0 1.5rem 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr); /* else the track grows to the tables' min width and the page overflows on phones */ gap: 1.5rem; }
-.pod .more-body h4 { font-size: 1rem; font-weight: 600; margin-bottom: .5rem; }
+/* pricing justification: "Where the running cost goes" cost grid + rates table */
 .pod .dt { min-width: 640px; font-size: var(--fs-sm); }
 .pod .dt th, .pod .dt td { padding: .5rem .75rem; text-align: left; vertical-align: top; }
 .pod .dt th { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: rgba(17,17,17,.6); font-weight: 600; background: var(--surface); }
@@ -110,22 +93,25 @@
 .pod .cg tr.grand td { background: var(--surface); font-weight: 600; }
 .pod .cg tr.grand .big { font-size: 1.125rem; font-weight: 700; }
 
-/* justification */
-.pod .just-group { display: grid; gap: .75rem; }
-.pod .just-group h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.01em; }
-.pod .jlist { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card-sm); }
-.pod .jrow { display: grid; grid-template-columns: 10rem 1fr; gap: .375rem 1.25rem; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--line); }
-.pod .jrow:last-child { border-bottom: 0; }
-.pod .jrow .code { display: block; }
-.pod .jprice { font-weight: 600; font-size: 1.25rem; line-height: 1.2; letter-spacing: -.01em; }
-.pod .jprice small { font-size: var(--fs-sm); font-weight: 500; color: rgba(17,17,17,.6); letter-spacing: 0; }
-.pod .jtext { min-width: 0; }
-.pod .split { display: flex; height: .5rem; border-radius: 9999px; overflow: hidden; margin: .5rem 0 .375rem; background: var(--line); max-width: 26rem; }
-.pod .split .c { background: #a8a8a8; }
-.pod .split .f { background: var(--accent); }
-.pod .splitkey { font-size: var(--fs-sm); color: rgba(17,17,17,.62); }
-.pod .splitkey b { color: var(--foreground); font-weight: 600; }
-@media (max-width: 560px) { .pod .jrow { grid-template-columns: 1fr; } }
+/* justification: section groups + "What each plan pays for" table */
+.pod .just-group, .pod .bundle { display: grid; grid-template-columns: minmax(0, 1fr); /* else the track grows to the tables' min width */ gap: .75rem; }
+.pod .just-group h3, .pod .bundle h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.01em; }
+.pod .just-group h4 { font-size: 1rem; font-weight: 600; margin-bottom: .5rem; }
+.pod .just-group > section > .muted { margin-top: .5rem; }
+.pod :is(.jt, .svc-t) th, .pod :is(.jt, .svc-t) td { text-align: left; vertical-align: top; }
+.pod :is(.jt, .svc-t) thead th { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: rgba(17,17,17,.6); font-weight: 600; padding-top: 1rem; padding-bottom: .75rem; vertical-align: bottom; }
+.pod :is(.jt, .svc-t) :is(th, td).num { text-align: right; white-space: nowrap; }
+.pod .jt td:first-child { white-space: nowrap; }
+.pod .jt td:nth-child(3) { color: rgba(17,17,17,.62); font-size: var(--fs-sm); font-weight: 400; }
+.pod :is(.jt, .svc-t) td.fee, .pod .cmp td.save-n { color: var(--yes); font-weight: 600; }
+
+/* individual services */
+.pod .svc-t td.num .p { font-weight: 600; font-size: 1.125rem; letter-spacing: -.01em; }
+.pod .svc-t td.num .u { font-size: var(--fs-xs); color: rgba(17,17,17,.6); }
+.pod .svc-t th.tier-s { width: 11%; text-align: center; }
+.pod .svc-t tr:not(.group) > td:nth-last-child(-n+3) { text-align: center; }
+.pod .svc-t tr:not(.group) > :first-child { min-width: 13rem; } /* sticky name column stays readable on phones */
+.pod .svc-t tbody td .sw-sub { display: block; font-weight: 400; font-size: var(--fs-xs); color: rgba(17,17,17,.55); margin-top: .125rem; }
 
 /* business comparison */
 .pod .cmp { min-width: 600px; }
@@ -155,13 +141,9 @@
 .pod .scroller.is-scrollable:not(.is-start) :where(tr:not(.group)) > :first-child { box-shadow: inset -1px 0 0 var(--line), 6px 0 10px -6px rgba(0,0,0,.12); }
 @keyframes hint-nudge { 0%, 100% { transform: none; } 50% { transform: translateX(4px); } }
 
-/* motion (js/motion/pricing-fx.js): a sliding pill behind the model switch and a sliding underline under the tabs.
-   Only with .has-pill / .has-bar, so without JS the plain active styles above still show. */
-.pod .switch.has-pill { position: relative; isolation: isolate; }
-.pod .switch__pill { position: absolute; inset: 0; z-index: -1; background: var(--ink); border-radius: 9999px; pointer-events: none; }
-.pod .switch.has-pill button[aria-pressed="true"] { background: transparent; }
+/* motion (js/motion/pricing-fx.js): a sliding underline under the tabs. Only with .has-bar, so without JS the plain
+   active style above still shows. */
 .pod .tabs.has-bar { position: relative; }
 .pod .tabs.has-bar [role="tab"][aria-selected="true"] { border-bottom-color: transparent; }
 .pod .tabs__bar { position: absolute; left: 0; bottom: 0; width: 100px; height: 2px; background: var(--accent); transform-origin: 0 50%; pointer-events: none; }
-.pod.fx-ready .switch__pill { transition: clip-path .55s var(--ease-inout); }
 .pod.fx-ready .tabs__bar { transition: transform .55s var(--ease-inout); }

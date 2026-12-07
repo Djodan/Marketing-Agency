@@ -191,35 +191,56 @@ details[open] .chev { transform: rotate(180deg); }
 .save .big { font-family: var(--f-display); font-weight: 700; font-size: 1.2rem; }
 .srcs { font-size: 12.5px; color: var(--muted); }
 .srcs a { color: var(--muted); }
+.jt { min-width: 680px; }
+.jt th, .jt td { text-align: left; vertical-align: top; }
+.jt thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding-top: 14px; padding-bottom: 10px; }
+.jt th.num, .jt td.num { text-align: right; white-space: nowrap; }
+.jt td:first-child { white-space: nowrap; }
+.jt td:nth-child(3) { color: var(--muted); font-size: 14px; font-weight: 400; }
+.jt td.fee, .svc-t td.fee { color: var(--yes); font-weight: 600; }
+.svc-t { min-width: 860px; }
+.svc-t thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; vertical-align: bottom; padding-top: 16px; padding-bottom: 12px; }
+.svc-t thead th.top { background: var(--accent-soft); }
+.svc-t th.num, .svc-t td.num { text-align: right; white-space: nowrap; }
+.svc-t td.num .p { font-family: var(--f-display); font-weight: 700; font-size: 1.1rem; }
+.svc-t td.num .u { font-size: 12px; color: var(--muted); }
+.svc-t th.tier-s { width: 11%; }
+.svc-t tbody td .sw-sub { display: block; font-weight: 400; font-size: 12px; color: var(--muted); opacity: .85; margin-top: 2px; }
+.svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
+.svc { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; }
+.svc h3 { font-size: 1.05rem; font-weight: 600; }
+.svc p { color: var(--muted); font-size: 14px; }
+.svc .sw-line { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.svc-price { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; flex-wrap: wrap; }
+.svc-price .jprice { white-space: nowrap; }
+.svc-price .set { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.inc-chip { font-size: 12px; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 9px; justify-self: start; white-space: nowrap; }
+.bundle { display: grid; gap: 10px; }
+.bundle h2 { font-size: 1.15rem; }
+.cmp td.save-n { color: var(--yes); font-weight: 600; }
 </style>
 
 <div class="wrap">
   <header>
     <div class="eyebrow">AI growth pods for local businesses</div>
     <h1>Plans and pricing</h1>
-    <p class="lede">Every plan runs your website, AI receptionist, CRM and marketing as one managed system. Pick how you want to pay: a flat monthly fee, or a lower monthly fee plus a share of the deals we help you close.</p>
+    <p class="lede">Every plan runs your website, AI receptionist, CRM and marketing as one managed system. One flat monthly fee per plan, with no share of your sales.</p>
   </header>
 
   <nav class="tabs" aria-label="Page sections">
-    <a href="#plans" data-view="plans" aria-current="page">Plans</a>
+    <a href="#plans" data-view="plans" aria-current="page">Managed plans</a>
+    <a href="#services" data-view="services">Individual services</a>
     <a href="#justification" data-view="justification">Pricing justification</a>
     <a href="#comparison" data-view="comparison">Business comparison</a>
   </nav>
 
   <div class="view" id="view-plans">
-  <section>
-    <div class="switch" role="group" aria-label="Pricing model">
-      <button type="button" id="btn-std" aria-pressed="true" data-model="std">Standard</button>
-      <button type="button" id="btn-ppc" aria-pressed="false" data-model="ppc">Pay Per Close</button>
-    </div>
-    <p class="model-note" id="model-note"></p>
-  </section>
 
   <div class="table-box">
     <table>
       <thead>
         <tr>
-          <th scope="col"><span class="muted">Same services in both models</span></th>
+          <th scope="col"><span class="muted">What each plan includes</span></th>
           <th scope="col" class="tier"><div class="code" data-code="1"></div><div class="tname">Tier 1</div><div class="price" data-price="1"></div><div class="setup">+ $1,000 setup</div></th>
           <th scope="col" class="tier"><div class="code" data-code="2"></div><div class="tname">Tier 2</div><div class="price" data-price="2"></div><div class="setup">+ $1,000 setup</div></th>
           <th scope="col" class="tier top"><div class="code" data-code="3"></div><div class="tname">Tier 3</div><div class="price" data-price="3"></div><div class="setup">+ $1,000 setup</div></th>
@@ -242,42 +263,88 @@ details[open] .chev { transform: rotate(180deg); }
     <ul>
       <li>Trials run on a <strong>shared account with shared resources</strong>. Paid plans run on your own isolated account.</li>
       <li>Tier 3 has no trial.</li>
+      <li>A <strong>closed deal</strong> is a paying customer who came through a lead, call, chat or booking we handled during the trial, tracked in your CRM for 90 days. The percentage applies to that customer's first purchase. Refunded deals are credited back.</li>
       <li>To continue after the trial, choose any paid plan. The <strong>$1,000 setup fee</strong> covers moving everything from the shared trial account to your own isolated account.</li>
     </ul>
   </section>
-
-  <div class="two">
-    <section class="panel" aria-labelledby="fit-h">
-      <h2 id="fit-h">Which model fits you</h2>
-      <p class="muted">Pay Per Close costs less until your closed revenue from our leads passes the point below. Past that point, Standard is cheaper.</p>
-      <table class="fit">
-        <thead><tr><th>Tier</th><th>Standard</th><th>Pay Per Close</th><th>Break-even</th></tr></thead>
-        <tbody>
-          <tr><td>Tier 1</td><td>$750</td><td>$550 + 8%</td><td><strong>$2,500</strong>/mo</td></tr>
-          <tr><td>Tier 2</td><td>$1,250</td><td>$850 + 10%</td><td><strong>$4,000</strong>/mo</td></tr>
-          <tr><td>Tier 3</td><td>$1,750</td><td>$1,150 + 12%</td><td><strong>$5,000</strong>/mo</td></tr>
-        </tbody>
-      </table>
-    </section>
 
     <section class="panel" aria-labelledby="fine-h">
       <h2 id="fine-h">What every paid plan includes</h2>
       <ul>
         <li>A one-time <strong>$1,000 setup fee</strong> on every paid plan, including when you move up from the free trial.</li>
         <li>Your own <strong>isolated account</strong>: separate CRM, phone numbers, data and AI manager.</li>
-        <li>A <strong>closed deal</strong> is a paying customer who came through a lead, call, chat or booking we handled, tracked in your CRM for 90 days. The percentage applies to that customer's first purchase and is billed monthly. Refunded deals are credited back.</li>
         <li>Ad spend is paid by you, straight to Meta and Google. It is never marked up.</li>
       </ul>
     </section>
+
   </div>
 
-  <details class="more" id="more-details">
-    <summary>
-      <span>More details<span class="summary-sub">What each service costs to run in every tier: the software and its monthly price</span></span>
-      <span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
-    </summary>
-    <div class="more-body">
-      <p class="muted">The same services as the plans above. Each cell shows the software that runs the service and what it costs us per client per month, at maximum usage. Plans shared across clients are split 10 ways. <span class="usage">usage</span> marks costs that rise and fall with volume.</p>
+  <div class="view" id="view-services" hidden>
+    <p class="view-intro">Need just one piece? Each service runs on its own, in your own account, managed by us. Add more anytime. Ad spend, if any, is paid by you directly.</p>
+    <p class="muted">Running cost is what the software, AI, phone and card fees behind each service cost us in a busy month. Our fee is what's left for setting it up, managing it and keeping it improving.</p>
+
+    <div class="table-box">
+      <table class="svc-t">
+        <thead>
+          <tr>
+            <th scope="col"><span class="muted">Each service on its own</span></th>
+            <th scope="col" class="num">Monthly</th>
+            <th scope="col" class="num">Running cost</th>
+            <th scope="col" class="num">Our fee</th>
+            <th scope="col" class="num">Setup</th>
+            <th scope="col" class="tier-s">In Tier 1</th>
+            <th scope="col" class="tier-s">In Tier 2</th>
+            <th scope="col" class="tier-s top">In Tier 3</th>
+          </tr>
+        </thead>
+        <tbody id="svc-rows"></tbody>
+      </table>
+    </div>
+
+    <p class="muted">Setup fees for individual services add up to no more than $1,000 in total. Moving from individual services to a managed plan later costs nothing extra to set up.</p>
+
+    <section class="bundle" aria-labelledby="bundle-h">
+      <h2 id="bundle-h">Bundling saves money</h2>
+      <p class="muted">Buying a managed plan's services one by one costs more each month. Business value gained is what the software, AI and phone services in your plan cost to run each month, before our fee. It goes straight into your business.</p>
+      <div class="table-box">
+        <table class="cmp">
+          <thead><tr><th>Plan</th><th>Services in it, bought separately</th><th class="num">Separately</th><th class="num">As a plan</th><th class="num">You save</th><th class="num">Business value gained</th></tr></thead>
+          <tbody>
+            <tr><td>Tier 1</td><td>Website, AI front desk agent, CRM</td><td class="num">$991</td><td class="num">$750</td><td class="num save-n">$241/mo</td><td class="num fee">$375/mo</td></tr>
+            <tr><td>Tier 2</td><td>Tier 1 + social media, local SEO, campaigns, invoicing</td><td class="num">$2,479</td><td class="num">$1,250</td><td class="num save-n">$1,229/mo</td><td class="num fee">$625/mo</td></tr>
+            <tr><td>Tier 3</td><td>Tier 2 + ads management</td><td class="num">$3,076</td><td class="num">$1,650</td><td class="num save-n">$1,426/mo</td><td class="num fee">$825/mo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="view" id="view-justification" hidden>
+    <p class="view-intro">Every price has two parts: the running cost of the software, AI and phone services in your system, and our fee for building, managing and improving it. Running costs below are the most a busy month can cost; most months cost less.</p>
+
+    <section class="just-group" aria-labelledby="j-sum">
+      <h2 id="j-sum">What each plan pays for</h2>
+      <div class="table-box">
+        <table class="jt">
+          <thead><tr><th>Plan</th><th class="num">Price</th><th>What you get</th><th class="num">Running cost</th><th class="num">Our fee</th></tr></thead>
+          <tbody>
+            <tr class="group"><td colspan="5">Monthly plans</td></tr>
+            <tr><td><span class="code">STD-T1</span></td><td class="num">$750/mo</td><td>Website, AI receptionist for calls, texts and chat, and a CRM, all run for you.</td><td class="num">$375</td><td class="num fee">$375</td></tr>
+            <tr><td><span class="code">STD-T2</span></td><td class="num">$1,250/mo</td><td>Adds social media, local SEO, email and text campaigns and AI invoicing, which usually need separate agencies and software.</td><td class="num">$625</td><td class="num fee">$625</td></tr>
+            <tr><td><span class="code">STD-T3</span></td><td class="num">$1,650/mo</td><td>Adds managed Google and Meta ads and AI follow-up calls to old leads.</td><td class="num">$825</td><td class="num fee">$825</td></tr>
+            <tr class="group"><td colspan="5">One-time and trial</td></tr>
+            <tr><td><span class="code">SETUP</span></td><td class="num">$1,000 once</td><td>Builds your website, phone line, CRM and automations in your own account and registers your number for business texting.</td><td class="num">–</td><td class="num">–</td></tr>
+            <tr><td><span class="code">TRIAL</span></td><td class="num">$0 + 20–25%</td><td>Runs on shared resources for one month. You pay only when we help you close a deal.</td><td class="num">Low</td><td class="num fee">Per deal</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="just-group" aria-labelledby="j-grid">
+      <h2 id="j-grid">Where the running cost goes</h2>
+
+      <p class="muted">Each cell shows the software that runs the service and what it costs us per client per month, at maximum usage. Plans shared across clients are split 10 ways. <span class="usage">usage</span> marks costs that rise and fall with volume.</p>
       <div class="dt-box">
         <table class="cg" id="cost-grid">
           <thead><tr>
@@ -305,85 +372,6 @@ details[open] .chev { transform: rotate(180deg); }
         </div>
         <p class="muted" style="margin-top:8px">One-time per client, covered by the setup fee: text registration about $59 and BrightLocal citations about $160 on Tiers 2–3. Prices as of December 2026, mostly from third-party reviews. Calls, texts, AI minutes and email can be rebilled to the client at cost plus a markup.</p>
       </section>
-    </div>
-  </details>
-  </div>
-
-  <div class="view" id="view-justification" hidden>
-    <p class="view-intro">Here is what each plan pays for. Part of your fee covers the software, AI and phone costs of running your system. The rest is our fee for building, managing and improving it. Running costs shown are the most a busy month can cost us; most months cost less.</p>
-
-    <section class="just-group" aria-labelledby="j-std">
-      <h2 id="j-std">Standard</h2>
-      <div class="jlist">
-        <div class="jrow">
-          <div><span class="code">STD-T1</span><div class="jprice">$750 <small>/mo</small></div></div>
-          <div class="jtext">
-            <p>A website, an AI receptionist that answers every call, text and chat, and a CRM, all run for you. That costs less than a part-time front-desk hire.</p>
-            <div class="split" aria-hidden="true"><span class="c" style="width:50%"></span><span class="f" style="width:50%"></span></div>
-            <div class="splitkey">Running costs up to <b>$375</b> · Our fee <b>$375</b></div>
-          </div>
-        </div>
-        <div class="jrow">
-          <div><span class="code">STD-T2</span><div class="jprice">$1,250 <small>/mo</small></div></div>
-          <div class="jtext">
-            <p>Adds social media, local SEO and email and text campaigns. Most businesses pay a separate agency for each of these.</p>
-            <div class="split" aria-hidden="true"><span class="c" style="width:49%"></span><span class="f" style="width:51%"></span></div>
-            <div class="splitkey">Running costs up to <b>$615</b> · Our fee <b>$635</b></div>
-          </div>
-        </div>
-        <div class="jrow">
-          <div><span class="code">STD-T3</span><div class="jprice">$1,750 <small>/mo</small></div></div>
-          <div class="jtext">
-            <p>Adds fully managed Google and Meta ads and AI calls that follow up old leads. Ads management alone often costs $500 or more a month elsewhere.</p>
-            <div class="split" aria-hidden="true"><span class="c" style="width:47%"></span><span class="f" style="width:53%"></span></div>
-            <div class="splitkey">Running costs up to <b>$822</b> · Our fee <b>$928</b></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="just-group" aria-labelledby="j-ppc">
-      <h2 id="j-ppc">Pay Per Close</h2>
-      <div class="jlist">
-        <div class="jrow">
-          <div><span class="code">PPC-T1</span><div class="jprice">$550 <small>/mo + 8%</small></div></div>
-          <div class="jtext">
-            <p>The monthly fee mostly covers running costs. We earn the rest only when you get paying customers.</p>
-            <div class="split" aria-hidden="true"><span class="c" style="width:66%"></span><span class="f" style="width:34%"></span></div>
-            <div class="splitkey">Running costs up to <b>$363</b> · Our fee <b>$187</b> + 8% of closed deals</div>
-          </div>
-        </div>
-        <div class="jrow">
-          <div><span class="code">PPC-T2</span><div class="jprice">$850 <small>/mo + 10%</small></div></div>
-          <div class="jtext">
-            <p>Growth services with a lower monthly bill, for businesses whose sales go up and down. Once you close more than $4,000 a month, Standard costs you less.</p>
-            <div class="split" aria-hidden="true"><span class="c" style="width:70%"></span><span class="f" style="width:30%"></span></div>
-            <div class="splitkey">Running costs up to <b>$591</b> · Our fee <b>$259</b> + 10% of closed deals</div>
-          </div>
-        </div>
-        <div class="jrow">
-          <div><span class="code">PPC-T3</span><div class="jprice">$1,150 <small>/mo + 12%</small></div></div>
-          <div class="jtext">
-            <p>Ads bring in the most new customers, so this tier takes the largest share. Once you close more than $5,000 a month, Standard costs you less.</p>
-            <div class="split" aria-hidden="true"><span class="c" style="width:68%"></span><span class="f" style="width:32%"></span></div>
-            <div class="splitkey">Running costs up to <b>$785</b> · Our fee <b>$365</b> + 12% of closed deals</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="just-group" aria-labelledby="j-other">
-      <h2 id="j-other">Setup and trial</h2>
-      <div class="jlist">
-        <div class="jrow">
-          <div><span class="code">SETUP</span><div class="jprice">$1,000 <small>once</small></div></div>
-          <div class="jtext"><p>This covers building your website, phone line, CRM and automations in your own private account, and registering your number for business texting.</p></div>
-        </div>
-        <div class="jrow">
-          <div><span class="code">TRIAL</span><div class="jprice">$0 <small>/mo + 20–25%</small></div></div>
-          <div class="jtext"><p>The trial runs on shared resources, so it costs us little. You pay only when we help you close a deal.</p></div>
-        </div>
-      </div>
     </section>
   </div>
 
@@ -400,17 +388,18 @@ details[open] .chev { transform: rotate(180deg); }
           <tr><td>Social media management</td><td class="num">$500–2,000</td><td class="dot">–</td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td></tr>
           <tr><td>Local SEO</td><td class="num">$500–1,500</td><td class="dot">–</td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td></tr>
           <tr><td>Email and text marketing</td><td class="num">$300–1,500</td><td class="dot">–</td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td></tr>
+          <tr><td>Invoicing software</td><td class="num">$38–85</td><td class="dot">–</td><td class="dot"><span class="on">✓</span></td><td class="dot"><span class="on">✓</span></td></tr>
           <tr><td>Google and Meta ads management</td><td class="num">$500–2,000</td><td class="dot">–</td><td class="dot">–</td><td class="dot"><span class="on">✓</span></td></tr>
-          <tr class="tot"><td>Bought separately</td><td></td><td class="num">$197–1,097</td><td class="num">$1,497–6,097</td><td class="num">$1,997–8,097</td></tr>
-          <tr class="ours"><td>Our Standard plan</td><td></td><td class="num">$750</td><td class="num">$1,250</td><td class="num">$1,750</td></tr>
+          <tr class="tot"><td>Bought separately</td><td></td><td class="num">$197–1,097</td><td class="num">$1,535–6,182</td><td class="num">$2,035–8,182</td></tr>
+          <tr class="ours"><td>Our Standard plan</td><td></td><td class="num">$750</td><td class="num">$1,250</td><td class="num">$1,650</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="save">
       <div><div class="code">Tier 1</div><div class="big">Mid-range price</div><p class="muted">Priced like a single agency service, but it runs your front desk, website and CRM together.</p></div>
-      <div><div class="code">Tier 2</div><div class="big">Below the low end</div><p class="muted">$1,250 versus $1,497 or more to buy the same services separately.</p></div>
-      <div><div class="code">Tier 3</div><div class="big">Below the low end</div><p class="muted">$1,750 versus $1,997 or more, before any extra agency fees.</p></div>
+      <div><div class="code">Tier 2</div><div class="big">Below the low end</div><p class="muted">$1,250 versus $1,535 or more to buy the same services separately.</p></div>
+      <div><div class="code">Tier 3</div><div class="big">Below the low end</div><p class="muted">$1,650 versus $2,035 or more, before any extra agency fees.</p></div>
     </div>
 
     <p class="srcs">Market prices come from published 2026 pricing guides, many written by agencies and software vendors, so treat them as ranges, not quotes. Sources:
@@ -420,6 +409,7 @@ details[open] .chev { transform: rotate(180deg); }
       <a href="https://eclincher.com/articles/social-media-management-pricing-rates-and-costs-for-2026">social media (eClincher)</a>,
       <a href="https://www.optuno.com/blog/local-seo-pricing">local SEO (Optuno)</a>,
       <a href="https://www.webfx.com/email-marketing-pricing.html">email marketing (WebFX)</a>,
+      <a href="https://www.nerdwallet.com/business/software/learn/quickbooks-pricing">invoicing software (NerdWallet)</a>,
       <a href="https://outerboxdesign.com/articles/paid-media/google-ads-management-agency/ppc-management-pricing-fees">ads management (OuterBox)</a>.
     </p>
   </div>
@@ -430,15 +420,9 @@ details[open] .chev { transform: rotate(180deg); }
   var MODELS = {
     std: {
       prefix: "STD",
-      prices: ["$750", "$1,250", "$1,750"],
+      prices: ["$750", "$1,250", "$1,650"],
       plus: [null, null, null],
       note: "A flat monthly fee. No share of your sales."
-    },
-    ppc: {
-      prefix: "PPC",
-      prices: ["$550", "$850", "$1,150"],
-      plus: ["8%", "10%", "12%"],
-      note: "A lower monthly fee, plus a share of each deal we help you close. The rate goes up with the tier because higher tiers bring in more leads through social, SEO and paid ads."
     }
   };
 
@@ -458,6 +442,9 @@ details[open] .chev { transform: rotate(180deg); }
       ["Posting to multiple platforms", "Facebook, Instagram, TikTok, LinkedIn, Google", 0, 1, 1],
       ["Local SEO and Google Business Profile", "", 0, 1, 1],
       ["Email and text campaigns", "Promotions, follow-ups and win-backs", 0, 1, 1]
+    ]],
+    ["Billing", [
+      ["AI invoicing and payment reminders", "Invoices, text-to-pay links and late-payment follow-ups", 0, 1, 1]
     ]],
     ["Ads and growth", [
       ["Paid ads on Meta and Google", "Set up and managed by AI", 0, 0, 1],
@@ -494,16 +481,11 @@ details[open] .chev { transform: rotate(180deg); }
       document.querySelector('[data-price="' + (i + 1) + '"]').innerHTML =
         m.prices[i] + " <small>/mo</small>" + (m.plus[i] ? '<span class="plus">+ ' + m.plus[i] + " per closed deal</span>" : "");
     });
-    document.getElementById("model-note").textContent = m.note;
     document.querySelectorAll(".switch button").forEach(function (b) {
       b.setAttribute("aria-pressed", b.dataset.model === key ? "true" : "false");
     });
-    try { localStorage.setItem("pod-model", key); } catch (e) {}
   }
 
-  document.querySelectorAll(".switch button").forEach(function (b) {
-    b.addEventListener("click", function () { show(b.dataset.model); });
-  });
 
   // ---- cost grid: [label, cost, usage?]; cost 0 = included; null cell = not in tier
   var COST_GROUPS = [
@@ -538,8 +520,13 @@ details[open] .chev { transform: rotate(180deg); }
         [["Campaign texts", 87.50, 1], ["Campaign emails", 13.50, 1]],
         [["Campaign texts", 150, 1], ["Campaign emails", 30.37, 1]]]]
     ]],
+    ["Billing", [
+      ["AI invoicing and payment reminders", [null,
+        [["GoHighLevel Invoices and Payments", 0], ["Grok invoice drafting", 5, 1], ["Reminder texts and emails", 4.50, 1]],
+        [["GoHighLevel Invoices and Payments", 0], ["Grok invoice drafting", 5, 1], ["Reminder texts and emails", 4.50, 1]]]]
+    ]],
     ["Ads and growth", [
-      ["Paid ads on Meta and Google", [null, null, [["Meta Advantage+ / Google PMax", 0], ["Ad spend paid by client", 0]]]],
+      ["Paid ads on Meta and Google", [null, null, [["Meta Advantage+ / Google PMax, run by Grok", 0], ["Ad spend paid by client", 0]]]],
       ["AI ad creative and testing", [null, null, [["Creatomate + Grok images", 0]]]],
       ["AI calls to old and missed leads", [null, null, [["Outbound Voice AI minutes", 25, 1]]]],
       ["Weekly results report", [[["GoHighLevel Reporting (monthly)", 0]], [["GoHighLevel Reporting (monthly)", 0]], [["GoHighLevel Reporting", 0]]]],
@@ -552,14 +539,13 @@ details[open] .chev { transform: rotate(180deg); }
         [["Hetzner server share", 10], ["n8n Community", 0], ["1Password Business share", 3.30], ["GitHub Team share", 0.80]],
         [["Hetzner server share", 10], ["n8n Community", 0], ["1Password Business share", 3.30], ["GitHub Team share", 0.80]]]],
       ["Taxes and fees", [
-        [["Sales tax, 10% of subscriptions", 17.35], ["GoHighLevel 5% phone surcharge", 5.43, 1], ["Stripe fees (on Standard price)", 38.55], ["Refund buffer (1%)", 7.50]],
-        [["Sales tax, 10% of subscriptions", 22.73], ["GoHighLevel 5% phone surcharge", 9.87, 1], ["Stripe fees (on Standard price)", 64.05], ["Refund buffer (1%)", 12.50]],
-        [["Sales tax, 10% of subscriptions", 22.73], ["GoHighLevel 5% phone surcharge", 14.24, 1], ["Stripe fees (on Standard price)", 89.55], ["Refund buffer (1%)", 17.50]]]]
+        [["Sales tax, 10% of subscriptions", 17.35], ["GoHighLevel 5% phone surcharge", 5.43, 1], ["Stripe fees", 38.55], ["Refund buffer (1%)", 7.50]],
+        [["Sales tax, 10% of subscriptions", 22.73], ["GoHighLevel 5% phone surcharge", 9.87, 1], ["Stripe fees", 64.05], ["Refund buffer (1%)", 12.50]],
+        [["Sales tax, 10% of subscriptions", 22.73], ["GoHighLevel 5% phone surcharge", 14.24, 1], ["Stripe fees", 84.45], ["Refund buffer (1%)", 16.50]]]]
     ]]
   ];
   var BUDGET = [400, 650, 850];
-  var MARGIN_STD = ["50%", "51%", "53%"];
-  var MARGIN_PPC = ["34%", "30%", "32%"]; // PPC costs run a little lower: Stripe and refunds scale with price ($363 / $591 / $785)
+  var MARGIN_STD = ["50%", "50%", "50%"];
 
   function money(v) { return "$" + v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function costCell(items, top) {
@@ -587,7 +573,7 @@ details[open] .chev { transform: rotate(180deg); }
     });
   });
   ch += '<tr class="grand"><td>Total per client per month</td>' + totals.map(function (t, i) {
-    return "<td" + (i === 2 ? ' class="top"' : "") + '><span class="big">' + money(t) + '</span><div class="muted">Budget $' + BUDGET[i] + "</div>" + '<div class="muted">Standard margin ' + MARGIN_STD[i] + '<br>Pay Per Close margin with no deals ' + MARGIN_PPC[i] + "</div></td>";
+    return "<td" + (i === 2 ? ' class="top"' : "") + '><span class="big">' + money(t) + '</span><div class="muted">Budget $' + BUDGET[i] + "</div>" + '<div class="muted">Margin ' + MARGIN_STD[i] + "</div></td>";
   }).join("") + "</tr>";
   document.getElementById("cost-rows").innerHTML = ch;
   totals.forEach(function (t, i) {
@@ -595,7 +581,32 @@ details[open] .chev { transform: rotate(180deg); }
   });
 
   // ---- page tabs (hash routed)
-  var VIEWS = ["plans", "justification", "comparison"];
+  var VIEWS = ["plans", "services", "justification", "comparison"];
+  // ---- individual services catalog: [name, what it does, software, price, setup, included from tier]
+  var SERVICES = [
+    ["AI website chat agent", "Adds an AI assistant to the website you already have. It answers questions, captures leads and books appointments around the clock.", "GoHighLevel Conversation AI, Grok", 149, 250, 1, 89],
+    ["AI front desk agent", "Answers your calls, texts, emails and web chats 24/7, books appointments and logs every conversation in your CRM.", "GoHighLevel Voice AI and Conversation AI, Grok", 597, 500, 1, 343],
+    ["CRM, booking and reviews", "One place for every customer and conversation, with online booking, reminders and automatic review requests.", "GoHighLevel CRM, Calendars, Reputation", 197, 300, 1, 73],
+    ["Website", "A fast, mobile-friendly site built for you, hosted with your domain and SSL, and kept up to date.", "GoHighLevel Sites, Cloudflare", 197, 750, 1, 68],
+    ["Google Business Profile and local SEO", "Keeps your Google profile active and accurate, builds local listings and tracks where you rank in your area.", "Grok via the Google Business Profile API, BrightLocal", 397, 250, 2, 134],
+    ["Social media content and posting", "Turns your videos and photos into clips and posts, then publishes them to every platform on a schedule.", "Opus Clip, Creatomate, GoHighLevel Social Planner", 497, 250, 2, 124],
+    ["Email and text campaigns", "Promotions, follow-ups and win-back messages written by AI and sent to your customer list. Includes texting registration.", "GoHighLevel Email and SMS, Grok", 397, 250, 2, 206],
+    ["Google and Meta ads management", "Sets up, runs and tests your ads with AI-made creative, and shifts budget toward what brings in customers.", "Grok via the Google Ads and Meta APIs, Meta Advantage+, Google Performance Max, Creatomate", 597, 500, 3, 132],
+    ["AI invoice management", "Grok drafts and sends invoices after each job, offers text-to-pay links, and follows up on late payments by text and email. Syncs with QuickBooks if you use it.", "GoHighLevel Invoices and Payments, Grok", 197, 250, 2, 76]
+  ];
+  function fmt(n) { return "$" + n.toLocaleString("en-US"); }
+  var SVC_GROUPS = [["Website and front desk", [0, 1, 2, 3]], ["Content and reach", [4, 5, 6]], ["Billing", [8]], ["Ads and growth", [7]]];
+  document.getElementById("svc-rows").innerHTML = SVC_GROUPS.map(function (g) {
+    return '<tr class="group"><td colspan="8">' + g[0] + "</td></tr>" + g[1].map(function (k) {
+      var v = SERVICES[k];
+      return "<tr><td>" + v[0] + '<span class="sub">' + v[1] + '</span><span class="sw-sub">Runs on ' + v[2] + "</span></td>" +
+        '<td class="num"><span class="p">' + fmt(v[3]) + '</span><span class="u"> /mo</span></td>' +
+        '<td class="num">' + fmt(v[6]) + "</td>" +
+        '<td class="num fee">' + fmt(v[3] - v[6]) + "</td>" +
+        '<td class="num">' + fmt(v[4]) + "</td>" +
+        "<td>" + mark(v[5] <= 1) + "</td><td>" + mark(v[5] <= 2) + '</td><td class="top">' + mark(true) + "</td></tr>";
+    }).join("");
+  }).join("");
   function route() {
     var v = (location.hash || "").replace("#", "");
     if (VIEWS.indexOf(v) < 0) v = "plans";
@@ -607,9 +618,7 @@ details[open] .chev { transform: rotate(180deg); }
   window.addEventListener("hashchange", route);
   route();
 
-  var start = "std";
-  try { var saved = localStorage.getItem("pod-model"); if (MODELS[saved]) start = saved; } catch (e) {}
-  show(start);
+  show("std");
 })();
 </script>
 

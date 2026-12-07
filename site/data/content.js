@@ -30,13 +30,13 @@ export const pods = [
   {
     img: 'pod-tier2.jpg', alt: 'A busy neighbourhood café with customers at tables',
     meta: `Tier 2 — ${std[1]}/mo`, title: 'Content and reach',
-    desc: 'Adds social media, local SEO and email and text campaigns. Most businesses pay a separate agency for each of these.',
+    desc: 'Adds social media, local SEO, email and text campaigns and AI invoicing, which usually need separate agencies and software.',
     tags: ['Social media editing', 'Local SEO and Google Business Profile', 'Email and text campaigns'],
   },
   {
     img: 'pod-tier3.jpg', alt: 'Contractors at work on a building site, seen from above',
     meta: `Tier 3 — ${std[2]}/mo`, title: 'Ads and growth',
-    desc: 'Adds fully managed Google and Meta ads and AI calls that follow up old leads.',
+    desc: 'Adds managed Google and Meta ads and AI follow-up calls to old leads.',
     tags: ['Paid ads on Meta and Google', 'AI calls to old and missed leads', 'Weekly results report'],
   },
   {
@@ -59,14 +59,14 @@ export const services = [
 // How it works
 export const steps = [
   { title: 'Try it for a month', body: 'Try it for a month with no monthly fee and no setup fee. You only pay a share of the deals we help you close during the trial. Tier 3 has no trial.' },
-  { title: 'One-time $1,000 setup', body: 'This covers building your website, phone line, CRM and automations in your own private account, and registering your number for business texting.' },
+  { title: 'One-time $1,000 setup', body: 'Builds your website, phone line, CRM and automations in your own account and registers your number for business texting.' },
   { title: 'Your agent gets to work', body: 'Your private AI agent has full access to your website, CRM and marketing, and makes the changes you ask for. You stay in control.' },
-  { title: 'Pick how you pay', body: 'A flat monthly fee, or a lower monthly fee plus a share of the deals we help you close.' },
+  { title: 'One flat monthly fee', body: 'One flat monthly fee per plan, with no share of your sales. Need just one piece? Each service runs on its own, in your own account, managed by us.' },
 ];
 
 // Black stats panel: only numbers printed on the pricing page
 export const stats = [
-  { prefix: '$', value: 750, suffix: '/mo', label: 'Standard Tier 1, a flat monthly fee' },
+  { prefix: '$', value: 750, suffix: '/mo', label: 'Tier 1, a flat monthly fee' },
   { value: 1, suffix: ' month', label: 'Free trial on Tiers 1 and 2' },
   { value: 90, suffix: ' days', label: 'Each lead tracked in your CRM' },
   { value: 0, suffix: '%', label: 'Markup on your ad spend' },

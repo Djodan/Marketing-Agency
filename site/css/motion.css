@@ -73,7 +73,7 @@ html.js .clip-reveal:not(.is-in) :is(.pod-card__img, .video__poster img) { scale
   .modal__close:hover { background: var(--surface-2); color: var(--foreground); }
   .video__poster:hover .video__play { scale: 1.08; }
   .video__poster:hover img { scale: 1.04; }
-  .pod .switch button:not([aria-pressed="true"]):hover, .pod .tabs button:hover { color: var(--foreground); }
+  .pod .tabs button:hover { color: var(--foreground); }
 }
 @keyframes arrow-through { 45% { transform: translateX(150%); } 46% { transform: translateX(-150%); } }
 @keyframes arrow-through-ur { 45% { transform: translate(150%, -150%); } 46% { transform: translate(-150%, 150%); } }

@@ -79,19 +79,19 @@ for (const [i, sel] of ['.about__statement', '.pods__grid', '.services__list', '
     probe: css(`${sel} [data-reveal], ${sel} .w, ${sel} [data-count]`, ['opacity', 'transform']) });
 }
 
-// (b) pricing model switch Standard -> Pay Per Close
-await jump(p, '#pricing .switch', 0.25);
+// (b) pricing: Managed plans -> Individual services (bar slides, panel cross-fades and eases its height, marks pop in)
+await jump(p, '#pricing .tabs', 0.25);
 await p.waitForTimeout(1500);
-const box = await p.evaluate(() => { const r = document.querySelector('#pricing .switch').getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top - 20), width: 1440, height: 520 }; });
-await strip('b-pricing-switch', p, { count: 9, every: 70, clip: box, act: () => p.click('#pricing .switch [data-model="ppc"]'),
-  probe: () => `pill ${getComputedStyle(document.querySelector('.switch__pill')).clipPath} | price ${getComputedStyle(document.querySelector('[data-price="1"]')).opacity}` });
+const box = await p.evaluate(() => { const r = document.querySelector('#pricing .tabs').getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top - 20), width: 1440, height: 620 }; });
+await strip('b-tab-services', p, { count: 9, every: 80, clip: box, act: () => p.click('#pricing [role="tab"][data-view="services"]'),
+  probe: () => { const v = document.querySelector('#pod-view-services'), m = v.querySelector('tbody .mark');
+    return `bar ${getComputedStyle(document.querySelector('.tabs__bar')).transform} | h ${v.style.height || 'auto'} | mark ${getComputedStyle(m).opacity} ${getComputedStyle(m).transform}`; } });
 
-// (c) tab switches
+// (c) further tab switches
 await strip('c-tab-justification', p, { count: 8, every: 80, clip: box, act: () => p.click('#pricing [role="tab"][data-view="justification"]'),
   probe: () => `bar ${getComputedStyle(document.querySelector('.tabs__bar')).transform} | panel ${getComputedStyle(document.querySelector('#pod-view-justification > *') || document.body).opacity}` });
 await strip('c-tab-plans', p, { count: 8, every: 80, clip: box, act: () => p.click('#pricing [role="tab"][data-view="plans"]'),
   probe: () => `bar ${getComputedStyle(document.querySelector('.tabs__bar')).transform}` });
-await p.click('#pricing .switch [data-model="std"]');
 
 // (d) menu open and close
 await p.evaluate(() => window.scrollTo(0, 0));

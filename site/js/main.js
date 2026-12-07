@@ -32,7 +32,9 @@ addEventListener('resize', applyAdaptiveGrid);
 
 renderSections(document);
 const pricingRoot = document.querySelector('.pod[data-render="pricing"]');
-initPricing(pricingRoot, { animate: animatePricing });
+const pricing = initPricing(pricingRoot, { animate: animatePricing });
+// footer "Plans" links open their pricing tab while the page scrolls there
+document.querySelectorAll('[data-pod-view]').forEach(a => a.addEventListener('click', () => pricing.route(a.dataset.podView)));
 pricingRoot.querySelector('header h2').id = 'pod-pricing-title';
 initScrollHints(pricingRoot);
 initClock();

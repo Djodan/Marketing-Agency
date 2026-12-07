@@ -1,8 +1,6 @@
 // Renders the ported Pod Pricing Plans page into a root element. Logic is a line-by-line port of the original page
 // script (same strings, same math); only the hash-routed tabs became ARIA tabs so they don't fight the site's anchors.
-import { MARKUP, MODELS, GROUPS, CHECK, CROSS, COST_GROUPS, BUDGET, MARGIN_STD, MARGIN_PPC } from '../../data/pricing.js';
-
-const VIEWS = ['plans', 'justification', 'comparison'];
+import { MARKUP, MODELS, GROUPS, CHECK, CROSS, COST_GROUPS, BUDGET, MARGIN_STD, SERVICES, SVC_GROUPS, VIEWS } from '../../data/pricing.js';
 
 function mark(on) {
   return on
@@ -11,6 +9,7 @@ function mark(on) {
 }
 
 function money(v) { return '$' + v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function fmt(n) { return '$' + n.toLocaleString('en-US'); }
 
 function costCell(items, top) {
   const cls = top ? ' class="top"' : '';
@@ -25,8 +24,8 @@ function costCell(items, top) {
   return '<td' + cls + '>' + h + '</td>';
 }
 
-// `animate(kind, apply)` lets the motion layer wrap a model/view change (kind 'model' | 'view'); default: instant.
-export function initPricing(root, { animate = (kind, apply) => apply() } = {}) {
+// `animate(apply)` lets the motion layer wrap a tab change; default: instant.
+export function initPricing(root, { animate = apply => apply() } = {}) {
   root.innerHTML = MARKUP;
   const $ = s => root.querySelector(s);
 
@@ -41,25 +40,14 @@ export function initPricing(root, { animate = (kind, apply) => apply() } = {}) {
   });
   $('#pod-rows').innerHTML = html;
 
-  // model switch
-  const buttons = root.querySelectorAll('.switch button');
-  function show(key) {
-    const m = MODELS[key];
-    [0, 1, 2].forEach(i => {
-      $('[data-code="' + (i + 1) + '"]').textContent = m.prefix + '-T' + (i + 1);
-      $('[data-price="' + (i + 1) + '"]').innerHTML =
-        m.prices[i] + ' <small>/mo</small>' + (m.plus[i] ? '<span class="plus">+ ' + m.plus[i] + ' per closed deal</span>' : '');
-    });
-    $('#pod-model-note').textContent = m.note;
-    buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.model === key ? 'true' : 'false'));
-    root.dataset.model = key;
-    try { localStorage.setItem('pod-model', key); } catch (e) { /* storage blocked: choice just isn't remembered */ }
-  }
-  buttons.forEach(b => b.addEventListener('click', () => {
-    if (root.dataset.model !== b.dataset.model) animate('model', () => show(b.dataset.model));
-  }));
+  // plan codes + prices (the original's show("std"); its model switch is gone and every `plus` is null, so no extra line)
+  const m = MODELS.std;
+  [0, 1, 2].forEach(i => {
+    $('[data-code="' + (i + 1) + '"]').textContent = m.prefix + '-T' + (i + 1);
+    $('[data-price="' + (i + 1) + '"]').innerHTML = m.prices[i] + ' <small>/mo</small>';
+  });
 
-  // cost grid (More details)
+  // cost grid (Pricing justification: "Where the running cost goes")
   const totals = [0, 0, 0];
   let ch = '';
   COST_GROUPS.forEach(g => {
@@ -75,12 +63,25 @@ export function initPricing(root, { animate = (kind, apply) => apply() } = {}) {
   });
   ch += '<tr class="grand"><td>Total per client per month</td>' + totals.map((t, i) =>
     '<td' + (i === 2 ? ' class="top"' : '') + '><span class="big">' + money(t) + '</span><div class="muted">Budget $' + BUDGET[i] + '</div>' +
-    '<div class="muted">Standard margin ' + MARGIN_STD[i] + '<br>Pay Per Close margin with no deals ' + MARGIN_PPC[i] + '</div></td>'
+    '<div class="muted">Margin ' + MARGIN_STD[i] + '</div></td>'
   ).join('') + '</tr>';
   $('#pod-cost-rows').innerHTML = ch;
   totals.forEach((t, i) => {
     $('[data-tot="' + i + '"]').innerHTML = money(t) + '<small>to run, per month · budget $' + BUDGET[i] + '</small>';
   });
+
+  // individual services: [name, what it does, software, price, setup, included from tier, running cost]
+  $('#pod-svc-rows').innerHTML = SVC_GROUPS.map(g =>
+    '<tr class="group"><td colspan="8">' + g[0] + '</td></tr>' + g[1].map(k => {
+      const v = SERVICES[k];
+      return '<tr><td>' + v[0] + '<span class="sub">' + v[1] + '</span><span class="sw-sub">Runs on ' + v[2] + '</span></td>' +
+        '<td class="num"><span class="p">' + fmt(v[3]) + '</span><span class="u"> /mo</span></td>' +
+        '<td class="num">' + fmt(v[6]) + '</td>' +
+        '<td class="num fee">' + fmt(v[3] - v[6]) + '</td>' +
+        '<td class="num">' + fmt(v[4]) + '</td>' +
+        '<td>' + mark(v[5] <= 1) + '</td><td>' + mark(v[5] <= 2) + '</td><td class="top">' + mark(true) + '</td></tr>';
+    }).join('')
+  ).join('');
 
   // page tabs (original: hash routed; here ARIA tabs with arrow-key support)
   const tabs = [...root.querySelectorAll('[role="tab"]')];
@@ -97,7 +98,7 @@ export function initPricing(root, { animate = (kind, apply) => apply() } = {}) {
   }
   const go = (v, focus) => {
     if (v === current) { if (focus) route(v, true); return; }
-    animate('view', () => route(v, focus));
+    animate(() => route(v, focus));
   };
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => go(t.dataset.view));
@@ -108,9 +109,5 @@ export function initPricing(root, { animate = (kind, apply) => apply() } = {}) {
       go(tabs[(i + step + tabs.length) % tabs.length].dataset.view, true);
     });
   });
-
-  let start = 'std';
-  try { const saved = localStorage.getItem('pod-model'); if (MODELS[saved]) start = saved; } catch (e) { /* default */ }
-  show(start);
-  return { show, route };
+  return { route: go };
 }

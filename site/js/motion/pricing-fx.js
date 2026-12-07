@@ -1,52 +1,38 @@
-// Pricing motion. Text is never changed here: pricing.js still writes every string; this only wraps its model /
-// view changes in transitions (via the `animate` hook) and adds aria-hidden indicators.
-//  - model switch: sliding pill (clip-path), old figures fade up/out, new ones rise in, the table eases its height
-//  - tabs: sliding underline (transform), panel cross-fade with its blocks staggered in
-//  - "More details": body blocks stagger in on open; feature rows + check/cross marks cascade in on first view
+// Pricing motion. Text is never changed here: pricing.js still writes every string; this only wraps its tab changes
+// in transitions (via the `animate` hook) and adds an aria-hidden indicator.
+//  - tabs: sliding underline (transform), panel cross-fade with its blocks staggered in, the panel eases from the old
+//    panel's height to its own, and the new panel's check/cross marks cascade in
+//  - feature rows + check/cross marks of the Plans table cascade in on first view
 import { gsap, ScrollTrigger, EASE } from './engine.js';
 
-let root = null, modelTl = null, viewTl = null;
+let root = null, viewTl = null;
 
-// kind 'model' | 'view'; apply() performs the real (synchronous) change. Before init / reduced motion: instant.
-export function animatePricing(kind, apply) {
+// apply() performs the real (synchronous) tab change. Before init / reduced motion: instant.
+export function animatePricing(apply) {
   if (!root) { apply(); return; }
-  (kind === 'model' ? swapModel : swapView)(apply);
-}
-
-function swapModel(apply) {
-  modelTl?.progress(1).kill(); // a second click finishes the first swap instantly, then animates the new one
-  const box = root.querySelector('#pod-view-plans .table-box');
-  const figures = root.querySelectorAll('[data-code], [data-price], #pod-model-note');
-  const h0 = box.offsetHeight;
-  modelTl = gsap.timeline()
-    .to(figures, { autoAlpha: 0, y: -8, duration: 0.15, ease: 'power2.out' })
-    .call(() => {
-      apply();
-      const h1 = box.offsetHeight;
-      if (Math.abs(h1 - h0) > 1) gsap.fromTo(box, { height: h0, overflowY: 'hidden' },
-        { height: h1, duration: 0.5, ease: EASE.inOut, clearProps: 'height,overflowY' });
-    })
-    .fromTo(figures, { autoAlpha: 0, y: 12 },
-      { autoAlpha: 1, y: 0, duration: 0.6, ease: EASE.out, stagger: 0.04, clearProps: 'opacity,visibility,transform' });
-}
-
-function swapView(apply) {
-  viewTl?.progress(1).kill();
+  viewTl?.progress(1).kill(); // a second click finishes the running swap instantly, then animates the new one
   const from = root.querySelector('.view:not([hidden])');
+  const h0 = from.offsetHeight;
   viewTl = gsap.timeline()
     .to(from, { autoAlpha: 0, y: 10, duration: 0.2, ease: 'power2.out' })
     .call(() => {
       gsap.set(from, { clearProps: 'opacity,visibility,transform' });
       apply();
       const to = root.querySelector('.view:not([hidden])');
+      const h1 = to.offsetHeight;
+      if (Math.abs(h1 - h0) > 1) gsap.fromTo(to, { height: h0, overflow: 'hidden' },
+        { height: h1, duration: 0.6, ease: EASE.inOut, clearProps: 'height,overflow', onComplete: () => ScrollTrigger.refresh() });
       gsap.fromTo(to.children, { autoAlpha: 0, y: 24 },
         { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.07, clearProps: 'opacity,visibility,transform' });
+      const marks = to.querySelectorAll('tbody .mark');
+      if (marks.length) gsap.fromTo(marks, { scale: 0.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5,
+        ease: 'back.out(2)', stagger: { amount: 0.4 }, delay: 0.2, clearProps: 'opacity,visibility,transform' });
       ScrollTrigger.refresh();
     });
 }
 
-// Sliding indicators follow aria state, so they also track keyboard (arrow-key) changes.
-// They also jump to the clicked button at once (the aria change lands after the content fade-out).
+// The sliding indicator follows aria state, so they also track keyboard (arrow-key) changes.
+// It also jumps to the clicked tab at once (the aria change lands after the content fade-out).
 function follow(buttons, attr, place) {
   const update = () => place(buttons.find(b => b.getAttribute(attr) === 'true'));
   buttons.forEach(b => b.addEventListener('click', () => place(b)));
@@ -56,18 +42,6 @@ function follow(buttons, attr, place) {
   update();
 }
 
-function switchPill(group) {
-  const pill = document.createElement('span');
-  pill.className = 'switch__pill';
-  pill.setAttribute('aria-hidden', 'true');
-  group.prepend(pill);
-  group.classList.add('has-pill');
-  follow([...group.querySelectorAll('button')], 'aria-pressed', b => {
-    const right = group.clientWidth - b.offsetLeft - b.offsetWidth, bottom = group.clientHeight - b.offsetTop - b.offsetHeight;
-    pill.style.clipPath = `inset(${b.offsetTop}px ${right}px ${bottom}px ${b.offsetLeft}px round 9999px)`;
-  });
-}
-
 function tabBar(tablist) {
   const bar = document.createElement('span');
   bar.className = 'tabs__bar';
@@ -75,23 +49,17 @@ function tabBar(tablist) {
   tablist.append(bar);
   tablist.classList.add('has-bar');
   follow([...tablist.querySelectorAll('[role="tab"]')], 'aria-selected', t => {
-    bar.style.transform = `translateX(${t.offsetLeft}px) scaleX(${t.offsetWidth / 100})`;
+    // y: tabs wrap to two rows on phones, so the bar moves to the selected tab's row
+    const y = t.offsetTop + t.offsetHeight - tablist.clientHeight;
+    bar.style.transform = `translate(${t.offsetLeft}px, ${y}px) scaleX(${t.offsetWidth / 100})`;
   });
 }
 
 export function initPricingFx(el) {
   root = el;
-  switchPill(root.querySelector('.switch'));
   tabBar(root.querySelector('.tabs'));
-  // indicators must not slide in from 0 on first paint
+  // the indicator must not slide in from 0 on first paint
   requestAnimationFrame(() => root.classList.add('fx-ready'));
-
-  const more = root.querySelector('details.more');
-  more?.addEventListener('toggle', () => {
-    if (more.open) gsap.fromTo(more.querySelector('.more-body').children, { autoAlpha: 0, y: 18 },
-      { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08, clearProps: 'opacity,visibility,transform' });
-    ScrollTrigger.refresh();
-  });
 
   const table = root.querySelector('#pod-view-plans .table-box');
   gsap.timeline({ scrollTrigger: { trigger: table, start: 'top 82%', once: true } })

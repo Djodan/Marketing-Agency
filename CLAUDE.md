@@ -12,7 +12,9 @@ private AI agent with full access to make any change they want, and the owner st
 ## Sources of truth
 - **Layout / motion / interaction:** `source-materials/Website Template Model.txt` (light-palette "Lumora" studio template).
   Its brand name, copy, photos, partner names, ratings and stats are NEVER shipped; only its structure and motion.
-- **All business content and prices:** `source-materials/Pod Pricing Plans.html`. Nothing else may be claimed.
+- **All business content and prices:** `source-materials/Pod Pricing Plans.html` (round 5 version, Dec 6: no Pay Per Close;
+  copied from `Pod Pricing Planshtml.html` in the originals folder). Nothing else may be claimed. The previous page is kept as
+  `source-materials/Pod Pricing Plans - prior (with Pay Per Close).html` for diffs and the old-only string check; never ship from it.
 - Originals live at `C:\Users\Administrator\Documents\Mavia Solutions\Marketing Agency`; `source-materials/` is a copy. Never modify either.
 - Visual reference (outside the repo, read-only, never copy in): `C:\Users\Administrator\agent-runs\mavia\reference2\` (only SPEC.txt, identical to the template spec, existed in round 1).
 
@@ -40,33 +42,45 @@ private AI agent with full access to make any change they want, and the owner st
 | PageLoader 000->100 (1300 ms easeInOutCubic, slide up) | same; logo + "Mavia Solutions", tagline "AI growth pods for local businesses"; skipped under reduced motion |
 | Header (absolute): brand, center nav (lg), clock chip (md), Menu | logo + "Mavia Solutions" with TAGLINE as a small line under it; nav Home / Services / Pricing / How it works / Contact (anchors); live clock; Menu |
 | Hero: before/after liquid cursor reveal, LUMORA watermark, eyebrow, 3-line H1, rating, 2 CTAs, carousel card, partners, status bar | stock photos (shop counter base, café counter on the brush), "MAVIA" watermark, H1 = TAGLINE in two reveal lines "Your 24/7 / Agent Workforce" + lede "You get your own private AI agent, with full access to make any change you want. You stay in control.", rating -> "Free trial · 1 month on Tiers 1 and 2", CTAs "Book a free strategy call" + "See pricing", **animated layered logo** (see "Logo component"), carousel = Tier 1-3 headline features, partners -> "Your agent works across" (Website, Phone line, CRM, Marketing), status bar "Private · full access" / "In your own private account" |
-| About: globe + statement (word reveal) + socials + "About Us" | faint logo; caption "Meet {AGENT_PRODUCT_NAME}, your private AI agent." (the only product-name mention); statement "Your own private AI agent, with full access to your website, CRM and marketing. You ask for a change, it makes it, and you stay in control."; "Pick how you want to pay" + "See pricing" (no socials exist) |
+| About: globe + statement (word reveal) + socials + "About Us" | faint logo; caption "Meet {AGENT_PRODUCT_NAME}, your private AI agent." (the only product-name mention); statement "Your own private AI agent, with full access to your website, CRM and marketing. You ask for a change, it makes it, and you stay in control."; "One flat monthly fee per plan, with no share of your sales." + "Need just one piece? Each service runs on its own, in your own account, managed by us." + "See pricing" (no socials exist) |
 | CreateBand We / Build / -> / Better | Calls / Leads / -> / Deals |
 | Portfolio: 4 black cards | `#pods` "Three tiers, one system": Tier 1-3 + Free trial cards with stock photos, prices from the pricing data |
 | Services: 4 hover-fill rows | `#services` 5 rows = pricing-page features + their detail line |
 | (new) | `#pricing` = the ported Pod Pricing Plans page (see below) |
-| (new) | `#how` "How it works": 4 steps (trial, setup and pay-model text quoted from the pricing page; step 3 "Your agent gets to work" = positioning) + click-to-load placeholder YouTube video |
-| Stats black panel, scroll count-up | "By the numbers": $750/mo (Standard Tier 1), 1 month (trial), 90 days (CRM tracking), 0% (ad-spend markup) — all printed on the pricing page |
-| Footer: CTA, columns, legal, watermark | `#contact`: TAGLINE "Your 24/7 / Agent Workforce" + "Book a free strategy call"; brand block = logo, TAGLINE (gold), short private-agent line; Site / Plans / Contact columns; © Mavia Solutions LLC; "MAVIA" watermark. No Privacy/Terms (pages don't exist) |
+| (new) | `#how` "How it works": 4 steps (trial, setup and "One flat monthly fee" text quoted from the pricing page; step 3 "Your agent gets to work" = positioning) + click-to-load placeholder YouTube video |
+| Stats black panel, scroll count-up | "By the numbers": $750/mo (Tier 1), 1 month (trial), 90 days (CRM tracking), 0% (ad-spend markup) — all printed on the pricing page |
+| Footer: CTA, columns, legal, watermark | `#contact`: TAGLINE "Your 24/7 / Agent Workforce" + "Book a free strategy call"; brand block = logo, TAGLINE (gold), short private-agent line; Site / Plans (Managed plans, Individual services, Free trial: they open that pricing tab via `data-pod-view`) / Contact columns; © Mavia Solutions LLC; "MAVIA" watermark. No Privacy/Terms (pages don't exist) |
 | NavMenu overlay, RequestModal (stub) | same; modal "Book a free strategy call" / "Tell us about your business." / Name, Email, Business; submit sends nothing |
 Lenis 1.3.23 (vendored, importmap -> js/vendor/lenis.mjs; native scroll fallback) driven by GSAP's ticker, GSAP 3.15.1 +
 ScrollTrigger (vendored), Onest 400-700, template rem adaptive grid. No runtime CDN except Google Fonts.
 
 ## Pricing port (highest priority: exact)
 - `qa/extract-pricing.mjs` reads the original page and **generates** `site/data/pricing.js`: `MARKUP` = the page's `.wrap`
-  body verbatim, plus the original script's constants (`MODELS, GROUPS, COST_GROUPS, BUDGET, MARGIN_STD, MARGIN_PPC, CHECK, CROSS`).
-  Never hand-edit `site/data/pricing.js`; change the source and re-run the script.
-- `site/js/sections/pricing.js` is a line-by-line port of the original script (feature table with check/cross marks,
-  Standard / Pay Per Close switch remembered in localStorage `pod-model`, "More details" cost grid with totals, budgets and
-  margins, tabs Plans / Pricing justification / Business comparison). `site/css/pricing.css` restyles the original class
-  names under `.pod` (Onest, gold accent, template radii). Internal costs, margins and vendors ARE shown (owner request).
-- `qa/verify-pricing.mjs` loads the original (file://) and the site in headless Chromium, collects visible text nodes in
-  all 6 states (2 models x 3 tabs, details open) and checks the original's nodes are a sub-multiset of the site's, plus all
-  126 number tokens. Round 1 result: **PASS, 1281 text nodes, 293 distinct strings, 0 missing** (and it FAILs when a
-  string is altered: mutation-tested).
+  body verbatim, plus the original script's constants (`MODELS, GROUPS, CHECK, CROSS, COST_GROUPS, BUDGET, MARGIN_STD,
+  SERVICES, SVC_GROUPS, VIEWS`). It asserts the round 5 facts (prices $750/$1,250/$1,650, only the `std` model, every `plus`
+  null, 4 tabs, no "Pay Per Close"/$1,750/switch in the markup). Never hand-edit `site/data/pricing.js`; change the source
+  and re-run the script.
+- `site/js/sections/pricing.js` is a line-by-line port of the original script: feature table with check/cross marks, plan
+  codes/prices (the original's `show("std")`), the "Where the running cost goes" cost grid with totals, budgets and margins,
+  the Individual services table (fee = monthly - running cost) and 4 ARIA tabs Managed plans / Individual services /
+  Pricing justification / Business comparison (arrow keys). Returns `{ route(view) }`. No model switch any more.
+  `site/css/pricing.css` restyles the original class names under `.pod` (Onest, gold accent, template radii). Internal
+  costs, margins and vendors ARE shown (owner request). Phones: the 4 tabs wrap (the underline follows the row); every
+  wide table (feature, services 860px, "What each plan pays for", bundling, cost grid, rates, comparison) gets the
+  "Swipe to compare" hint + sticky first column (`js/ui/scroll-hint.js`).
+- `qa/verify-pricing.mjs` loads the original (file://) and the site in headless Chromium and, for each of the 4 tabs,
+  checks the original's visible text nodes, table cells (th/td text) and external links (text + href) are sub-multisets of
+  the site's; plus all number tokens; zero page/console errors. It also greps site/ (vendor excluded) for leftover PPC
+  terms (a hit passes only when the term occurs at least as often in the new source) and for strings / $ tokens that exist
+  only in the prior page. Round 5: **PASS, 1180 text nodes / cells / links over 4 tabs, 347 distinct strings, 139 number
+  tokens, 0 missing; 48 prior-only texts + 30 prior-only tokens, 0 found**; mutation-tested (an altered price and name FAIL).
+- Remaining PPC-looking text (verbatim in the new file, kept, only in `site/data/pricing.js`): the free-trial cards
+  "+ 20% per closed deal" / "+ 25% per closed deal" (TRIAL-T1/T2) and the OuterBox source URL
+  ".../google-ads-management-agency/ppc-management-pricing-fees". The trial's deal share and its "closed deal" definition
+  are trial terms, not the removed Pay Per Close model.
 - Intentionally not ported (structure/dev artifacts only, no visible text): the `<title>` "Pod Pricing Plans" (the site has
   its own), the original CSS/fonts (Sora/Inter/JetBrains Mono -> Onest) and dark-mode palette, the script code itself
-  (ported, not copied), hash routing of the tabs (`#plans` etc. became ARIA tabs so they don't clash with site anchors),
+  (ported, not copied), hash routing of the tabs (`#plans`, `#services` etc. became ARIA tabs so they don't clash with site anchors),
   element ids (prefixed `pod-`), heading levels (h1/h2/h3 -> h2/h3/h4 under the site's h1).
 
 ## Structure
@@ -95,8 +109,8 @@ site/
   js/motion/prepare.js  prepareMotion (before initReveal): extra [data-reveal] tags, .clip-reveal images, band marquee clones
   js/motion/scroll-fx.js  initScrollFx: scrubbed parallax + section hand-offs
   js/motion/pointer-fx.js initPointerFx: magnetic buttons, pod-card tilt (fine pointers)
-  js/motion/pricing-fx.js animatePricing (hook passed to initPricing) + initPricingFx: switch pill, tab bar, panel/figure
-                        transitions, details stagger, table row cascade
+  js/motion/pricing-fx.js animatePricing (hook passed to initPricing) + initPricingFx: tab bar, panel cross-fade + height
+                        ease + mark pop-in on tab change, Plans table row cascade
   js/ui/scroll.js       initScroll (Lenis on gsap.ticker -> ScrollTrigger.update), stopScroll/startScroll lock, scrollToId
   js/ui/loader.js       runLoader -> Promise (resolves when the loader has left)
   js/ui/clock.js        initClock, formatTime, formatDate
@@ -110,7 +124,7 @@ site/
   js/hero/logo-mark.js  initLogoMark (hero logo: pointer tilt + ink-colourway brush trail synced to the CSS gear spin)
   js/sections/render.js renderSections: fills [data-render] slots from data/content.js, [data-tagline]/[data-tagline-lines],
                         the product-name line, contact links from config
-  js/sections/pricing.js initPricing(root, { animate }) -> { show(model), route(view) }; animate(kind, apply) wraps clicks
+  js/sections/pricing.js initPricing(root, { animate }) -> { route(view) }; animate(apply) wraps tab changes
   js/sections/stats.js  initStats: GSAP count-up 0 -> value (1.8 s power3.out, 120 ms stagger) once at "top 85%"
 qa/  (gitignored except extract-pricing.mjs, verify-pricing.mjs, shoot.mjs, logo-layers.py, logo-frames.mjs, motion-frames.mjs)
 ```
@@ -141,42 +155,42 @@ qa/  (gitignored except extract-pricing.mjs, verify-pricing.mjs, shoot.mjs, logo
 - `node qa/logo-frames.mjs` -> `qa/logo-frames/`: 1-gear-rotation (6 frames/1 s), 2-tilt-corners, 3-colour-pass (sweep +
   fade), 4-rest-vs-original + report.json (round 2: **0 differing pixels** at rest vs the original PNG, 0 console errors).
 
-## Motion (round 4)
+## Motion (round 4, pricing part updated round 5)
 GSAP + ScrollTrigger for scroll-linked and interruptible JS motion; CSS transitions/animations for hovers, reveals, menu,
 marquee (cheapest tool that works; CSS keeps running off the main thread). Animate transform / opacity / clip-path only
-(one exception: the pricing table's height eases when the Pay Per Close line changes it). CSS hovers use the individual
+(one exception: the pricing panel's height eases from the old tab's height to the new one's). CSS hovers use the individual
 `scale` / `translate` / `rotate` properties so they compose with the `transform` GSAP writes (magnet, tilt, parallax).
 - Curves (tokens.css): --ease-soft (.16,1,.3,1) reveals/fills, --ease-spring (.22,1,.36,1) intro/loader, --ease-snap hovers,
   --ease-cubic / --ease-quart line + word reveals, --ease-inout (.77,0,.175,1) menu curtain + sliding indicators.
   JS (engine.js EASE): out = expo.out, soft = power3.out, inOut = power3.inOut; gsap.defaults 0.8 s expo.out.
 - Durations: hovers .35-.6 s, indicators .55 s, menu .8 s open / .6 s close (OUT_MS 650), reveals .8-1.2 s with 80-120 ms
-  staggers, model swap .15 s out + .6 s in, tab swap .2 s out + .8 s in (70 ms stagger), counters 1.8 s.
+  staggers, tab swap .2 s out + .8 s in (70 ms stagger) with a .6 s height ease and .5 s mark pop-in, counters 1.8 s.
 - What moves: loader curtain lifts and `is-ready` fires as it starts (hero intro overlaps it; photo settles from scale 1.12);
   reveals ([data-reveal] fade-up, [data-lines] masked lines, [data-words], .clip-reveal clip-path wipe + photo zoom-out on
   pod cards and the video); scrubbed parallax (hero photo yPercent 0->22, hero copy lifts, pod/video photos +-7%, stats
   panel scale .94->1, footer content rises, footer watermark); magnetic pills/menu/close/carousel/play buttons (quickTo,
   strength .3-.4); pod-card tilt (max 5 deg); pill hover fill rising + arrow slide-through; nav/footer underline draws
   left->right; service rows fill from the bottom (scaleY) and text slides; pill band = CSS marquee (3 aria-hidden-safe
-  copies, 38 s, pauses on hover); pricing: switch pill (clip-path) and tab underline (transform) slide immediately on click
-  and follow aria state (keyboard too), figures cross-fade, panels cross-fade with staggered blocks, "More details" body
-  staggers in, feature rows + check/cross marks cascade in once; menu curtain (clip-path) + masked link stagger; Lenis
+  copies, 38 s, pauses on hover); pricing: tab underline (transform) slides immediately on click and follows aria state
+  (keyboard too), panels cross-fade with staggered blocks while the panel height eases, the new tab's check/cross marks pop
+  in (Individual services, cost grid), Plans feature rows + marks cascade in once on scroll; menu curtain (clip-path) + masked link stagger; Lenis
   anchor scroll 1.4 s expo-out.
-- Interruptions: a second switch/tab click finishes the running swap (progress(1)) then animates the new one; CSS
-  transitions retarget. ScrollTrigger.refresh() after the loader, fonts, tab switch and details toggle.
+- Interruptions: a second tab click finishes the running swap (progress(1)) then animates the new one; CSS
+  transitions retarget. ScrollTrigger.refresh() after the loader, fonts, tab switch and height ease.
 - Reduced motion: JS skips Lenis, loader, GSAP effects, marquee, magnet/tilt, counters and pricing transitions (instant,
   so verify-pricing stays synchronous); CSS keeps only .2 s opacity/colour fades (menu cross-fades, no curtain/clip).
   No JS: hidden states only exist under html.js (removed after 4 s if main.js never runs), counters show final values.
 - QA: `node qa/motion-frames.mjs` -> qa/motion-frames/*.png contact sheets + report.json: (a) 5 scroll reveals, (b) pricing
-  switch, (c) tab switches, (d) menu open/close, (e) loader -> hero, (f) magnetic CTA, (g) 390 px reveals; each strip
-  samples a style probe and PASSes only with intermediate values (round 4: 14/14 PASS, 0 console errors).
+  tab -> Individual services (bar, height, marks), (c) more tab switches, (d) menu open/close, (e) loader -> hero, (f) magnetic CTA, (g) 390 px reveals; each strip
+  samples a style probe and PASSes only with intermediate values (round 5: 14/14 PASS, 0 console errors).
 - Skills used: gsap-core, gsap-scrolltrigger, gsap-performance (official greensock/gsap-skills, project-local), animate
   (Emil Kowalski rules). animation-performance / review-animations were not run as separate passes this round.
 
 ## Verbatim pricing phrases (kept on purpose, pricing section only)
-"A website, an AI receptionist that answers every call, text and chat, and a CRM, all run for you. That costs less than a
-part-time front-desk hire.", "AI receptionist service", "AI receptionist (CloudTalk)" and the source link
-".../how-much-does-ai-answering-service-cost/". Outside pricing, the services row "AI receptionist for calls / Answers 24/7,
-books and qualifies" and the Tier 1 card title "Website and front desk" stay as feature names (mid-page, not leading).
+"Every plan runs your website, AI receptionist, CRM and marketing as one managed system." (pricing lede), "AI receptionist
+for calls, texts and chat" (STD-T1), "AI front desk agent", "AI receptionist service", "AI receptionist (CloudTalk)" and the
+source link ".../how-much-does-ai-answering-service-cost/". Outside pricing, the services row "AI receptionist for calls /
+Answers 24/7, books and qualifies" and the Tier 1 card title "Website and front desk" stay as feature names (mid-page, not leading).
 
 ## Placeholders (all TODO(owner))
 - `AGENT_PRODUCT_NAME` = "Grok Bot" in `site/data/content.js` (shown once, About caption).
@@ -243,6 +257,9 @@ only silence low-contrast for the whole file.
 - On phones the hero text sits over the photo's subject; a stronger veil (hero.css, < 1024px) keeps it readable.
 - The 390 px pricing "Swipe to compare" hint and marquee band were only checked in headless Chromium.
 - Tab-switch cross-fade leaves ~0.2 s where neither panel is fully visible (deliberate: no overlap jump).
+- 390 px: the Individual services table is tall (long descriptions in a 13rem sticky column); it scrolls sideways for the
+  price/fee/tier columns. A card layout for phones would read better but would no longer be the original's table.
+- `MODELS.std.note` ("A flat monthly fee. No share of your sales.") is in the new source's data but not shown there either.
 - Headless Chromium only (no real devices, Safari/Firefox or screen reader).
 
 ## Changelog
@@ -273,3 +290,32 @@ only silence low-contrast for the whole file.
   shoot.mjs clicks buttons, not the .pod[data-model] root, and checks overflow with details open. qa/motion-frames.mjs
   14/14 strips with intermediate states; verify-pricing PASS (1281 nodes, 0 missing); zero console errors at
   1440x900, 768x1024, 390x844.
+- 2026-12-07 v2 round 5: NEW PRICING (owner, Dec 6). Source replaced by the new page (prior copy kept in source-materials/).
+  Diff old -> new: **Pay Per Close removed** (PPC-T1 $550 + 8%, PPC-T2 $850 + 10%, PPC-T3 $1,150 + 12%, the Standard / Pay
+  Per Close switch, "Same services in both models", "Which model fits you" break-even table $2,500 / $4,000 / $5,000, the
+  PPC justification rows and "Pay Per Close margin with no deals 34% / 30% / 32%"). **Prices:** Tier 1 $750, Tier 2 $1,250
+  unchanged, **Tier 3 $1,750 -> $1,650**; setup $1,000 once unchanged. **Lede:** "...Pick how you want to pay: a flat monthly
+  fee, or a lower monthly fee plus a share of the deals we help you close." -> "...One flat monthly fee per plan, with no
+  share of your sales."; feature-table label "What each plan includes". **Features:** new group "Billing": "AI invoicing and
+  payment reminders" (Tiers 2-3). **Trial:** still 1 month, $0 + 20% (Tier 1) / 25% (Tier 2) per closed deal, no Tier 3
+  trial; the "closed deal" definition moved into the trial box and now says "...we handled during the trial..." (dropped
+  "and is billed monthly"). **Tabs:** Plans -> "Managed plans"; NEW "Individual services" (9 services with Monthly / Running
+  cost / Our fee / Setup / In Tier 1-3, e.g. AI front desk agent $597/mo, running $343, setup $500; setup note "add up to no
+  more than $1,000 in total"; "Bundling saves money": separately $991 / $2,479 / $3,076 vs $750 / $1,250 / $1,650, you save
+  $241 / $1,229 / $1,426 per month, business value gained $375 / $625 / $825 per month); "More details" became the
+  justification's "Where the running cost goes". **Pricing justification:** the per-plan cards became the table "What each
+  plan pays for" (STD-T1 $750/mo running $375 fee $375; STD-T2 $1,250/mo $625/$625, was $615/$635; STD-T3 $1,650/mo
+  $825/$825, was $822/$928; SETUP $1,000 once; TRIAL $0 + 20-25%, Low / Per deal) with reworded descriptions. Cost grid:
+  invoicing row added (Tiers 2-3 $9.50), "Stripe fees (on Standard price)" -> "Stripe fees" (Tier 3 $89.55 -> $84.45, refund
+  buffer $17.50 -> $16.50), ads row "...PMax, run by Grok"; totals $374.86 / $615.28 / $822.02 -> $374.86 / $624.78 / $825.42;
+  budgets $400 / $650 / $850 unchanged; margins 50% / 51% / 53% -> "Margin 50%" for all. **Business comparison:** new row
+  "Invoicing software $38-85" (Tiers 2-3), bought separately $1,497-6,097 / $1,997-8,097 -> $1,535-6,182 / $2,035-8,182,
+  "Our Standard plan" Tier 3 $1,650, savings cards updated, new source "invoicing software (NerdWallet)".
+  Site: pricing re-ported by script (4 ARIA tabs incl. Individual services and bundling table; switch, its pill, localStorage
+  and More-details code/CSS removed); tab changes now cross-fade + ease the panel height + pop the marks in; phones wrap the
+  tabs and the new tables get the swipe hint and sticky column. Elsewhere: Tier 2/3 pod-card blurbs, setup step and About /
+  How-it-works pay copy re-quoted from the new page (no PPC), stats label "Tier 1, a flat monthly fee", noscript prices
+  ($1,650), footer Plans column -> Managed plans / Individual services / Free trial (open their tab). Tier 3 price on cards
+  comes from the data ($1,650). No JSON-LD offers existed, so nothing to update there. verify-pricing rewritten (4 tabs, cells,
+  links, PPC grep, old-only strings): PASS, 1180 checks, 0 missing; motion-frames 14/14; logo-frames 0 differing px;
+  shoot.mjs zero console errors and no overflow on any pricing tab at 1440x900, 768x1024, 390x844; shots in qa/shots-r5/.
